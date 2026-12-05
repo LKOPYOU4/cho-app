@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="agentic-token" content="">
+<title>Thư Chợ</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f2994a'/%3E%3Cstop offset='1' stop-color='%23d63c3c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='12' y='19' width='40' height='28' rx='5' fill='%23fff'/%3E%3Cpath d='M13 21l19 14 19-14' fill='none' stroke='%23d63c3c' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/vendor/fonts/inter-jetbrains.css">
+<style>
+/* Bố cục: thanh trên + cột thư mục bên trái (ngăn kéo trên điện thoại) + danh sách / đọc thư */
+:root{
+  --bg:#fbf7f4; --surface:#ffffff; --surface2:#f3ece7; --line:#e8ddd5; --fg:#2a1d17; --muted:#7a675c;
+  --accent:#d24a32; --accent-ink:#ffffff; --accent-soft:#fbe3dc; --unread:#fff8f3; --star:#e8a317; --good:#2f8a4a; --bad:#c2413a;
+  --f-body:"Inter",system-ui,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#17120f; --surface:#211a16; --surface2:#2b221d; --line:#3a2e27; --fg:#f2e8e2; --muted:#b09d91;
+  --accent:#f0765c; --accent-ink:#2a0c05; --accent-soft:#45241b; --unread:#2a1f1a; --star:#f2bd44; --good:#5cc07a; --bad:#ef7a6f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#17120f; --surface:#211a16; --surface2:#2b221d; --line:#3a2e27; --fg:#f2e8e2; --muted:#b09d91;
+  --accent:#f0765c; --accent-ink:#2a0c05; --accent-soft:#45241b; --unread:#2a1f1a; --star:#f2bd44; --good:#5cc07a; --bad:#ef7a6f; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+.app{display:grid;grid-template-rows:auto 1fr;height:100%}
+.top{display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(12px,env(safe-area-inset-left,0px));padding-top:calc(10px + env(safe-area-inset-top,0px));background:var(--surface);border-bottom:1px solid var(--line)}
+.iconbtn{width:40px;height:40px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;font-size:20px;color:var(--muted);flex:none}
+.iconbtn:hover{background:var(--surface2)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.15rem;white-space:nowrap}
+.brand svg{width:32px;height:32px}
+.search{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:var(--surface2);border-radius:999px;padding:8px 16px;max-width:640px}
+.search input{border:0;background:transparent;outline:0;width:100%;min-width:0}
+.me{width:36px;height:36px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);font-weight:800;flex:none}
+.body{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:0}
+.side{padding:12px 10px;display:flex;flex-direction:column;gap:4px;overflow:auto}
+.compose-btn{display:flex;align-items:center;gap:10px;border:0;border-radius:16px;padding:14px 22px;background:var(--accent-soft);color:var(--fg);font-weight:700;margin-bottom:10px;width:max-content;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.side a{display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--fg);font-size:.93rem}
+.side a b{margin-left:auto;font-size:.8rem}
+.side a.on{background:var(--accent-soft);font-weight:700}
+.side .ic{width:20px;text-align:center}
+.main{min-width:0;overflow:auto;background:var(--surface);border-radius:16px 0 0 0;border:1px solid var(--line);border-right:0;border-bottom:0}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);color:var(--muted);font-size:.88rem;position:sticky;top:0;background:var(--surface);z-index:1}
+.row{display:grid;grid-template-columns:auto 36px 180px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:hover{box-shadow:inset 0 -1px 0 var(--line),0 1px 3px rgba(0,0,0,.08)}
+.row.unread{background:var(--unread)}
+.row.unread .who,.row.unread .subj{font-weight:800}
+.row .who{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.row .subj{color:var(--fg)}
+.row time{font-size:.8rem;color:var(--muted);white-space:nowrap}
+.star{border:0;background:none;font-size:18px;color:var(--line);padding:0 2px}
+.star.on{color:var(--star)}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:.9rem;flex:none}
+.av svg{width:36px;height:36px}
+@media (max-width:820px){
+  .body{grid-template-columns:1fr}
+  .side{position:fixed;inset:0 auto 0 0;width:280px;background:var(--surface);z-index:20;transform:translateX(-105%);transition:transform .2s;padding-top:calc(16px + env(safe-area-inset-top,0px));box-shadow:4px 0 20px rgba(0,0,0,.2)}
+  .side.open{transform:none}
+  .main{border-radius:0;border:0}
+  .row{grid-template-columns:36px minmax(0,1fr) auto;grid-template-areas:"av who time" "av txt star";row-gap:0}
+  .row .av{grid-area:av}.row .who{grid-area:who}.row .txt{grid-area:txt}.row time{grid-area:time}.row .star{grid-area:star;justify-self:end}
+  .brand span{display:none}
+  .fab{display:flex!important}
+}
+.fab{display:none;position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));border:0;border-radius:18px;padding:16px 22px;background:var(--accent-soft);font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.2);align-items:center;gap:8px;z-index:5}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:15}
+.read{padding:20px 24px 40px;max-width:900px}
+.read h1{font-size:1.4rem;margin:0 0 16px;font-weight:600;text-wrap:balance}
+.from{display:flex;gap:12px;align-items:center;margin-bottom:18px}
+.from .addr{color:var(--muted);font-size:.85rem}
+.mailbody{white-space:pre-wrap;word-break:break-word;font-size:.97rem;max-width:72ch}
+.acts{display:flex;gap:8px;margin-top:24px;flex-wrap:wrap}
+.btn{border:0;border-radius:999px;padding:10px 22px;font-weight:700;background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--fg)}
+.btn.bad{background:transparent;border:1px solid var(--bad);color:var(--bad)}
+.btn:disabled{opacity:.5}
+.empty{padding:48px 24px;text-align:center;color:var(--muted)}
+.sheet{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:0;width:min(560px,calc(100% - 32px));background:var(--surface);border-radius:14px 14px 0 0;box-shadow:0 8px 40px rgba(0,0,0,.3);z-index:30;display:flex;flex-direction:column;max-height:85vh}
+.sheet header{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:var(--surface2);border-radius:14px 14px 0 0;font-weight:700}
+.sheet input,.sheet textarea{border:0;border-bottom:1px solid var(--line);background:transparent;padding:10px 16px;outline:0;width:100%}
+.sheet textarea{flex:1;min-height:220px;resize:none;border:0}
+.sheet footer{display:flex;align-items:center;gap:10px;padding:10px 16px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.err{color:var(--bad);font-size:.85rem}
+.center{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:28px 24px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:14px}
+.card h1{margin:0;font-size:1.45rem;text-wrap:balance}
+.card p{margin:0;color:var(--muted)}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:.85rem;font-weight:600}
+label.f input{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:11px 12px}
+.consent-apps{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0}
+.consent-apps .appic{width:64px;height:64px;border-radius:16px;overflow:hidden;display:grid;place-items:center;color:#fff;font-weight:800;font-size:1.4rem}
+.consent-apps .appic img{width:100%;height:100%;object-fit:cover}
+.perm{display:flex;gap:10px;align-items:flex-start;font-size:.92rem}
+.perm i{font-style:normal;width:22px;text-align:center}
+.acct{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px}
+.grant{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.grant .appic{width:44px;height:44px;border-radius:12px;overflow:hidden;display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
+.grant .appic img{width:100%;height:100%;object-fit:cover}
+.pop{position:fixed;top:calc(60px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;z-index:25;box-shadow:0 8px 30px rgba(0,0,0,.2);min-width:260px;display:flex;flex-direction:column;gap:10px;text-align:center}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:8px;font-weight:600;z-index:50;max-width:calc(100% - 32px)}
+@media (prefers-reduced-motion:reduce){.side{transition:none}}
+</style>
+</head>
+<body data-mode="public" data-server="https://game.krinvn.com" data-discovery="https://lkopyou4.github.io/cho-app/live.json">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="thuGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2994a"/><stop offset="1" stop-color="#d63c3c"/></linearGradient>
+    <symbol id="logoThu" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="url(#thuGrad)"/><rect x="12" y="19" width="40" height="28" rx="5" fill="#fff"/><path d="M13 21l19 14 19-14" fill="none" stroke="#d63c3c" stroke-width="4" stroke-linejoin="round"/><circle cx="48" cy="18" r="7" fill="#ffd36b" stroke="#fff" stroke-width="2.5"/></symbol>
+  </defs>
+</svg>
+<div class="app" id="app"><div class="center"><p class="empty">Đang mở Thư Chợ…</p></div></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+(function(){
+"use strict";
+const MODE=document.body.dataset.mode==="public"?"public":"owner";
+const AGT=(document.querySelector('meta[name="agentic-token"]')||{}).content||"";
+const FILE=location.protocol==="file:";
+const AND=window.ChoAndroid||null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const st={get(k){try{return localStorage.getItem(k)||""}catch(e){return""}},set(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
+let SERVER=FILE?(st.get("thu-server")||document.body.dataset.server||""):"";
+// Địa chỉ máy chủ đổi mỗi lần chủ chợ mở lại máy: hỏi live.json trên trang tĩnh (GitHub) để tìm địa chỉ mới.
+const DISC=st.get("thu-discovery")||document.body.dataset.discovery||"";
+async function rediscover(){if(!FILE||!DISC)return false;try{const r=await (await fetch(DISC+"?"+Date.now(),{cache:"no-store"})).json();
+  if(r&&r.url&&r.url!==SERVER){SERVER=r.url.replace(/\/+$/,"");st.set("thu-server",SERVER);return true}}catch(e){}return false}
+let TOKEN=st.get("thu-token")||st.get("chapp-token");
+let ME=null,box="inbox",q="",OPEN=null,LIST=[],CONSENT=null;
+const logo=(s)=>`<svg width="${s}" height="${s}" aria-hidden="true"><use href="#logoThu"/></svg>`;
+let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3000)}
+
+async function api(path,opt){
+  opt=opt||{};const h=new Headers();
+  if(MODE==="owner")h.set("X-Agentic-Token",AGT);else if(TOKEN)h.set("X-Chapp-Token",TOKEN);
+  if(opt.json!==undefined){h.set("Content-Type","application/json");opt.body=JSON.stringify(opt.json);opt.method="POST"}
+  let r;try{r=await fetch(SERVER+path,Object.assign({},opt,{headers:h}))}catch(e){
+    if(!opt._retry&&await rediscover())return api(path,Object.assign({},opt,{_retry:true}));
+    return{ok:false,error:"Không kết nối được tới chợ"+(FILE?" ("+(SERVER||"chưa nhập địa chỉ")+")":"")+". Máy chủ chợ có thể đang tắt.",net:true}}
+  let j;try{j=await r.json()}catch(e){j={ok:false,error:"Máy chủ trả lỗi "+r.status+"."}}
+  if(r.status===401&&MODE==="public"){TOKEN="";st.set("thu-token","");ME=null}
+  return j;
+}
+const post=(p,j)=>api(p,{json:j||{}});
+const when=t=>{const d=new Date(t*1000),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString("vi-VN",{day:"numeric",month:"short"})};
+const avatar=(name,sys)=>sys?`<span class="av" style="background:none">${logo(36)}</span>`:`<span class="av" style="background:hsl(${[...(name||"?")].reduce((a,c)=>a+c.charCodeAt(0),0)*37%360} 50% 45%)">${esc((name||"?").trim()[0]||"?").toUpperCase()}</span>`;
+const appIcon=(a,cls)=>a.icon?`<span class="${cls}"><img src="${esc((a.icon.startsWith("/")?SERVER:"")+a.icon)}" alt=""></span>`:`<span class="${cls}" style="background:hsl(${a.hue||20} 60% 45%)">${esc((a.name||"?")[0])}</span>`;
+
+/* ---------- đăng nhập ---------- */
+function vLogin(err){
+  return`<div class="center"><form class="card" id="loginForm">${logo(56)}<h1>Đăng nhập Thư Chợ</h1>
+   <p>Dùng tài khoản Chợ KRINVN của bạn. Tài khoản này cũng là tài khoản để chơi game online.</p>
+   ${FILE?`<label class="f">Địa chỉ chợ<input id="l-server" type="url" placeholder="https://….trycloudflare.com" value="${esc(SERVER)}" required></label>`:""}
+   <label class="f">Tên đăng nhập<input id="l-user" autocomplete="username" required></label>
+   <label class="f">Mật khẩu<input id="l-pw" type="password" autocomplete="current-password" required></label>
+   <span class="err" id="l-err">${esc(err||"")}</span>
+   <button class="btn" type="submit">Đăng nhập</button>
+   <p style="font-size:.85rem">Chưa có tài khoản? Tạo ở trang Chợ KRINVN${FILE?"":` (<a href="/#tai-khoan">mở chợ</a>)`}.</p></form></div>`;
+}
+
+/* ---------- khung chính ---------- */
+const BOXES=[["inbox","Hộp thư đến","📥"],["starred","Có gắn sao","★"],["sent","Đã gửi","➤"],["apps","Ứng dụng đã kết nối","🎮"]];
+function shell(content){
+  return`<header class="top"><button class="iconbtn" data-menu aria-label="Mở danh mục">☰</button><div class="brand">${logo(32)}<span>Thư Chợ</span></div>
+   <label class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="Tìm trong thư" value="${esc(q)}"></label>
+   <button class="me" data-me aria-label="Tài khoản">${esc((ME.display||"?")[0].toUpperCase())}</button></header>
+  <div class="body"><nav class="side" id="side"><button class="compose-btn" data-compose>✎ Soạn thư</button>
+   ${BOXES.map(([k,l,i])=>`<a href="#${k}" class="${box===k&&!OPEN?"on":""}"><span class="ic">${i}</span>${l}${k==="inbox"&&ME.unread?`<b>${ME.unread}</b>`:""}</a>`).join("")}</nav>
+   <main class="main" id="main">${content}</main></div>
+  <button class="fab" data-compose>✎ Soạn thư</button>`;
+}
+function vList(){
+  if(!LIST.length)return`<div class="empty">${q?"Không có thư nào khớp “"+esc(q)+"”.":box==="sent"?"Bạn chưa gửi thư nào.":box==="starred"?"Gắn sao cho thư quan trọng để tìm lại nhanh.":"Hộp thư trống."}</div>`;
+  return`<div class="bar">${esc(BOXES.find(b=>b[0]===box)[1])} · ${LIST.length} thư <button class="iconbtn" data-refresh style="margin-left:auto;width:32px;height:32px;font-size:16px" aria-label="Tải lại">↻</button></div>`+
+   LIST.map(m=>{const other=box==="sent"?m.to:m.from;return`<div class="row ${m.read||box==="sent"?"":"unread"}" data-open="${m.id}" role="button" tabindex="0">
+    <button class="star ${m.star?"on":""}" data-star="${m.id}" aria-label="Gắn sao">★</button>${avatar(other.name,other.system)}
+    <span class="who">${box==="sent"?"Tới: ":""}${esc(other.name)}</span><span class="txt"><span class="subj">${esc(m.subject)}</span> — ${esc(m.snippet)}</span><time>${when(m.t)}</time></div>`}).join("");
+}
+function vRead(m){
+  return`<div class="bar"><button class="iconbtn" data-back aria-label="Quay lại">←</button><button class="iconbtn" data-star="${m.id}" aria-label="Gắn sao" style="color:var(${m.star?"--star":"--muted"})">★</button><button class="iconbtn" data-del="${m.id}" aria-label="Xóa">🗑</button></div>
+  <article class="read"><h1>${esc(m.subject)}</h1><div class="from">${avatar(m.from.name,m.from.system)}<div><b>${esc(m.from.name)}</b> <span class="addr">&lt;${esc(m.from.address)}&gt;</span><div class="addr">tới ${m.mine?esc(m.to.address):"tôi"} · ${new Date(m.t*1000).toLocaleString("vi-VN")}</div></div></div>
+  <div class="mailbody">${esc(m.body)}</div>
+  <div class="acts">${!m.from.system&&!m.mine?`<button class="btn ghost" data-reply>↩ Trả lời</button>`:""}${m.meta&&m.meta.pkg&&!FILE?`<a class="btn ghost" href="${MODE==="owner"?"/cho-app":"/"}#app-${esc(m.meta.pkg)}" target="_top" style="text-decoration:none">Mở trang ứng dụng</a>`:""}</div></article>`;
+}
+async function vApps(){
+  const r=await api("/api/chapp/oauth/grants");if(!r.ok)return`<div class="empty">${esc(r.error)}</div>`;
+  return`<div class="bar">Ứng dụng có thể dùng tài khoản của bạn</div>`+(r.grants.length?r.grants.map(g=>`<div class="grant">${appIcon(g,"appic")}<div style="flex:1;min-width:0"><b>${esc(g.name)}</b><div style="color:var(--muted);font-size:.85rem">Kết nối ${new Date(g.t*1000).toLocaleDateString("vi-VN")} · dùng lần cuối ${when(g.last)}${g.best!=null?" · điểm cao nhất "+g.best.toLocaleString("vi-VN"):""}</div></div><button class="btn bad" data-revoke="${esc(g.pkg)}">Thu hồi</button></div>`).join("")
+   :`<div class="empty">Chưa có game nào kết nối. Khi một game xin dùng tài khoản để chơi online, Thư Chợ sẽ hỏi bạn.</div>`);
+}
+
+/* ---------- màn hình xin quyền (Android: game gọi Thư Chợ) ---------- */
+async function vConsent(pkg){
+  const r=await api("/api/chapp/apps/"+encodeURIComponent(pkg));
+  const a=r.ok?r.app:{name:pkg,hue:20};
+  return`<div class="center"><div class="card" style="text-align:center">
+   <div class="consent-apps">${appIcon(a,"appic")}<span style="font-size:22px;color:var(--muted)">⇄</span>${logo(64)}</div>
+   <h1>${esc(a.name)} muốn dùng Tài khoản Chợ của bạn</h1>
+   <div class="acct">${avatar(ME.display)}<div style="text-align:left"><b>${esc(ME.display)}</b><div style="color:var(--muted);font-size:.85rem">${esc(ME.address)}</div></div></div>
+   <div style="text-align:left;display:flex;flex-direction:column;gap:8px"><b style="font-size:.9rem">Game sẽ được:</b>
+    <div class="perm"><i>👤</i>Xem tên hiển thị của bạn</div><div class="perm"><i>🏆</i>Ghi điểm của bạn lên bảng xếp hạng online</div>
+    <div class="perm"><i>🔒</i><span style="color:var(--muted)">Không đọc được thư, mật khẩu hay số xu của bạn</span></div></div>
+   ${!r.ok?`<p class="err">${esc(r.error||"Không tìm thấy game này trên chợ.")}</p>`:""}
+   <div style="display:flex;gap:10px;justify-content:center"><button class="btn ghost" data-deny>Từ chối</button><button class="btn" data-allow="${esc(pkg)}" ${r.ok?"":"disabled"}>Chấp nhận</button></div>
+   <p style="font-size:.8rem">Thu hồi bất cứ lúc nào ở Thư Chợ → Ứng dụng đã kết nối.</p></div></div>`;
+}
+
+/* ---------- điều hướng ---------- */
+async function loadMe(){const r=await api("/api/chapp/me");ME=r.me||null;return r}
+async function render(){
+  const app=$("#app");
+  if(MODE==="public"&&(!TOKEN||!ME)){app.innerHTML=vLogin();return}
+  if(CONSENT){app.innerHTML=await vConsent(CONSENT);return}
+  let content;
+  if(OPEN)content=vRead(OPEN);
+  else if(box==="apps")content=await vApps();
+  else{const r=await api("/api/chapp/mail?box="+box+"&q="+encodeURIComponent(q));if(!r.ok){content=`<div class="empty">${esc(r.error)}</div>`}else{LIST=r.mails;ME.unread=r.unread;content=vList()}}
+  const y=$("#main")?$("#main").scrollTop:0;
+  app.innerHTML=shell(content);if($("#main"))$("#main").scrollTop=OPEN?0:y;
+}
+function fromHash(){const h=location.hash.slice(1);const m=h.match(/^consent=(.+)$/);if(m){CONSENT=decodeURIComponent(m[1]);return}
+  if(BOXES.some(b=>b[0]===h)){box=h;OPEN=null}}
+addEventListener("hashchange",()=>{fromHash();closeSide();render()});
+
+let reply=null;
+function compose(pre){
+  const s=document.createElement("div");s.className="sheet";s.id="sheet";
+  s.innerHTML=`<header>Thư mới<button class="iconbtn" data-closecompose aria-label="Đóng" style="width:32px;height:32px">✕</button></header>
+   <input id="c-to" placeholder="Tới: ten@chomail" value="${esc(pre&&pre.to||"")}" autocomplete="off"><input id="c-subj" placeholder="Tiêu đề" value="${esc(pre&&pre.subject||"")}">
+   <textarea id="c-body" placeholder="Nội dung thư">${esc(pre&&pre.body||"")}</textarea><footer><button class="btn" data-send>Gửi</button><span class="err" id="c-err"></span></footer>`;
+  const old=$("#sheet");if(old)old.remove();document.body.appendChild(s);(pre&&pre.to?$("#c-body"):$("#c-to")).focus();
+}
+function closeSide(){const s=$("#side");if(s)s.classList.remove("open");const sc=$(".scrim");if(sc)sc.remove()}
+
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("button,[data-open]");if(!t||t.disabled)return;const D=t.dataset;
+  if(D.star){e.stopPropagation();await post(`/api/chapp/mail/${D.star}/star`);if(OPEN&&OPEN.id===D.star)OPEN.star=!OPEN.star;render();return}
+  if(D.open){const r=await api("/api/chapp/mail/"+D.open);if(!r.ok){toast(r.error);return}OPEN=r.mail;render()}
+  else if(D.back!=null){OPEN=null;render()}
+  else if(D.del){await post(`/api/chapp/mail/${D.del}/delete`);OPEN=null;toast("Đã xóa thư.");render()}
+  else if(D.compose!=null){closeSide();compose()}
+  else if(D.reply!=null){compose({to:OPEN.from.address,subject:OPEN.subject.startsWith("Re: ")?OPEN.subject:"Re: "+OPEN.subject,body:`\n\n— ${OPEN.from.name} viết:\n`+OPEN.body.split("\n").map(l=>"> "+l).join("\n")})}
+  else if(D.closecompose!=null){$("#sheet").remove()}
+  else if(D.send!=null){t.disabled=true;const r=await post("/api/chapp/mail/send",{to:$("#c-to").value,subject:$("#c-subj").value,body:$("#c-body").value});t.disabled=false;
+    if(!r.ok){$("#c-err").textContent=r.error;return}$("#sheet").remove();toast("Đã gửi thư.");if(box==="sent")render()}
+  else if(D.refresh!=null){render()}
+  else if(D.menu!=null){const s=$("#side");s.classList.add("open");const sc=document.createElement("div");sc.className="scrim";sc.onclick=closeSide;document.body.appendChild(sc)}
+  else if(D.me!=null){const old=$(".pop");if(old){old.remove();return}const p=document.createElement("div");p.className="pop";
+    p.innerHTML=`${avatar(ME.display)}<b>${esc(ME.display)}</b><span style="color:var(--muted);font-size:.9rem">${esc(ME.address)}</span>${MODE==="public"?`<button class="btn ghost" data-logout>Đăng xuất</button>`:`<span style="font-size:.8rem;color:var(--muted)">Tài khoản chủ chợ trên máy này</span>`}`;
+    p.querySelector(".av").style.margin="0 auto";document.body.appendChild(p)}
+  else if(D.logout!=null){await post("/api/chapp/auth/logout");TOKEN="";st.set("thu-token","");ME=null;$(".pop")&&$(".pop").remove();render()}
+  else if(D.revoke){const r=await post("/api/chapp/oauth/revoke",{pkg:D.revoke});toast(r.ok?"Đã thu hồi. Game sẽ phải xin lại quyền.":r.error);render()}
+  else if(D.allow){t.disabled=true;const r=await post("/api/chapp/oauth/grant",{pkg:D.allow});
+    const res=r.ok?{ok:true,token:r.token,user:r.user,server:SERVER||location.origin,discovery:DISC}:{ok:false,error:r.error};
+    if(AND&&AND.finishSignIn)AND.finishSignIn(JSON.stringify(res));else{toast(r.ok?"Đã cho phép "+r.app.name+".":r.error);CONSENT=null;location.hash="apps"}}
+  else if(D.deny!=null){if(AND&&AND.finishSignIn)AND.finishSignIn(JSON.stringify({ok:false,error:"Bạn đã từ chối."}));else{CONSENT=null;location.hash="inbox"}}
+  if(!e.target.closest(".pop,[data-me]")&&$(".pop"))$(".pop").remove();
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest("[data-open]"))e.target.click();if(e.key==="Escape"){closeSide();const s=$("#sheet");if(s)s.remove()}});
+let qT;document.addEventListener("input",e=>{if(e.target.id==="q"){clearTimeout(qT);qT=setTimeout(()=>{q=e.target.value.trim();OPEN=null;if(box==="apps")box="inbox";render().then(()=>{const i=$("#q");if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}})},250)}});
+document.addEventListener("submit",async e=>{
+  if(e.target.id!=="loginForm")return;e.preventDefault();
+  if(FILE){SERVER=$("#l-server").value.trim().replace(/\/+$/,"");st.set("thu-server",SERVER)}
+  const r=await post("/api/chapp/auth/login",{username:$("#l-user").value.trim(),password:$("#l-pw").value});
+  if(!r.ok){$("#l-err").textContent=r.error;return}
+  TOKEN=r.token;st.set("thu-token",TOKEN);await loadMe();render();
+});
+// Android: Thư Chợ được game mở để xin quyền
+if(AND&&AND.caller){const c=AND.caller();if(c)CONSENT=c}
+fromHash();
+loadMe().then(r=>{if(MODE==="public"&&!ME&&r&&r.net){$("#app").innerHTML=vLogin(r.error);return}render()});
+setInterval(()=>{if(!document.hidden&&ME&&!OPEN&&!CONSENT&&box==="inbox"&&!$("#sheet"))api("/api/chapp/me").then(r=>{if(r.me&&r.me.unread!==ME.unread){ME=r.me;render()}})},30000);
+})();
+</script>
+</body>
+</html>
