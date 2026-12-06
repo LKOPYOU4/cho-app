@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="vi" data-pkg="vn.chopp.tapluyen"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0f1420">
+<title>KRIN Tập Luyện</title>
+<style>
+:root { --bg: #0f1420; --card: #1a2133; --card2: #232c42; --line: #2c3650; --txt: #eef2fb; --sub: #93a0bd; --acc: #ff6b3d; --acc2: #ffb03b; --ok: #34d399; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--txt); font: 15px/1.45 system-ui, Roboto, "Segoe UI", sans-serif; overflow: hidden; user-select: none; }
+body { display: flex; flex-direction: column; }
+header { padding: 16px 18px 8px; }
+header h1 { margin: 0; font-size: 22px; }
+header p { margin: 2px 0 0; color: var(--sub); font-size: 13px; }
+main { flex: 1; overflow: auto; padding: 8px 16px 20px; }
+nav { display: flex; background: #131a29; border-top: 1px solid var(--line); }
+nav button { flex: 1; background: none; border: 0; color: var(--sub); padding: 9px 0 11px; font: 600 11px system-ui; }
+nav button i { display: block; font-style: normal; font-size: 21px; margin-bottom: 1px; }
+nav button.on { color: var(--acc); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+.stats div { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 8px; text-align: center; }
+.stats b { display: block; font-size: 22px; }
+.stats span { font-size: 11px; color: var(--sub); }
+.prog { display: flex; gap: 12px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 12px; margin-bottom: 10px; }
+.prog .em { width: 58px; height: 58px; border-radius: 16px; display: grid; place-items: center; font-size: 30px; flex: none; }
+.prog b { display: block; }
+.prog small { color: var(--sub); }
+.prog .go { margin-left: auto; background: var(--acc); color: #fff; border: 0; border-radius: 12px; padding: 10px 14px; font-weight: 700; }
+.week { display: flex; justify-content: space-between; }
+.week div { text-align: center; font-size: 11px; color: var(--sub); }
+.week i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--card2); margin: 4px auto 0; font-style: normal; font-size: 14px; color: var(--sub); }
+.week i.done { background: var(--ok); color: #05261a; }
+.week i.today { outline: 2px solid var(--acc); }
+.ex { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.ex:last-child { border: 0; }
+.ex svg { flex: none; background: #111827; border-radius: 12px; }
+.ex b { display: block; }
+.ex small { color: var(--sub); }
+.chip { display: inline-block; font-size: 11px; background: var(--card2); border-radius: 99px; padding: 2px 8px; margin: 3px 4px 0 0; color: var(--sub); }
+.bars { display: flex; align-items: flex-end; gap: 6px; height: 120px; padding-top: 8px; }
+.bars div { flex: 1; background: linear-gradient(var(--acc2), var(--acc)); border-radius: 6px 6px 2px 2px; position: relative; min-height: 3px; }
+.bars div span { position: absolute; bottom: -18px; left: 0; right: 0; text-align: center; font-size: 10px; color: var(--sub); }
+.hist div { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+input, select { width: 100%; background: #0b101b; border: 1px solid var(--line); color: var(--txt); border-radius: 12px; padding: 11px; font: inherit; }
+.btn { width: 100%; border: 0; border-radius: 14px; padding: 13px; font: 700 15px system-ui; background: var(--card2); color: var(--txt); }
+.btn.pri { background: linear-gradient(135deg, var(--acc), var(--acc2)); color: #fff; }
+/* màn tập */
+#play { position: fixed; inset: 0; background: var(--bg); display: none; flex-direction: column; align-items: center; padding: 18px; z-index: 10; }
+#play.on { display: flex; }
+#play .top { width: 100%; display: flex; justify-content: space-between; color: var(--sub); font-size: 13px; }
+#play h2 { margin: 6px 0 0; font-size: 24px; text-align: center; }
+#play .tip { color: var(--sub); text-align: center; font-size: 13px; min-height: 36px; margin: 4px 10px; }
+#fig { width: 230px; height: 230px; }
+.ring { position: relative; width: 190px; height: 190px; margin: 6px 0; }
+.ring svg { transform: rotate(-90deg); }
+.ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 54px; font-variant-numeric: tabular-nums; }
+.ctl { display: flex; gap: 14px; margin-top: auto; width: 100%; }
+.ctl button { flex: 1; border: 0; border-radius: 16px; padding: 15px; font: 700 16px system-ui; background: var(--card2); color: var(--txt); }
+.ctl button.main { background: linear-gradient(135deg, var(--acc), var(--acc2)); color: #fff; }
+.next { color: var(--sub); font-size: 13px; margin-top: 8px; }
+.rest h2 { color: var(--ok); }
+.hide { display: none !important; }
+</style></head>
+<body>
+<header><h1 id="hTitle">Chào bạn 💪</h1><p id="hSub"></p></header>
+<main id="main"></main>
+<nav id="nav">
+  <button data-t="home" class="on"><i>🏠</i>Hôm nay</button><button data-t="lib"><i>📚</i>Bài tập</button><button data-t="stats"><i>📈</i>Tiến bộ</button><button data-t="me"><i>⚙</i>Cài đặt</button>
+</nav>
+<div id="play">
+  <div class="top"><span id="pProg"></span><span id="pProgName"></span><span id="pClose" style="font-size:20px;padding:0 4px">✕</span></div>
+  <h2 id="pName"></h2>
+  <div class="tip" id="pTip"></div>
+  <svg id="fig" viewBox="-60 -10 120 130"></svg>
+  <div class="ring"><svg width="190" height="190"><circle cx="95" cy="95" r="84" stroke="#232c42" stroke-width="12" fill="none"/><circle id="arc" cx="95" cy="95" r="84" stroke="url(#gr)" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="528" stroke-dashoffset="0"/><defs><linearGradient id="gr"><stop offset="0" stop-color="#ff6b3d"/><stop offset="1" stop-color="#ffb03b"/></linearGradient></defs></svg><b id="pTime">30</b></div>
+  <div class="next" id="pNext"></div>
+  <div class="ctl"><button id="pPrev">⏮</button><button class="main" id="pPause">Tạm dừng</button><button id="pSkip">⏭</button></div>
+</div>
+<script>
+/* ---------- tư thế hình người: [đầu, vai, hông, khuỷu T, tay T, khuỷu P, tay P, gối T, chân T, gối P, chân P] dạng [x,y] ---------- */
+const P = {
+  stand: [[0, 12], [0, 26], [0, 62], [-10, 44], [-12, 60], [10, 44], [12, 60], [-6, 88], [-7, 114], [6, 88], [7, 114]],
+  armsUp: [[0, 12], [0, 26], [0, 62], [-14, 12], [-18, -2], [14, 12], [18, -2], [-6, 88], [-7, 114], [6, 88], [7, 114]],
+  jackOut: [[0, 12], [0, 26], [0, 62], [-20, 14], [-30, 0], [20, 14], [30, 0], [-16, 88], [-26, 114], [16, 88], [26, 114]],
+  squat: [[0, 40], [0, 54], [-6, 84], [12, 60], [30, 58], [16, 60], [34, 58], [16, 92], [-4, 114], [18, 94], [2, 114]],
+  lungeA: [[0, 22], [0, 36], [0, 72], [-8, 54], [-8, 70], [8, 54], [8, 70], [18, 88], [20, 114], [-14, 94], [-34, 112]],
+  plank: [[-44, 70], [-32, 76], [10, 82], [-32, 90], [-32, 104], [-30, 90], [-30, 104], [30, 90], [48, 104], [30, 88], [48, 102]],
+  pushDown: [[-44, 92], [-32, 96], [10, 98], [-40, 104], [-32, 110], [-38, 104], [-30, 110], [30, 102], [48, 108], [30, 100], [48, 106]],
+  crunchA: [[-40, 98], [-30, 100], [0, 106], [-36, 92], [-42, 86], [-34, 92], [-40, 86], [14, 88], [30, 108], [16, 88], [32, 108]],
+  crunchB: [[-26, 82], [-18, 88], [0, 106], [-20, 78], [-28, 74], [-18, 78], [-26, 74], [14, 88], [30, 108], [16, 88], [32, 108]],
+  bridgeA: [[-46, 104], [-34, 104], [0, 106], [-26, 108], [-12, 110], [-24, 108], [-10, 110], [16, 88], [26, 108], [18, 88], [28, 108]],
+  bridgeB: [[-46, 104], [-34, 102], [0, 86], [-26, 108], [-12, 110], [-24, 108], [-10, 110], [16, 80], [26, 108], [18, 80], [28, 108]],
+  kneeUp: [[0, 12], [0, 26], [0, 62], [-12, 40], [-6, 52], [12, 40], [6, 52], [-14, 72], [-8, 90], [6, 88], [7, 114]],
+  kneeUp2: [[0, 12], [0, 26], [0, 62], [-12, 40], [-6, 52], [12, 40], [6, 52], [-6, 88], [-7, 114], [14, 72], [8, 90]],
+  sideBend: [[-10, 14], [-6, 27], [0, 62], [-16, 42], [-18, 58], [-10, 12], [-20, 0], [-6, 88], [-7, 114], [6, 88], [7, 114]],
+  sideBend2: [[10, 14], [6, 27], [0, 62], [10, 12], [20, 0], [16, 42], [18, 58], [-6, 88], [-7, 114], [6, 88], [7, 114]],
+  toeTouch: [[0, 70], [0, 56], [0, 66], [-4, 80], [-6, 104], [4, 80], [6, 104], [-6, 90], [-7, 114], [6, 90], [7, 114]],
+  climbA: [[-40, 64], [-30, 72], [8, 80], [-32, 88], [-32, 104], [-30, 88], [-30, 104], [-4, 92], [-14, 104], [28, 90], [46, 104]],
+  climbB: [[-40, 64], [-30, 72], [8, 80], [-32, 88], [-32, 104], [-30, 88], [-30, 104], [28, 90], [46, 104], [-4, 92], [-14, 104]],
+  superA: [[-40, 100], [-30, 102], [6, 104], [-46, 96], [-60, 94], [-44, 98], [-58, 96], [26, 104], [46, 104], [26, 106], [46, 106]],
+  superB: [[-38, 90], [-28, 96], [6, 104], [-44, 86], [-58, 80], [-42, 88], [-56, 82], [26, 98], [46, 92], [26, 100], [46, 94]],
+  dipA: [[-4, 40], [-2, 54], [4, 84], [-14, 68], [-18, 84], [-12, 68], [-16, 84], [20, 84], [30, 110], [22, 86], [32, 110]],
+  dipB: [[-4, 52], [-2, 66], [4, 96], [-16, 70], [-18, 84], [-14, 70], [-16, 84], [20, 94], [30, 110], [22, 96], [32, 110]],
+  wallSit: [[-30, 46], [-30, 60], [-30, 90], [-22, 74], [-16, 88], [-20, 74], [-14, 88], [0, 90], [2, 114], [2, 92], [4, 114]],
+  calfA: [[0, 12], [0, 26], [0, 62], [-10, 44], [-12, 60], [10, 44], [12, 60], [-6, 88], [-7, 114], [6, 88], [7, 114]],
+  calfB: [[0, 6], [0, 20], [0, 56], [-10, 38], [-12, 54], [10, 38], [12, 54], [-6, 82], [-7, 108], [6, 82], [7, 108]],
+  boxA: [[0, 12], [0, 26], [0, 62], [-10, 38], [-4, 28], [14, 26], [36, 24], [-6, 88], [-9, 114], [6, 88], [9, 114]],
+  boxB: [[0, 12], [0, 26], [0, 62], [-14, 26], [-36, 24], [10, 38], [4, 28], [-6, 88], [-9, 114], [6, 88], [9, 114]],
+  neckA: [[-6, 13], [0, 26], [0, 62], [-10, 44], [-12, 60], [10, 44], [12, 60], [-6, 88], [-7, 114], [6, 88], [7, 114]],
+  neckB: [[6, 13], [0, 26], [0, 62], [-10, 44], [-12, 60], [10, 44], [12, 60], [-6, 88], [-7, 114], [6, 88], [7, 114]],
+  catA: [[-36, 62], [-26, 68], [10, 70], [-26, 84], [-26, 98], [-24, 84], [-24, 98], [12, 86], [12, 100], [14, 86], [32, 100]],
+  catB: [[-38, 72], [-26, 70], [10, 72], [-26, 84], [-26, 98], [-24, 84], [-24, 98], [12, 86], [12, 100], [14, 86], [32, 100]],
+};
+/* bài tập: tên, tư thế A, B, nhịp (giây/chu kỳ), mẹo, nhóm cơ, kcal/phút */
+const EX = {
+  jack: ["Bật nhảy dang tay chân", "stand", "jackOut", 0.8, "Tiếp đất nhẹ bằng mũi chân, giữ lưng thẳng.", "Toàn thân · tim mạch", 9],
+  squat: ["Squat (ngồi xổm)", "stand", "squat", 2.4, "Đẩy hông ra sau như ngồi ghế, đầu gối không vượt mũi chân.", "Đùi · mông", 7],
+  push: ["Chống đẩy", "plank", "pushDown", 2.2, "Thân thẳng như tấm ván, hạ ngực sát sàn. Mới tập có thể chống gối.", "Ngực · tay sau · vai", 7],
+  crunch: ["Gập bụng", "crunchA", "crunchB", 2, "Nâng vai khỏi sàn bằng cơ bụng, không kéo cổ.", "Bụng trên", 5],
+  plank: ["Plank (tấm ván)", "plank", "plank", 3, "Siết bụng và mông, hông không võng, không nhô cao.", "Bụng · lưng · vai", 4],
+  lunge: ["Chùng chân (lunge)", "stand", "lungeA", 2.6, "Bước dài, hạ gối sau gần sàn, gối trước vuông góc.", "Đùi · mông", 7],
+  bridge: ["Nâng hông (glute bridge)", "bridgeA", "bridgeB", 2.4, "Đẩy gót chân, siết mông khi nâng hông lên cao nhất.", "Mông · lưng dưới", 5],
+  knees: ["Chạy nâng cao đùi", "kneeUp", "kneeUp2", 0.6, "Nâng gối ngang hông, đánh tay nhịp nhàng.", "Tim mạch · đùi", 10],
+  climb: ["Leo núi (mountain climber)", "climbA", "climbB", 0.7, "Giữ tư thế chống đẩy, kéo gối về ngực luân phiên thật nhanh.", "Bụng · tim mạch", 10],
+  super: ["Superman", "superA", "superB", 2.4, "Nằm sấp, nâng tay chân khỏi sàn, giữ 1 giây rồi hạ.", "Lưng dưới", 4],
+  dip: ["Chống đẩy sau (ghế)", "dipA", "dipB", 2.2, "Chống tay lên mép ghế, hạ người bằng cách gập khuỷu.", "Tay sau", 6],
+  wall: ["Ngồi tựa tường", "wallSit", "wallSit", 3, "Lưng sát tường, đùi song song sàn, giữ yên.", "Đùi", 5],
+  calf: ["Nhón gót", "calfA", "calfB", 1.4, "Nhón cao hết mức, hạ chậm.", "Bắp chân", 4],
+  box: ["Đấm bốc tại chỗ", "boxA", "boxB", 0.6, "Đấm thẳng luân phiên, nhún nhẹ trên mũi chân.", "Vai · tim mạch", 9],
+  side: ["Nghiêng người giãn sườn", "sideBend", "sideBend2", 3, "Vươn tay qua đầu, nghiêng chậm sang hai bên.", "Giãn cơ", 2],
+  toe: ["Gập người chạm mũi chân", "stand", "toeTouch", 3.5, "Gập từ hông, chân thẳng vừa phải, thở ra khi xuống.", "Giãn cơ đùi sau", 2],
+  neck: ["Xoay cổ nhẹ", "neckA", "neckB", 3, "Nghiêng đầu chậm sang trái, phải. Không xoay mạnh.", "Giãn cơ cổ vai", 1.5],
+  cat: ["Mèo – bò (cat-cow)", "catA", "catB", 3.5, "Quỳ bốn điểm, cong lưng lên rồi võng xuống theo nhịp thở.", "Giãn lưng", 2],
+  arms: ["Vươn tay lên cao", "stand", "armsUp", 2.5, "Hít vào khi vươn lên, thở ra khi hạ tay.", "Khởi động", 2],
+};
+const PROGS = [
+  { id: "7min", name: "Toàn thân 7 phút", em: "🔥", col: "#ff6b3d", work: 30, rest: 10, list: ["jack", "wall", "push", "crunch", "dip", "squat", "lunge", "knees", "plank", "climb", "bridge", "super"], desc: "Bài 7 phút kinh điển, 12 động tác" },
+  { id: "abs", name: "Bụng săn chắc", em: "🎯", col: "#8b5cf6", work: 40, rest: 15, list: ["crunch", "plank", "climb", "bridge", "crunch", "plank", "super"], desc: "7 động tác, khoảng 6 phút" },
+  { id: "legs", name: "Chân & mông", em: "🦵", col: "#10b981", work: 40, rest: 15, list: ["squat", "lunge", "bridge", "wall", "calf", "squat", "lunge", "calf"], desc: "8 động tác, khoảng 7 phút" },
+  { id: "upper", name: "Tay – ngực – vai", em: "💪", col: "#3b82f6", work: 35, rest: 15, list: ["push", "dip", "box", "push", "dip", "plank", "box"], desc: "7 động tác, khoảng 6 phút" },
+  { id: "cardio", name: "Đốt mỡ tim mạch", em: "❤️", col: "#ef4444", work: 45, rest: 15, list: ["jack", "knees", "box", "climb", "jack", "knees", "box", "climb"], desc: "8 động tác, khoảng 8 phút" },
+  { id: "morning", name: "Giãn cơ buổi sáng", em: "🌅", col: "#f59e0b", work: 40, rest: 5, list: ["arms", "neck", "side", "toe", "cat", "arms"], desc: "Nhẹ nhàng, 4–5 phút" },
+  { id: "office", name: "Dân văn phòng", em: "🪑", col: "#06b6d4", work: 30, rest: 5, list: ["neck", "side", "arms", "calf", "squat", "toe"], desc: "Tập ngay cạnh bàn làm việc" },
+];
+const LS = { get(k, d) { try { const v = localStorage.getItem("tl." + k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem("tl." + k, JSON.stringify(v)); } catch { } } };
+let tab = "home";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const dkey = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const logs = () => LS.get("log", []);
+
+function streak() {
+  const days = new Set(logs().map(l => l.d));
+  let s = 0, d = new Date();
+  if (!days.has(dkey(d))) d.setDate(d.getDate() - 1);
+  while (days.has(dkey(d))) { s++; d.setDate(d.getDate() - 1); }
+  return s;
+}
+
+/* ---------- vẽ hình người ---------- */
+function figSvg(pose, size, color) {
+  const [h, s, hip, el, hl, er, hr, kl, fl, kr, fr] = pose;
+  const L = (a, b, w) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
+  return `<g>${L(s, hip, 7)}${L(s, el, 5.5)}${L(el, hl, 5)}${L(s, er, 5.5)}${L(er, hr, 5)}${L(hip, kl, 6.5)}${L(kl, fl, 6)}${L(hip, kr, 6.5)}${L(kr, fr, 6)}<circle cx="${h[0]}" cy="${h[1]}" r="8" fill="${color}"/></g>`;
+}
+const lerp = (a, b, t) => a.map((p, i) => [p[0] + (b[i][0] - p[0]) * t, p[1] + (b[i][1] - p[1]) * t]);
+function thumb(id) { const e = EX[id]; return `<svg width="64" height="64" viewBox="-60 -10 120 130"><line x1="-60" y1="116" x2="60" y2="116" stroke="#2c3650" stroke-width="2"/>${figSvg(lerp(P[e[1]], P[e[2]], .55), 64, "#ffb03b")}</svg>`; }
+
+/* ---------- các tab ---------- */
+function render() {
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.t === tab));
+  const m = $("#main");
+  const L = logs();
+  const name = LS.get("name", "");
+  $("#hTitle").textContent = name ? `Chào ${name} 💪` : "Chào bạn 💪";
+  if (tab === "home") {
+    const st = streak(), today = dkey(new Date());
+    const mins = Math.round(L.reduce((a, l) => a + l.sec, 0) / 60), kcal = Math.round(L.reduce((a, l) => a + l.kcal, 0));
+    $("#hSub").textContent = L.some(l => l.d === today) ? "Hôm nay đã tập rồi, tuyệt vời! 🎉" : st ? `Giữ chuỗi ${st} ngày nào!` : "Bắt đầu bằng một bài ngắn thôi.";
+    const wk = []; const d0 = new Date(); const dow = (d0.getDay() + 6) % 7; d0.setDate(d0.getDate() - dow);
+    for (let i = 0; i < 7; i++) { const d = new Date(d0); d.setDate(d0.getDate() + i); wk.push(d); }
+    const days = new Set(L.map(l => l.d));
+    m.innerHTML = `<div class="stats"><div><b>${st}🔥</b><span>Chuỗi ngày</span></div><div><b>${mins}</b><span>Phút đã tập</span></div><div><b>${kcal}</b><span>kcal đốt</span></div></div>
+      <div class="card"><div class="week">${wk.map((d, i) => `<div>${["T2", "T3", "T4", "T5", "T6", "T7", "CN"][i]}<i class="${days.has(dkey(d)) ? "done" : ""} ${dkey(d) === today ? "today" : ""}">${days.has(dkey(d)) ? "✓" : d.getDate()}</i></div>`).join("")}</div></div>
+      ${PROGS.map(p => `<div class="prog"><div class="em" style="background:${p.col}22">${p.em}</div><div><b>${p.name}</b><small>${p.desc}</small></div><button class="go" data-p="${p.id}">Tập</button></div>`).join("")}`;
+    m.querySelectorAll("[data-p]").forEach(b => b.onclick = () => start(PROGS.find(p => p.id === b.dataset.p)));
+  } else if (tab === "lib") {
+    $("#hSub").textContent = `${Object.keys(EX).length} động tác, không cần dụng cụ`;
+    m.innerHTML = `<div class="card">${Object.entries(EX).map(([id, e]) => `<div class="ex">${thumb(id)}<div><b>${e[0]}</b><small>${e[4]}</small><br><span class="chip">${e[5]}</span><span class="chip">~${e[6]} kcal/phút</span></div></div>`).join("")}</div>`;
+  } else if (tab === "stats") {
+    $("#hSub").textContent = `${L.length} buổi tập`;
+    const days = []; for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(d); }
+    const per = days.map(d => Math.round(L.filter(l => l.d === dkey(d)).reduce((a, l) => a + l.sec, 0) / 60));
+    const mx = Math.max(5, ...per);
+    const w = LS.get("weight", []);
+    m.innerHTML = `<div class="card"><b>Số phút tập 14 ngày qua</b><div class="bars">${per.map((v, i) => `<div style="height:${v / mx * 100}%"><span>${days[i].getDate()}</span></div>`).join("")}</div><div style="height:16px"></div></div>
+      <div class="card"><b>Cân nặng</b><div style="display:flex;gap:8px;margin-top:8px"><input id="wIn" type="number" step="0.1" placeholder="kg hôm nay" inputmode="decimal"><button class="btn pri" id="wSave" style="width:110px">Lưu</button></div>
+        ${w.length ? `<div class="hist">${w.slice(-6).reverse().map(x => `<div><span>${x.d}</span><b>${x.kg} kg</b></div>`).join("")}</div>` : '<p style="color:var(--sub);font-size:13px">Ghi cân nặng mỗi tuần để theo dõi tiến bộ.</p>'}
+        ${w.length && LS.get("height", 0) ? `<p style="color:var(--sub);font-size:13px">BMI hiện tại: <b style="color:var(--txt)">${(w[w.length - 1].kg / Math.pow(LS.get("height") / 100, 2)).toFixed(1)}</b></p>` : ""}</div>
+      <div class="card"><b>Lịch sử</b><div class="hist">${L.slice(-30).reverse().map(l => `<div><span>${l.d.split("-").reverse().join("/")} · ${esc(l.name)}</span><span>${Math.round(l.sec / 60)} phút · ${Math.round(l.kcal)} kcal</span></div>`).join("") || '<div style="color:var(--sub)">Chưa có buổi tập nào.</div>'}</div></div>`;
+    $("#wSave").onclick = () => { const v = parseFloat($("#wIn").value); if (!(v > 20 && v < 300)) return; const ws = LS.get("weight", []).filter(x => x.d !== dkey(new Date())); ws.push({ d: dkey(new Date()), kg: v }); LS.set("weight", ws); render(); };
+  } else {
+    $("#hSub").textContent = "Cài đặt";
+    m.innerHTML = `<div class="card"><label style="font-size:13px;color:var(--sub)">Tên gọi</label><input id="sName" value="${esc(LS.get("name", ""))}" placeholder="Tên của bạn">
+      <label style="font-size:13px;color:var(--sub);display:block;margin-top:10px">Chiều cao (cm) để tính BMI</label><input id="sH" type="number" value="${LS.get("height", "") || ""}" inputmode="numeric">
+      <label style="font-size:13px;color:var(--sub);display:block;margin-top:10px">Đọc hướng dẫn bằng giọng nói</label><select id="sVoice"><option value="1">Bật</option><option value="0">Tắt (chỉ tiếng bíp)</option></select>
+      <label style="font-size:13px;color:var(--sub);display:block;margin-top:10px">Độ khó</label><select id="sLvl"><option value="0.75">Nhẹ (giảm 25% thời gian)</option><option value="1">Bình thường</option><option value="1.3">Nặng (tăng 30%)</option></select>
+      <button class="btn pri" id="sSave" style="margin-top:14px">Lưu</button></div>
+      <div class="card" style="font-size:13px;color:var(--sub)">Tập luyện an toàn: khởi động trước, dừng lại nếu đau ngực, chóng mặt, khó thở. Người có bệnh tim mạch, xương khớp, đang mang thai nên hỏi ý kiến bác sĩ trước khi tập.<br><br>KRIN Tập Luyện · Chợ KRINVN · dữ liệu chỉ lưu trên máy bạn.</div>
+      <button class="btn" id="sReset">Xóa toàn bộ lịch sử</button>`;
+    $("#sVoice").value = LS.get("voice", 1) ? "1" : "0"; $("#sLvl").value = String(LS.get("lvl", 1));
+    $("#sSave").onclick = () => { LS.set("name", $("#sName").value.trim()); LS.set("height", +$("#sH").value || 0); LS.set("voice", $("#sVoice").value === "1" ? 1 : 0); LS.set("lvl", +$("#sLvl").value); tab = "home"; render(); };
+    $("#sReset").onclick = () => { if (confirm("Xóa toàn bộ lịch sử tập và cân nặng?")) { LS.set("log", []); LS.set("weight", []); render(); } };
+  }
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
+
+/* ---------- âm thanh & giọng nói ---------- */
+let ac = null;
+function beep(f, d) { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; o.connect(g); g.connect(ac.destination); g.gain.setValueAtTime(.25, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + d); o.start(); o.stop(ac.currentTime + d); } catch { } }
+let viVoice = null;
+function voices() { try { const v = speechSynthesis.getVoices(); viVoice = v.find(x => /vi[-_]VN/i.test(x.lang)) || null; } catch { } }
+try { speechSynthesis.onvoiceschanged = voices; voices(); } catch { }
+function say(t) { if (!LS.get("voice", 1)) return; try { if (!viVoice) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.voice = viVoice; u.lang = "vi-VN"; u.rate = 1.05; speechSynthesis.speak(u); } catch { } }
+
+/* ---------- màn tập ---------- */
+let W = null;
+function start(prog) {
+  const k = LS.get("lvl", 1);
+  const steps = [];
+  prog.list.forEach((id, i) => { steps.push({ id, sec: Math.round(prog.work * k), rest: false }); if (i < prog.list.length - 1 && prog.rest) steps.push({ id: prog.list[i + 1], sec: prog.rest, rest: true }); });
+  W = { prog, steps, i: -1, left: 0, paused: false, done: 0, kcal: 0, t0: Date.now() };
+  $("#play").classList.add("on");
+  $("#pProgName").textContent = prog.name;
+  ready();
+}
+function ready() { W.i = -1; W.left = 5; W.readying = true; show(); say("Chuẩn bị. " + EX[W.steps[0].id][0]); }
+function next(dir = 1) {
+  W.readying = false;
+  W.i += dir;
+  if (W.i < 0) W.i = 0;
+  if (W.i >= W.steps.length) return finish();
+  const s = W.steps[W.i];
+  W.left = s.sec;
+  show();
+  if (s.rest) { say("Nghỉ. Tiếp theo: " + EX[s.id][0]); beep(520, .25); }
+  else { say(EX[s.id][0]); beep(880, .3); }
+}
+function show() {
+  const s = W.readying ? W.steps[0] : W.steps[W.i], e = EX[s.id];
+  const ex = W.steps.filter(x => !x.rest), n = W.readying ? 0 : W.steps.slice(0, W.i + 1).filter(x => !x.rest).length;
+  $("#pProg").textContent = `${n}/${ex.length}`;
+  $("#play").classList.toggle("rest", !!(s.rest || W.readying));
+  $("#pName").textContent = W.readying ? "Chuẩn bị: " + e[0] : s.rest ? "Nghỉ" : e[0];
+  $("#pTip").textContent = s.rest ? "Tiếp theo: " + e[0] + ". " + e[4] : e[4];
+  const nx = W.steps.slice(W.i + 1).find(x => !x.rest);
+  $("#pNext").textContent = !s.rest && !W.readying && nx ? "Sau đó: " + EX[nx.id][0] : "";
+  $("#pTime").textContent = W.left;
+  $("#pPause").textContent = W.paused ? "Tiếp tục" : "Tạm dừng";
+}
+let lastT = 0, acc1 = 0;
+function loop(t) {
+  if (!W) return;
+  const dt = Math.min(.1, (t - (lastT || t)) / 1000); lastT = t;
+  if (!W.paused) {
+    acc1 += dt;
+    if (acc1 >= 1) {
+      acc1 -= 1; W.left--;
+      const s = W.steps[W.i];
+      if (s && !s.rest && !W.readying) { W.done++; W.kcal += EX[s.id][6] / 60; }
+      if (W.left <= 3 && W.left > 0) beep(660, .12);
+      if (W.left <= 0) next(); else show();
+    }
+  }
+  if (!W) return;
+  const s = W.readying ? W.steps[0] : W.steps[W.i];
+  const e = EX[s.id];
+  const ph = (Math.sin(t / 1000 / e[3] * Math.PI * 2) + 1) / 2;
+  const pose = s.rest || W.readying || W.paused ? P[e[1]] : lerp(P[e[1]], P[e[2]], ph);
+  $("#fig").innerHTML = `<line x1="-60" y1="116" x2="60" y2="116" stroke="#2c3650" stroke-width="3"/>` + figSvg(pose, 230, s.rest || W.readying ? "#34d399" : "#ffb03b");
+  const tot = W.readying ? 5 : s.sec;
+  $("#arc").style.strokeDashoffset = 528 * (1 - W.left / tot);
+  requestAnimationFrame(loop);
+}
+function finish() {
+  const sec = W.done, kcal = W.kcal, name = W.prog.name;
+  const L = logs(); L.push({ d: dkey(new Date()), name, sec, kcal }); LS.set("log", L);
+  W = null;
+  $("#play").classList.remove("on");
+  say("Hoàn thành! Bạn làm tốt lắm.");
+  beep(988, .2); setTimeout(() => beep(1318, .35), 200);
+  tab = "home"; render();
+  setTimeout(() => alert(`🎉 Xong bài ${name}!\n${Math.round(sec / 60)} phút · khoảng ${Math.round(kcal)} kcal · chuỗi ${streak()} ngày`), 200);
+}
+$("#pPause").onclick = () => { W.paused = !W.paused; show(); };
+$("#pSkip").onclick = () => next(1);
+$("#pPrev").onclick = () => { if (W.i > 0) next(-1); };
+$("#pClose").onclick = () => { if (confirm("Dừng buổi tập? Thời gian đã tập vẫn được ghi lại.")) { if (W.done > 20) { const L = logs(); L.push({ d: dkey(new Date()), name: W.prog.name + " (dở)", sec: W.done, kcal: W.kcal }); LS.set("log", L); } W = null; $("#play").classList.remove("on"); render(); } };
+const _start = start; start = p => { _start(p); lastT = 0; acc1 = 0; requestAnimationFrame(loop); };
+render();
+if (location.hash === "#demo") { const L = []; for (let i = 1; i < 12; i++) { if (i % 4 === 3) continue; const d = new Date(); d.setDate(d.getDate() - i); L.push({ d: dkey(d), name: PROGS[i % 5].name, sec: 300 + i * 40, kcal: 40 + i * 6 }); } LS.set("log", L); render(); }
+</script>
+</body></html>

@@ -1,0 +1,1541 @@
+<!doctype html>
+<html lang="vi" data-pkg="vn.chopp.bancung">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Cung Thủ Huyền Thoại</title>
+<style>
+:root{--acc:#ffb830}
+html,body{margin:0;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,"Segoe UI",Roboto,sans-serif;background:#1f3554;color:#fff}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;pointer-events:none;z-index:10;font-variant-numeric:tabular-nums}
+.pill{background:rgba(14,22,40,.46);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:5px;box-shadow:0 4px 12px rgba(0,0,0,.22);white-space:nowrap}
+#pause{pointer-events:auto;cursor:pointer;border:1px solid rgba(255,255,255,.24);background:rgba(14,22,40,.52);color:#fff;border-radius:999px;padding:5px 13px;font:800 14px system-ui,sans-serif;box-shadow:none}
+#topMid{position:fixed;top:calc(48px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;z-index:9}
+#windBadge{background:rgba(12,24,46,.5);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:4px 13px;font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:6px;color:#dff6ff;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+#stageInfo{font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55);display:flex;gap:8px;align-items:center}
+#quiverBar{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:10}
+#arrowsEl{display:flex;gap:4px;align-items:center;background:rgba(12,22,40,.46);border:1px solid rgba(255,255,255,.18);padding:5px 12px;border-radius:999px;font-size:13px;font-weight:800}
+#aimHint{background:rgba(12,22,40,.42);border:1px solid rgba(255,255,255,.16);padding:5px 11px;border-radius:999px;font-size:11.5px;font-weight:700;color:rgba(255,255,255,.88)}
+#ui{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;text-align:center;padding:18px 16px;overflow:auto;background:radial-gradient(ellipse at 50% 25%,rgba(26,48,78,.68),rgba(10,16,32,.88));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#ui[hidden]{display:none}
+h1{margin:0;font-size:34px;line-height:1.1;font-weight:900;background:linear-gradient(180deg,#fff 10%,#ffe28a 58%,#ff8a3d 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 12px rgba(255,150,40,.32))}
+h1.bad{background:linear-gradient(180deg,#fff 10%,#ffa8b8 58%,#ff4d6d 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1.win{background:linear-gradient(180deg,#fff 10%,#a8ffda 55%,#38e89e 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+p{margin:0;color:rgba(235,244,255,.86);font-size:14px;max-width:324px;line-height:1.45}
+.big{font-size:58px;font-weight:900;line-height:1;color:#fff;text-shadow:0 4px 18px rgba(255,184,48,.45)}
+.lbl{font-size:11px;font-weight:800;color:rgba(255,255,255,.65);text-transform:uppercase;letter-spacing:.14em;margin-top:2px;margin-bottom:-4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:340px;width:100%}
+button{font:inherit;font-weight:800;font-size:18px;border:0;border-radius:999px;padding:13px 38px;background:linear-gradient(135deg,#ffd04d,#ff7b29);color:#3a1900;box-shadow:0 6px 20px rgba(255,135,40,.38),0 4px 0 #b84a0b;cursor:pointer;transition:transform .08s}
+button:active{transform:translateY(2px) scale(.98)}
+button.alt{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;box-shadow:none;font-size:14px;padding:9px 20px}
+.mode{flex:1;min-width:138px;background:rgba(255,255,255,.1);color:#eef4ff;border:1.5px solid rgba(255,255,255,.2);border-radius:16px;padding:9px 10px;font-size:14px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:none}
+.mode small{font-weight:600;font-size:11px;color:rgba(235,244,255,.74)}
+.mode.sel{background:linear-gradient(135deg,#ffd04d,#ff8433);border-color:#fff2b8;color:#3a1900;box-shadow:0 4px 16px rgba(255,140,45,.32)}
+.mode.sel small{color:#5c2900}
+.bows{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;max-width:338px;width:100%}
+.bow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.09);border:1.5px solid rgba(255,255,255,.16);color:#fff;font-size:12.5px;font-weight:700;text-align:left;box-shadow:none}
+.bow .ic{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;border:1px solid rgba(255,255,255,.35)}
+.bow small{display:block;font-size:10.5px;font-weight:600;color:rgba(255,255,255,.7)}
+.bow.sel{border-color:#ffd84d;background:rgba(255,216,77,.18)}
+.bow.lock{opacity:.52}
+.stats{display:flex;gap:18px;justify-content:center;font-size:12.5px;color:rgba(235,244,255,.8)}
+.stats b{display:block;font-size:20px;color:#fff}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <span class="pill">🎯 <span id="sc">0</span></span>
+  <button id="pause" aria-label="Tạm dừng">II</button>
+  <span class="pill">👑 <span id="hi">0</span></span>
+</div>
+<div id="topMid">
+  <div id="windBadge">🍃 <span id="windTxt">Lặng gió</span></div>
+  <div id="stageInfo"></div>
+</div>
+<div id="quiverBar">
+  <div id="arrowsEl">🏹 ×0</div>
+  <div id="aimHint">Kéo ngược để giương cung</div>
+</div>
+<div id="ui"></div>
+
+<script src="fx.js"></script>
+<script src="online.js"></script>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const cv = $("c"), g = cv.getContext("2d"), ui = $("ui");
+  const scEl = $("sc"), hiEl = $("hi"), windTxt = $("windTxt"), stageInfo = $("stageInfo"), arrowsEl = $("arrowsEl"), aimHint = $("aimHint");
+  const OL = window.ChoOnline;
+
+  Fx.init({
+    pkg: "vn.chopp.bancung",
+    accent: "#ffb830",
+    music: { bpm: 102, root: 57, scale: [0, 2, 4, 7, 9], wave: "triangle" },
+    ach: [
+      { id: "firsthit", icon: "🎯", name: "Phát bắn đầu tiên", desc: "Bắn trúng bia lần đầu tiên" },
+      { id: "bull1", icon: "💛", name: "Hồng tâm!", desc: "Bắn trúng tâm vàng 10 điểm" },
+      { id: "bull3", icon: "🥈", name: "Mắt diều hâu", desc: "Trúng 3 Hồng Tâm tổng cộng (mở Cung Bạc)" },
+      { id: "streak3", icon: "🔥", name: "Bách phát bách trúng", desc: "Đạt 3 Hồng Tâm liên tiếp trong một lượt" },
+      { id: "apple", icon: "🍎", name: "Thiện xạ táo đỏ", desc: "Bắn trúng quả táo hoặc bóng bay thưởng" },
+      { id: "pierce", icon: "⚡", name: "Nhất tiễn song điêu", desc: "Xuyên táo/bóng rồi trúng luôn bia" },
+      { id: "stage5", icon: "🦅", name: "Chinh phục ải 5", desc: "Vượt qua Màn 5 Chiến Dịch (mở Cung Hỏa Phượng)" },
+      { id: "stage15", icon: "👑", name: "Cung thủ huyền thoại", desc: "Phá đảo cả 15 màn Chiến Dịch" },
+      { id: "score150", icon: "✨", name: "Ánh sáng thiên thần", desc: "Đạt 150 điểm trong một lượt (mở Cung Ánh Sáng)" },
+      { id: "online", icon: "🌐", name: "Lên bảng vàng", desc: "Ghi điểm lên bảng xếp hạng online" }
+    ]
+  });
+
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem("bancung-" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem("bancung-" + k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  const MODES = [
+    { id: "campaign", n: "Chiến Dịch", d: "15 màn thử thách tăng dần" },
+    { id: "endless", n: "Vô Tận", d: "Hồng Tâm tặng tên · Đua điểm" }
+  ];
+
+  const BOWS = [
+    {
+      id: "wood", n: "Cung Gỗ", ic: "🏹", need: null, needTxt: "Mặc định",
+      bg: "linear-gradient(135deg,#c98a4b,#7a451a)",
+      limb: "#9c5a24", limbHi: "#e2a45d", str: "#f5ebd6", shaft: "#8c5224",
+      fletch: "#f4f7ff", tip: "#cfd8e3", trail: "rgba(255,255,255,.45)", preview: 0.34, fx: "none"
+    },
+    {
+      id: "silver", n: "Cung Bạc", ic: "🌙", need: "bull3", needTxt: "3 Hồng Tâm",
+      bg: "linear-gradient(135deg,#e2f4ff,#6e98c4)",
+      limb: "#8fb3d4", limbHi: "#eef9ff", str: "#b8ecff", shaft: "#c6dff2",
+      fletch: "#6de4ff", tip: "#ffffff", trail: "rgba(120,232,255,.65)", preview: 0.45, fx: "ice"
+    },
+    {
+      id: "phoenix", n: "Cung Hỏa Phượng", ic: "🔥", need: "stage5", needTxt: "Qua Màn 5",
+      bg: "linear-gradient(135deg,#ffba3b,#e83525)",
+      limb: "#d93426", limbHi: "#ffcf54", str: "#ffe29a", shaft: "#4d1a14",
+      fletch: "#ff7a29", tip: "#ffe066", trail: "rgba(255,130,45,.8)", preview: 0.38, fx: "fire"
+    },
+    {
+      id: "light", n: "Cung Ánh Sáng", ic: "✨", need: "score150", needTxt: "Đạt 150 điểm",
+      bg: "linear-gradient(135deg,#fff9cc,#ffd04d,#8ad8ff)",
+      limb: "#ffd54f", limbHi: "#ffffff", str: "#fffbe0", shaft: "#fff2b2",
+      fletch: "#80e8ff", tip: "#ffffff", trail: "rgba(255,244,170,.85)", preview: 0.46, fx: "light"
+    }
+  ];
+
+  // 15 handcrafted escalating stages
+  // tx/ty: normalized position; r: target radius (px at 360w); wind: -5..5 m/s; move: {type, ax, ay, spd}
+  const STAGES = [
+    { name: "Thảo Nguyên Khởi Đầu", sky: "morning", goal: 18, arrows: 5, tx: 0.72, ty: 0.56, r: 44, wind: 0, move: null, obs: [], bonus: [{ kind: "apple", onTarget: true }] },
+    { name: "Làn Gió Ban Mai", sky: "morning", goal: 22, arrows: 5, tx: 0.76, ty: 0.52, r: 42, wind: 1.4, move: null, obs: [], bonus: [{ kind: "balloon", x: 0.54, y: 0.34 }] },
+    { name: "Lễ Hội Bóng Bay", sky: "morning", goal: 26, arrows: 5, tx: 0.78, ty: 0.54, r: 40, wind: -1.2, move: null, obs: [], bonus: [{ kind: "balloon", x: 0.52, y: 0.40 }, { kind: "balloon", x: 0.62, y: 0.28 }] },
+    { name: "Bia Lượn Thung Lũng", sky: "morning", goal: 24, arrows: 5, tx: 0.78, ty: 0.48, r: 40, wind: 0.8, move: { type: "vert", ay: 68, spd: 1.3 }, obs: [], bonus: [{ kind: "apple", onTarget: true }] },
+    { name: "Ngược Gió Đỉnh Đồi", sky: "afternoon", goal: 26, arrows: 5, tx: 0.80, ty: 0.46, r: 38, wind: -2.8, move: null, obs: [], bonus: [{ kind: "balloon", x: 0.60, y: 0.30 }] },
+    { name: "Tấm Khiên Mộc", sky: "afternoon", goal: 26, arrows: 5, tx: 0.82, ty: 0.50, r: 38, wind: 1.6, move: null, obs: [{ x: 0.54, y: 0.58, w: 14, h: 86, metal: false }], bonus: [{ kind: "apple", onTarget: true }] },
+    { name: "Lướt Ngang Đồng Cỏ", sky: "afternoon", goal: 28, arrows: 6, tx: 0.76, ty: 0.48, r: 37, wind: -1.8, move: { type: "horiz", ax: 40, spd: 1.45 }, obs: [], bonus: [{ kind: "balloon", x: 0.50, y: 0.34 }] },
+    { name: "Thuận Gió Chiều Tà", sky: "afternoon", goal: 30, arrows: 6, tx: 0.84, ty: 0.38, r: 36, wind: 3.4, move: { type: "vert", ay: 52, spd: 1.5 }, obs: [], bonus: [{ kind: "balloon", x: 0.58, y: 0.28 }, { kind: "apple", onTarget: true }] },
+    { name: "Khiên Thép Di Động", sky: "sunset", goal: 28, arrows: 6, tx: 0.83, ty: 0.49, r: 36, wind: -1.5, move: null, obs: [{ x: 0.56, y: 0.48, w: 14, h: 74, metal: true, ay: 68, spd: 1.65 }], bonus: [{ kind: "apple", onTarget: true }] },
+    { name: "Hoàng Hôn Xa Xăm", sky: "sunset", goal: 30, arrows: 6, tx: 0.87, ty: 0.44, r: 31, wind: 2.6, move: null, obs: [], bonus: [{ kind: "goldapple", onTarget: true }] },
+    { name: "Vũ Điệu Gió Lốc", sky: "sunset", goal: 30, arrows: 6, tx: 0.82, ty: 0.48, r: 34, wind: -3.6, gust: 1.1, move: { type: "vert", ay: 78, spd: 1.75 }, obs: [], bonus: [{ kind: "balloon", x: 0.56, y: 0.30 }] },
+    { name: "Khe Hẹp Pháo Đài", sky: "sunset", goal: 30, arrows: 6, tx: 0.84, ty: 0.48, r: 34, wind: 1.4, move: null, obs: [{ x: 0.55, y: 0.30, w: 15, h: 86, metal: true }, { x: 0.55, y: 0.67, w: 15, h: 86, metal: true }], bonus: [{ kind: "apple", onTarget: true }] },
+    { name: "Bia Nhỏ Quỹ Đạo 8", sky: "twilight", goal: 32, arrows: 6, tx: 0.80, ty: 0.46, r: 30, wind: -2.5, move: { type: "fig8", ax: 30, ay: 62, spd: 1.55 }, obs: [], bonus: [{ kind: "goldapple", onTarget: true }] },
+    { name: "Bão Tố Sơn Đỉnh", sky: "twilight", goal: 34, arrows: 6, tx: 0.85, ty: 0.46, r: 30, wind: -4.4, gust: 1.2, move: { type: "vert", ay: 72, spd: 1.8 }, obs: [{ x: 0.56, y: 0.48, w: 14, h: 72, metal: true, ay: 64, spd: 1.9 }], bonus: [{ kind: "balloon", x: 0.48, y: 0.28 }] },
+    { name: "Thử Thách Huyền Thoại", sky: "twilight", goal: 38, arrows: 6, tx: 0.87, ty: 0.44, r: 26, wind: 4.2, gust: 1.4, move: { type: "fig8", ax: 26, ay: 66, spd: 1.85 }, obs: [{ x: 0.55, y: 0.46, w: 14, h: 70, metal: true, ay: 72, spd: 2.1 }], bonus: [{ kind: "goldapple", onTarget: true }, { kind: "balloon", x: 0.46, y: 0.26 }] }
+  ];
+
+  const SKIES = {
+    morning:   { top: "#3888d6", mid: "#7ec8f2", bot: "#d8f2e8", sun: "#fff5bd", mtn1: "#5882a8", mtn2: "#3b6e68", hill: "#4c9e58", grass: "#2f7a3e" },
+    afternoon: { top: "#2c6ec4", mid: "#78b4e6", bot: "#f7e0b5", sun: "#ffe68a", mtn1: "#5c6d94", mtn2: "#44635c", hill: "#5a9648", grass: "#3b7532" },
+    sunset:    { top: "#382664", mid: "#ba4f6e", bot: "#ffb06e", sun: "#ffcf73", mtn1: "#5e3866", mtn2: "#472c4a", hill: "#5c4d3c", grass: "#3d3b28" },
+    twilight:  { top: "#141838", mid: "#33346b", bot: "#8c527a", sun: "#d9e8ff", mtn1: "#2b2f59", mtn2: "#212645", hill: "#273b44", grass: "#192b30" }
+  };
+
+  let mode = store.get("mode", "campaign");
+  if (!MODES.some(m => m.id === mode)) mode = "campaign";
+  let bowId = store.get("bow", "wood");
+  const curBow = () => BOWS.find(b => b.id === bowId) || BOWS[0];
+  const bestOf = m => +store.get("best-" + m, 0) || 0;
+  const setBest = (m, v) => store.set("best-" + m, v);
+  let maxStageUnlocked = +store.get("maxStage", 1) || 1;
+
+  let W = 360, H = 780, DPR = 1, SC = 1;
+  let archerX = 52, archerY = 480;
+  let grassBlades = [];
+  let clouds = [];
+  let windParts = [];
+
+  function fit() {
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    W = window.innerWidth || 360;
+    H = window.innerHeight || 780;
+    cv.width = Math.round(W * DPR);
+    cv.height = Math.round(H * DPR);
+    g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    SC = Math.max(0.85, Math.min(1.45, W / 360));
+    archerX = Math.max(46, Math.min(115, W * 0.145));
+    archerY = H * 0.65;
+    initBackdrop();
+    if (target) syncStageGeometry();
+  }
+
+  function initBackdrop() {
+    grassBlades = [];
+    for (let i = 0; i < 46; i++) {
+      grassBlades.push({
+        x: (i / 45) * W + (Math.random() - 0.5) * 10,
+        h: 10 + Math.random() * 14,
+        ph: Math.random() * 6.28
+      });
+    }
+    if (!clouds.length) {
+      for (let i = 0; i < 5; i++) {
+        clouds.push({ x: Math.random() * W, y: H * (0.11 + i * 0.065), w: 56 + Math.random() * 54, h: 14 + Math.random() * 10, spd: 8 + Math.random() * 8 });
+      }
+    }
+    if (!windParts.length) {
+      for (let i = 0; i < 22; i++) {
+        windParts.push({ x: Math.random() * W, y: H * (0.12 + Math.random() * 0.68), len: 18 + Math.random() * 34, a: 0.15 + Math.random() * 0.25, sp: 0.7 + Math.random() * 0.6 });
+      }
+    }
+  }
+
+  // Gameplay state
+  let alive = false, paused = false, stageCleared = false;
+  let stageIdx = 0, endlessWave = 1;
+  let totalScore = 0, stageScore = 0, stageGoal = 18;
+  let arrowsLeft = 5, bullStreak = 0, maxBullStreak = 0, runBulls = 0, runHits = 0;
+  let windBase = 0, windGust = 0, windCur = 0; // m/s (-5..5)
+  let skyKey = "morning";
+  let target = null;
+  let obstacles = [];
+  let bonuses = [];
+  let arrows = []; // flying, stuck, ricochet
+  let parts = [];
+  let rings = [];
+  let texts = [];
+  let banner = null;
+  let rival = null;
+  let shake = 0, T = 0, endCheckTimer = 0;
+
+  // Aiming state
+  let dragging = false, dragId = null;
+  let dragSX = 0, dragSY = 0, dragCX = 0, dragCY = 0;
+  let aimAngle = -0.35, aimPower = 0;
+  let kbCharging = false, kbAimAngle = -0.38, kbPower = 0;
+
+  const GRAV = () => 470 * SC;
+  const V_MAX = () => 740 * SC;
+  const WIND_ACC = () => windCur * 34 * SC;
+
+  function syncStageGeometry() {
+    if (!target) return;
+    target.bx = W * target.ntx;
+    target.by = H * target.nty;
+    target.r = target.nr * SC;
+    for (const o of obstacles) {
+      o.bx = W * o.nx;
+      o.by = H * o.ny;
+      o.w = o.nw * SC;
+      o.h = o.nh * SC;
+    }
+    for (const b of bonuses) {
+      if (!b.onTarget) {
+        b.bx = W * b.nx;
+        b.by = H * b.ny;
+      }
+    }
+  }
+
+  function loadStage(idx) {
+    const s = STAGES[idx];
+    stageIdx = idx;
+    stageScore = 0;
+    stageGoal = s.goal;
+    arrowsLeft = s.arrows;
+    stageCleared = false;
+    skyKey = s.sky;
+    windBase = s.wind;
+    windGust = s.gust || 0;
+    windCur = windBase;
+    arrows = [];
+    parts = [];
+    rings = [];
+    endCheckTimer = 0;
+
+    target = {
+      ntx: s.tx, nty: s.ty, nr: s.r,
+      bx: W * s.tx, by: H * s.ty,
+      x: W * s.tx, y: H * s.ty,
+      r: s.r * SC,
+      move: s.move,
+      recoil: 0, ph: 0
+    };
+
+    obstacles = (s.obs || []).map(o => ({
+      nx: o.x, ny: o.y, nw: o.w, nh: o.h,
+      bx: W * o.x, by: H * o.y, x: W * o.x, y: H * o.y,
+      w: o.w * SC, h: o.h * SC,
+      metal: !!o.metal, ay: o.ay || 0, spd: o.spd || 0, ph: 0
+    }));
+
+    bonuses = (s.bonus || []).map((b, i) => ({
+      kind: b.kind, onTarget: !!b.onTarget,
+      nx: b.x || s.tx, ny: b.y || s.ty,
+      bx: W * (b.x || s.tx), by: H * (b.y || s.ty),
+      x: W * (b.x || s.tx), y: H * (b.y || s.ty),
+      r: b.kind === "balloon" ? 16 * SC : 12 * SC,
+      popped: false, ph: i * 1.9
+    }));
+
+    banner = { t: "MÀN " + (idx + 1) + " / " + STAGES.length, s: s.name + " · Cần " + s.goal + " điểm", l: 2.3 };
+    updateHud();
+  }
+
+  function spawnEndlessTarget(wave) {
+    endlessWave = wave;
+    const skies = ["morning", "afternoon", "sunset", "twilight"];
+    skyKey = skies[Math.floor((wave - 1) / 3) % skies.length];
+    const diff = Math.min(1, (wave - 1) / 14);
+    const ntx = 0.68 + Math.random() * 0.19;
+    const nty = 0.34 + Math.random() * 0.28;
+    const nr = Math.max(25, 42 - diff * 15);
+    windBase = wave === 1 ? 0 : Math.round(((Math.random() * 2 - 1) * (1.2 + diff * 3.4)) * 10) / 10;
+    windGust = wave >= 6 ? 0.6 + diff * 0.7 : 0;
+    windCur = windBase;
+
+    let move = null;
+    if (wave >= 3 && Math.random() < 0.4 + diff * 0.45) {
+      const types = ["vert", "horiz", "fig8"];
+      const tp = types[Math.floor(Math.random() * (wave >= 7 ? 3 : 2))];
+      move = { type: tp, ax: 24 + diff * 18, ay: 45 + diff * 32, spd: 1.15 + diff * 0.85 };
+    }
+
+    target = {
+      ntx, nty, nr,
+      bx: W * ntx, by: H * nty, x: W * ntx, y: H * nty,
+      r: nr * SC, move, recoil: 0, ph: Math.random() * 6
+    };
+
+    obstacles = [];
+    if (wave >= 5 && Math.random() < 0.35 + diff * 0.25) {
+      obstacles.push({
+        nx: 0.50 + Math.random() * 0.08, ny: 0.48, nw: 14, nh: 68,
+        bx: W * 0.54, by: H * 0.48, x: W * 0.54, y: H * 0.48,
+        w: 14 * SC, h: 68 * SC, metal: wave >= 8,
+        ay: 54 + diff * 20, spd: 1.3 + diff * 0.8, ph: Math.random() * 6
+      });
+    }
+
+    bonuses = [];
+    if (Math.random() < 0.65) {
+      const k = Math.random() < 0.35 ? "goldapple" : Math.random() < 0.68 ? "apple" : "balloon";
+      if (k === "balloon") {
+        const bx = 0.44 + Math.random() * 0.18, by = 0.26 + Math.random() * 0.24;
+        bonuses.push({ kind: "balloon", onTarget: false, nx: bx, ny: by, bx: W * bx, by: H * by, x: W * bx, y: H * by, r: 16 * SC, popped: false, ph: Math.random() * 6 });
+      } else {
+        bonuses.push({ kind: k, onTarget: true, nx: ntx, ny: nty, bx: target.bx, by: target.by, x: target.x, y: target.y - target.r - 12 * SC, r: 12 * SC, popped: false, ph: 0 });
+      }
+    }
+
+    // Clear old stuck arrows on new wave
+    arrows = arrows.filter(a => a.state === "fly");
+    updateHud();
+  }
+
+  function updateHud() {
+    scEl.textContent = totalScore;
+    hiEl.textContent = bestOf(mode);
+    const wAbs = Math.abs(windCur);
+    if (wAbs < 0.15) {
+      windTxt.textContent = "Lặng gió";
+    } else {
+      const dir = windCur > 0 ? "→" : "←";
+      windTxt.textContent = "Gió " + dir + " " + wAbs.toFixed(1) + " m/s";
+    }
+
+    if (mode === "campaign") {
+      stageInfo.innerHTML =
+        `<span>Màn ${stageIdx + 1}/${STAGES.length}</span> · ` +
+        `<span>Mục tiêu: ${stageScore}/${stageGoal}</span>` +
+        (bullStreak >= 2 ? ` · <span style="color:#ffe066">🔥 ×${bullStreak}</span>` : "");
+    } else {
+      stageInfo.innerHTML =
+        `<span>Đợt ${endlessWave}</span>` +
+        (bullStreak >= 2 ? ` · <span style="color:#ffe066">🔥 Hồng Tâm ×${bullStreak}</span>` : "") +
+        (rival && alive ? ` · <span style="color:#a8e6ff">🎯 ${rival.display} ${rival.score}</span>` : "");
+    }
+
+    const icons = arrowsLeft > 0 ? "🏹".repeat(Math.min(6, arrowsLeft)) + (arrowsLeft > 6 ? "+" + (arrowsLeft - 6) : "") : "Hết tên";
+    arrowsEl.textContent = arrowsLeft > 0 ? icons + " (" + arrowsLeft + ")" : "🏹 0";
+  }
+
+  function burst(x, y, col, n, spd) {
+    for (let i = 0; i < n; i++) {
+      if (parts.length > 260) break;
+      const a = Math.random() * 6.283;
+      const s = (spd || 1) * (40 + Math.random() * 140);
+      parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40, l: 0.4 + Math.random() * 0.45, maxL: 0.85, r: 2 + Math.random() * 2.8, col });
+    }
+  }
+
+  function addFloat(x, y, txt, col, big) {
+    texts.push({ x: Math.max(60, Math.min(W - 60, x)), y, txt, col, big: !!big, l: 1.25 });
+  }
+
+  function checkRival() {
+    if (!OL) return;
+    const r = OL.target(totalScore);
+    if (rival && (!r || r.rank !== rival.rank) && totalScore > rival.score) {
+      Fx.toast("Đã vượt " + rival.display + "!", "🎯", "Bảng xếp hạng");
+      Fx.sfx("coin");
+    }
+    rival = r;
+  }
+
+  function fireArrow(angle, power) {
+    if (!alive || paused || arrowsLeft <= 0 || stageCleared) return;
+    const p = Math.max(0.2, Math.min(1, power));
+    const speed = V_MAX() * (0.35 + p * 0.65);
+    const bowX = archerX + 14 * SC;
+    const bowY = archerY - 34 * SC;
+
+    arrows.push({
+      x: bowX + Math.cos(angle) * 14 * SC,
+      y: bowY + Math.sin(angle) * 14 * SC,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      ang: angle,
+      state: "fly",
+      trail: [],
+      piercedBonus: false,
+      offX: 0, offY: 0, vib: 0, life: 5
+    });
+
+    arrowsLeft--;
+    aimHint.style.opacity = "0";
+    // Bowstring twang sound
+    Fx.tone(175 + p * 85, 0.14, { type: "triangle", to: 92, vol: 0.22 });
+    Fx.tone(540 + p * 220, 0.06, { type: "sine", to: 260, vol: 0.09, at: 0.01 });
+    Fx.vib(10);
+    updateHud();
+  }
+
+  function hitTarget(a, hitX, hitY) {
+    a.state = "stuck";
+    const embedX = hitX - Math.cos(a.ang) * 14 * SC;
+    const embedY = hitY - Math.sin(a.ang) * 14 * SC;
+    a.x = embedX;
+    a.y = embedY;
+    a.offX = embedX - target.x;
+    a.offY = embedY - target.y;
+    a.vib = 1.0;
+    target.recoil = 1.0;
+
+    const dy = Math.abs(hitY - target.y);
+    const ratio = dy / Math.max(1, target.r);
+    let pts = 2, label = "+2", col = "#ffffff", big = false;
+    if (ratio <= 0.22) {
+      pts = 10; label = "HỒNG TÂM! +10"; col = "#ffe45e"; big = true;
+    } else if (ratio <= 0.42) {
+      pts = 8; label = "TUYỆT VỜI! +8"; col = "#ff6b6b"; big = false;
+    } else if (ratio <= 0.63) {
+      pts = 6; label = "+6"; col = "#6ec6ff";
+    } else if (ratio <= 0.84) {
+      pts = 4; label = "+4"; col = "#d6dde8";
+    }
+
+    runHits++;
+    Fx.unlock("firsthit");
+    if (a.piercedBonus) {
+      Fx.unlock("pierce");
+      pts += 10;
+      addFloat(hitX, hitY - 46, "⚡ XUYÊN TÁO +10!", "#7df9ff", true);
+    }
+
+    if (pts >= 10 && ratio <= 0.22) {
+      bullStreak++;
+      runBulls++;
+      if (bullStreak > maxBullStreak) maxBullStreak = bullStreak;
+      Fx.unlock("bull1");
+      if (Fx.add("bulls", 1) >= 3) Fx.unlock("bull3");
+      if (bullStreak >= 3) Fx.unlock("streak3");
+
+      // Bonus arrow on bullseye streak (or every bullseye in endless!)
+      if (mode === "endless" || bullStreak >= 2) {
+        const bonusArr = mode === "endless" && bullStreak >= 2 ? 2 : 1;
+        arrowsLeft = Math.min(9, arrowsLeft + bonusArr);
+        addFloat(hitX, hitY - 34, "+" + bonusArr + " Mũi tên 🏹", "#a8ffcf", false);
+      }
+
+      // Golden burst + shockwave + fanfare
+      rings.push({ x: hitX, y: hitY, r: 8, l: 1, col: "255,224,94" });
+      rings.push({ x: hitX, y: hitY, r: 2, l: 1.2, col: "255,255,255" });
+      burst(hitX, hitY, "#ffe066", 24, 1.3);
+      Fx.tone(587, 0.14, { type: "triangle", vol: 0.22 });
+      Fx.tone(880, 0.22, { type: "triangle", vol: 0.22, at: 0.06 });
+      Fx.tone(1175, 0.26, { type: "sine", vol: 0.18, at: 0.12 });
+      Fx.vib(28);
+      shake = 0.24;
+    } else {
+      bullStreak = 0;
+      if (mode === "endless" && pts >= 8 && arrowsLeft < 2) {
+        arrowsLeft++;
+        addFloat(hitX, hitY - 30, "+1 Mũi tên 🏹", "#a8ffcf", false);
+      }
+      // Crisp wooden straw thunk
+      Fx.tone(145, 0.08, { type: "sine", to: 58, vol: 0.28 });
+      Fx.sfx("flip");
+      burst(hitX, hitY, curBow().fx === "fire" ? "#ff8833" : col, 10, 0.8);
+      Fx.vib(14);
+      shake = 0.1;
+    }
+
+    totalScore += pts;
+    stageScore += pts;
+    if (totalScore >= 150) Fx.unlock("score150");
+    addFloat(hitX - 10, hitY - 12, label, col, big);
+    checkRival();
+    updateHud();
+
+    // Check stage clear or endless wave progression
+    if (mode === "campaign") {
+      if (stageScore >= stageGoal && !stageCleared) {
+        stageCleared = true;
+        const leftBonus = arrowsLeft * 5;
+        if (leftBonus > 0) {
+          totalScore += leftBonus;
+          addFloat(W * 0.5, H * 0.36, "Thưởng tên dư +" + leftBonus, "#ffe066", true);
+        }
+        if (stageIdx + 1 >= 5) Fx.unlock("stage5");
+        if (stageIdx + 1 > maxStageUnlocked) {
+          maxStageUnlocked = Math.min(STAGES.length, stageIdx + 2);
+          store.set("maxStage", maxStageUnlocked);
+        }
+        Fx.sfx("level");
+        updateHud();
+        setTimeout(() => {
+          if (!alive) return;
+          if (stageIdx + 1 >= STAGES.length) {
+            Fx.unlock("stage15");
+            gameOver(true);
+          } else {
+            loadStage(stageIdx + 1);
+          }
+        }, 1250);
+      }
+    } else {
+      // Endless: after a brief satisfying pause to admire the stuck arrow, spawn next target!
+      setTimeout(() => {
+        if (alive && !paused && arrows.every(ar => ar.state !== "fly")) {
+          if (arrowsLeft > 0) spawnEndlessTarget(endlessWave + 1);
+        }
+      }, 650);
+    }
+  }
+
+  function gameOver(won) {
+    alive = false;
+    dragging = false;
+    kbCharging = false;
+    Fx.music(false);
+    if (won) Fx.sfx("win");
+    else Fx.sfx("lose");
+    Fx.vib(won ? 40 : 110);
+
+    const oldBest = bestOf(mode);
+    const isRec = totalScore > oldBest;
+    if (isRec) setBest(mode, totalScore);
+    Fx.add("games", 1);
+    updateHud();
+
+    setTimeout(() => {
+      const title = won ? "HUYỀN THOẠI!" : (mode === "campaign" ? "HẾT TÊN RỒI!" : "KẾT THÚC LƯỢT");
+      const sub = won
+        ? "🏆 Bạn đã chinh phục trọn vẹn 15 màn Chiến Dịch!"
+        : (isRec && totalScore > 0 ? "🏆 Kỷ lục mới ở chế độ " + MODES.find(m => m.id === mode).n + "!" : "Kỷ lục: " + Math.max(oldBest, totalScore) + " điểm");
+      const retryTxt = mode === "campaign" && !won ? "Thử lại Màn " + (stageIdx + 1) : "Bắn lại";
+
+      ui.innerHTML =
+        `<h1 class="${won ? "win" : "bad"}">${title}</h1>` +
+        `<div class="big">${totalScore}</div>` +
+        `<p>${sub}</p>` +
+        `<div class="stats">` +
+          `<span><b>${runBulls}</b>hồng tâm</span>` +
+          `<span><b>${maxBullStreak}</b>chuỗi vàng</span>` +
+          `<span><b>${mode === "campaign" ? (stageIdx + 1) + "/15" : "Đợt " + endlessWave}</b>tiến độ</span>` +
+        `</div>` +
+        `<button id="go">${retryTxt}</button>` +
+        `<button id="toMenu" class="alt">Đổi cung & chế độ</button>` +
+        `<div id="ol"></div>`;
+      ui.hidden = false;
+      Fx.bar(ui);
+      $("go").onclick = () => {
+        if (mode === "campaign" && !won) {
+          // Restart current stage cleanly while keeping campaign alive
+          Fx.sfx("click");
+          alive = true; paused = false; ui.hidden = true;
+          Fx.music(true);
+          loadStage(stageIdx);
+        } else {
+          start();
+        }
+      };
+      $("toMenu").onclick = () => { Fx.sfx("click"); menu(); };
+      if (OL) {
+        OL.over(totalScore, $("ol"));
+        if (OL.user() && totalScore > 0) Fx.unlock("online");
+      }
+    }, 520);
+  }
+
+  function start() {
+    Fx.sfx("click");
+    totalScore = 0;
+    bullStreak = 0;
+    maxBullStreak = 0;
+    runBulls = 0;
+    runHits = 0;
+    rival = null;
+    arrows = [];
+    parts = [];
+    rings = [];
+    texts = [];
+    dragging = false;
+    kbCharging = false;
+    alive = true;
+    paused = false;
+    ui.hidden = true;
+    aimHint.style.opacity = "1";
+    Fx.music(true);
+    if (OL) OL.refresh().then(checkRival);
+
+    if (mode === "campaign") {
+      loadStage(0);
+    } else {
+      arrowsLeft = 6;
+      spawnEndlessTarget(1);
+      banner = { t: "CHẾ ĐỘ VÔ TẬN", s: "Bắn Hồng Tâm & Táo để nhận thêm mũi tên!", l: 2.2 };
+    }
+  }
+
+  function menu() {
+    const modeBtns = MODES.map(m =>
+      `<button class="mode${m.id === mode ? " sel" : ""}" data-mode="${m.id}">${m.n}<small>${m.d}</small><small>Kỷ lục: ${bestOf(m.id)}</small></button>`
+    ).join("");
+    const bowBtns = BOWS.map(b => {
+      const lock = b.need && !Fx.has(b.need);
+      return `<button class="bow${b.id === bowId ? " sel" : ""}${lock ? " lock" : ""}" data-bow="${b.id}">` +
+        `<span class="ic" style="background:${b.bg}">${lock ? "🔒" : b.ic}</span>` +
+        `<span>${b.n}<small>${lock ? b.needTxt : "Sẵn sàng"}</small></span>` +
+      `</button>`;
+    }).join("");
+
+    ui.innerHTML =
+      `<h1>CUNG THỦ<br>HUYỀN THOẠI</h1>` +
+      `<p>Kéo ngược trên màn hình để căng dây cung, canh hướng gió và nhắm chuẩn <b>Hồng Tâm 10 điểm</b>!</p>` +
+      `<div class="lbl">Chế độ chơi</div><div class="row">${modeBtns}</div>` +
+      `<div class="lbl">Kho cung thần</div><div class="bows">${bowBtns}</div>` +
+      `<button id="go">Vào trận</button>` +
+      `<div id="ol"></div>`;
+    ui.hidden = false;
+    Fx.bar(ui);
+    $("go").onclick = start;
+    ui.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => {
+      mode = b.dataset.mode;
+      store.set("mode", mode);
+      Fx.sfx("click");
+      updateHud();
+      menu();
+    });
+    ui.querySelectorAll("[data-bow]").forEach(b => b.onclick = () => {
+      const bw = BOWS.find(x => x.id === b.dataset.bow);
+      if (bw.need && !Fx.has(bw.need)) {
+        Fx.sfx("miss");
+        Fx.toast("Mở khóa: " + bw.needTxt, "🔒");
+        return;
+      }
+      bowId = bw.id;
+      store.set("bow", bowId);
+      Fx.sfx("click");
+      menu();
+    });
+    if (OL) OL.panel($("ol"));
+  }
+
+  function togglePause() {
+    if (!alive) return;
+    paused = !paused;
+    dragging = false;
+    kbCharging = false;
+    Fx.sfx("click");
+    if (paused) {
+      Fx.music(false);
+      ui.innerHTML =
+        `<h1>TẠM DỪNG</h1>` +
+        `<p>Điểm hiện tại: <b>${totalScore}</b> · Mũi tên còn: <b>${arrowsLeft}</b></p>` +
+        `<button id="go">Bắn tiếp</button>` +
+        `<button id="quit" class="alt">Về màn hình chính</button>`;
+      ui.hidden = false;
+      Fx.bar(ui);
+      $("go").onclick = togglePause;
+      $("quit").onclick = () => { alive = false; paused = false; Fx.sfx("click"); menu(); };
+    } else {
+      ui.hidden = true;
+      Fx.music(true);
+    }
+  }
+
+  function update(dt) {
+    T += dt;
+    shake = Math.max(0, shake - dt * 2.6);
+
+    // Wind gust oscillation
+    if (windGust > 0) {
+      windCur = windBase + Math.sin(T * 1.35) * windGust;
+      if (Math.floor(T * 5) !== Math.floor((T - dt) * 5)) updateHud();
+    } else {
+      windCur = windBase;
+    }
+
+    // Clouds & wind stream particles
+    const wSpd = windCur * 38;
+    for (const c of clouds) {
+      c.x += (c.spd + wSpd * 0.45) * dt;
+      if (c.x > W + 90) c.x = -90;
+      if (c.x < -90) c.x = W + 90;
+    }
+    for (const wp of windParts) {
+      const vx = (Math.abs(windCur) < 0.15 ? 14 : wSpd * 1.4) * wp.sp;
+      wp.x += vx * dt;
+      wp.y += Math.sin(T * 2.5 + wp.x * 0.02) * 8 * dt;
+      if (wp.x > W + 60) { wp.x = -50; wp.y = H * (0.12 + Math.random() * 0.68); }
+      if (wp.x < -60) { wp.x = W + 50; wp.y = H * (0.12 + Math.random() * 0.68); }
+    }
+
+    if (paused) return;
+
+    // Keyboard aim charge
+    if (kbCharging && alive) {
+      kbPower = Math.min(1, kbPower + dt * 1.25);
+      aimAngle = kbAimAngle;
+      aimPower = kbPower;
+    }
+
+    // Target motion
+    if (target) {
+      target.recoil = Math.max(0, target.recoil - dt * 5);
+      if (target.move) {
+        const m = target.move;
+        target.ph += dt * m.spd;
+        if (m.type === "vert") {
+          target.x = target.bx;
+          target.y = target.by + Math.sin(target.ph) * m.ay * SC;
+        } else if (m.type === "horiz") {
+          target.x = target.bx + Math.sin(target.ph) * m.ax * SC;
+          target.y = target.by;
+        } else if (m.type === "fig8") {
+          target.x = target.bx + Math.sin(target.ph) * m.ax * SC;
+          target.y = target.by + Math.sin(target.ph * 2) * m.ay * 0.65 * SC;
+        }
+      } else {
+        target.x = target.bx;
+        target.y = target.by;
+      }
+      // Keep target cleanly inside vertical bounds
+      target.y = Math.max(H * 0.20, Math.min(H * 0.72, target.y));
+    }
+
+    // Moving obstacles
+    for (const o of obstacles) {
+      if (o.ay) {
+        o.ph += dt * o.spd;
+        o.x = o.bx;
+        o.y = o.by + Math.sin(o.ph) * o.ay * SC;
+      } else {
+        o.x = o.bx;
+        o.y = o.by;
+      }
+    }
+
+    // Bonus apples & balloons
+    for (const b of bonuses) {
+      if (b.popped) continue;
+      b.ph += dt * 2.4;
+      if (b.onTarget && target) {
+        b.x = target.x;
+        b.y = target.y - target.r - 11 * SC;
+      } else {
+        b.x = b.bx + Math.sin(b.ph * 0.7) * 10 * SC + windCur * 3;
+        b.y = b.by + Math.sin(b.ph) * 14 * SC;
+      }
+    }
+
+    // Sub-stepped arrow physics
+    const gAcc = GRAV(), wAcc = WIND_ACC();
+    const SUB = 4;
+    for (const a of arrows) {
+      if (a.state === "fly") {
+        const sdt = dt / SUB;
+        for (let s = 0; s < SUB; s++) {
+          const px = a.x, py = a.y;
+          a.vx += wAcc * sdt;
+          a.vy += gAcc * sdt;
+          a.x += a.vx * sdt;
+          a.y += a.vy * sdt;
+          a.ang = Math.atan2(a.vy, a.vx);
+
+          const tipX = a.x + Math.cos(a.ang) * 16 * SC;
+          const tipY = a.y + Math.sin(a.ang) * 16 * SC;
+          const pTipX = px + Math.cos(a.ang) * 16 * SC;
+
+          // Bonus apples / balloons (pierce through!)
+          for (const b of bonuses) {
+            if (b.popped) continue;
+            if (Math.hypot(tipX - b.x, tipY - b.y) <= b.r + 7 * SC) {
+              b.popped = true;
+              a.piercedBonus = true;
+              Fx.unlock("apple");
+              const isGold = b.kind === "goldapple";
+              const isBal = b.kind === "balloon";
+              const bPts = isGold ? 20 : isBal ? 10 : 15;
+              totalScore += bPts;
+              stageScore += bPts;
+              if (totalScore >= 150) Fx.unlock("score150");
+              if (isGold || (mode === "endless" && b.kind !== "apple")) {
+                arrowsLeft = Math.min(9, arrowsLeft + 1);
+                addFloat(b.x, b.y - 26, "+1 Mũi tên 🏹", "#a8ffcf", false);
+              }
+              burst(b.x, b.y, isGold ? "#ffe066" : isBal ? "#ff5c93" : "#ff3b3b", 18, 1.15);
+              addFloat(b.x, b.y - 8, (isGold ? "TÁO VÀNG! +" : isBal ? "BÓNG BAY! +" : "TÁO ĐỎ! +") + bPts, isGold ? "#ffe066" : "#ff96b4", true);
+              Fx.sfx(isBal ? "pop" : "coin");
+              Fx.vib(18);
+              updateHud();
+            }
+          }
+
+          // Obstacles (ricochet!)
+          let hitObs = false;
+          for (const o of obstacles) {
+            if (tipX >= o.x - o.w * 0.5 && tipX <= o.x + o.w * 0.5 + 8 &&
+                tipY >= o.y - o.h * 0.5 && tipY <= o.y + o.h * 0.5) {
+              a.state = "ricochet";
+              a.vx = -Math.abs(a.vx) * 0.32 - 40;
+              a.vy = -120 - Math.random() * 90;
+              a.vrot = -9 - Math.random() * 6;
+              a.life = 1.6;
+              burst(tipX, tipY, o.metal ? "#ffe699" : "#d9a066", 14, 1.0);
+              addFloat(tipX, tipY - 12, "BỊ CHẮN!", "#ffb4a2", false);
+              Fx.sfx("crack");
+              Fx.vib(22);
+              shake = 0.16;
+              hitObs = true;
+              break;
+            }
+          }
+          if (hitObs) break;
+
+          // Target collision (segment crossing target.x plane)
+          if (target && a.vx > 0 && pTipX <= target.x + 8 && tipX >= target.x - 6) {
+            const frac = Math.max(0, Math.min(1, (target.x - pTipX) / Math.max(0.01, tipX - pTipX)));
+            const iy = py + (a.y - py) * frac + Math.sin(a.ang) * 16 * SC;
+            if (Math.abs(iy - target.y) <= target.r * 1.04) {
+              hitTarget(a, target.x, iy);
+              break;
+            }
+          }
+
+          // Ground or out of bounds
+          if (a.y > H - 22 || a.x > W + 90 || a.x < -90) {
+            if (a.y > H - 22) {
+              a.state = "ground";
+              a.y = H - 22;
+              a.vib = 0.7;
+              a.life = 2.6;
+              Fx.tone(110, 0.08, { type: "sine", to: 50, vol: 0.14 });
+            } else {
+              a.life = 0;
+            }
+            bullStreak = 0;
+            updateHud();
+            break;
+          }
+        }
+        // Record trail
+        a.trail.push({ x: a.x, y: a.y });
+        if (a.trail.length > 14) a.trail.shift();
+        const fxKind = curBow().fx;
+        if (fxKind !== "none" && Math.random() < 0.7) {
+          parts.push({
+            x: a.x, y: a.y,
+            vx: (Math.random() - 0.5) * 28, vy: (Math.random() - 0.5) * 28,
+            l: 0.25 + Math.random() * 0.2, maxL: 0.45, r: 2.2,
+            col: fxKind === "fire" ? (Math.random() < 0.5 ? "#ffae33" : "#ff4d2e") : fxKind === "ice" ? "#9ef3ff" : "#fff5a8"
+          });
+        }
+      } else if (a.state === "stuck") {
+        if (target) {
+          a.x = target.x + a.offX + target.recoil * 5;
+          a.y = target.y + a.offY;
+        }
+        a.vib = Math.max(0, a.vib - dt * 1.9);
+      } else if (a.state === "ricochet") {
+        a.vy += gAcc * dt;
+        a.x += a.vx * dt;
+        a.y += a.vy * dt;
+        a.ang += a.vrot * dt;
+        a.life -= dt;
+      } else if (a.state === "ground") {
+        a.vib = Math.max(0, a.vib - dt * 2.2);
+        a.life -= dt;
+      }
+    }
+    arrows = arrows.filter(a => a.life > 0);
+
+    // Check out-of-arrows game over
+    if (alive && !stageCleared && arrowsLeft <= 0 && !arrows.some(a => a.state === "fly")) {
+      endCheckTimer += dt;
+      if (endCheckTimer > 0.75) {
+        if (mode === "campaign" && stageScore >= stageGoal) {
+          // already handled on hit
+        } else {
+          gameOver(false);
+        }
+      }
+    } else {
+      endCheckTimer = 0;
+    }
+
+    // Effects
+    for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; p.l -= dt; }
+    parts = parts.filter(p => p.l > 0);
+    for (const r of rings) { r.r += dt * 115; r.l -= dt * 1.9; }
+    rings = rings.filter(r => r.l > 0);
+    for (const tx of texts) { tx.y -= 32 * dt; tx.l -= dt; }
+    texts = texts.filter(tx => tx.l > 0);
+    if (banner) { banner.l -= dt; if (banner.l <= 0) banner = null; }
+  }
+
+  function drawBackdrop() {
+    const sk = SKIES[skyKey] || SKIES.morning;
+    const gr = g.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, sk.top);
+    gr.addColorStop(0.56, sk.mid);
+    gr.addColorStop(1, sk.bot);
+    g.fillStyle = gr;
+    g.fillRect(0, 0, W, H);
+
+    // Sun / Moon
+    const sx = W * 0.76, sy = H * 0.19;
+    g.save();
+    g.globalAlpha = 0.45;
+    g.drawImage(Fx.glow("rgba(255,240,180,1)", 72), sx - 72, sy - 72);
+    g.globalAlpha = 0.92;
+    g.fillStyle = sk.sun;
+    g.beginPath();
+    g.arc(sx, sy, 22, 0, 6.283);
+    g.fill();
+    g.restore();
+
+    // Clouds
+    g.fillStyle = skyKey === "twilight" ? "rgba(180,170,220,.22)" : "rgba(255,255,255,.46)";
+    for (const c of clouds) {
+      g.beginPath();
+      g.ellipse(c.x, c.y, c.w * 0.5, c.h * 0.5, 0, 0, 6.283);
+      g.ellipse(c.x - c.w * 0.24, c.y - c.h * 0.22, c.w * 0.28, c.h * 0.45, 0, 0, 6.283);
+      g.ellipse(c.x + c.w * 0.22, c.y - c.h * 0.18, c.w * 0.3, c.h * 0.42, 0, 0, 6.283);
+      g.fill();
+    }
+
+    // Far mountain range
+    g.fillStyle = sk.mtn1;
+    g.beginPath();
+    g.moveTo(0, H);
+    g.lineTo(0, H * 0.62);
+    g.lineTo(W * 0.22, H * 0.46);
+    g.lineTo(W * 0.42, H * 0.58);
+    g.lineTo(W * 0.68, H * 0.43);
+    g.lineTo(W * 0.88, H * 0.54);
+    g.lineTo(W, H * 0.48);
+    g.lineTo(W, H);
+    g.closePath();
+    g.fill();
+
+    // Mid mountain silhouette
+    g.fillStyle = sk.mtn2;
+    g.beginPath();
+    g.moveTo(0, H);
+    g.lineTo(0, H * 0.68);
+    g.quadraticCurveTo(W * 0.28, H * 0.56, W * 0.52, H * 0.67);
+    g.quadraticCurveTo(W * 0.78, H * 0.58, W, H * 0.66);
+    g.lineTo(W, H);
+    g.closePath();
+    g.fill();
+
+    // Sunlit rolling meadow hill
+    g.fillStyle = sk.hill;
+    g.beginPath();
+    g.moveTo(0, H);
+    g.lineTo(0, archerY + 14 * SC);
+    g.quadraticCurveTo(W * 0.24, archerY + 4 * SC, W * 0.48, H * 0.78);
+    g.quadraticCurveTo(W * 0.76, H * 0.72, W, H * 0.76);
+    g.lineTo(W, H);
+    g.closePath();
+    g.fill();
+
+    // Foreground ground bank
+    g.fillStyle = sk.grass;
+    g.beginPath();
+    g.moveTo(0, H);
+    g.lineTo(0, archerY + 26 * SC);
+    g.quadraticCurveTo(W * 0.35, H * 0.84, W, H * 0.86);
+    g.lineTo(W, H);
+    g.closePath();
+    g.fill();
+
+    // Swaying grass blades moving in wind
+    g.strokeStyle = skyKey === "twilight" ? "rgba(100,160,145,.55)" : "rgba(145,225,120,.6)";
+    g.lineWidth = 2;
+    g.lineCap = "round";
+    for (const gb of grassBlades) {
+      const gy = H - 14 - Math.sin((gb.x / W) * 3.14) * 14;
+      const bend = windCur * 3.4 + Math.sin(T * (2.6 + Math.abs(windCur) * 0.6) + gb.ph) * 4;
+      g.beginPath();
+      g.moveTo(gb.x, gy);
+      g.quadraticCurveTo(gb.x + bend * 0.5, gy - gb.h * 0.6, gb.x + bend, gy - gb.h);
+      g.stroke();
+    }
+
+    // Animated wind-stream ribbons
+    const wDir = Math.abs(windCur) < 0.15 ? 1 : Math.sign(windCur);
+    const wAlpha = Math.abs(windCur) < 0.15 ? 0.12 : Math.min(0.45, 0.16 + Math.abs(windCur) * 0.06);
+    g.strokeStyle = `rgba(255,255,255,${wAlpha.toFixed(2)})`;
+    g.lineWidth = 1.6;
+    for (const wp of windParts) {
+      g.beginPath();
+      g.moveTo(wp.x, wp.y);
+      g.quadraticCurveTo(wp.x + wDir * wp.len * 0.5, wp.y - 4, wp.x + wDir * wp.len, wp.y);
+      g.stroke();
+    }
+  }
+
+  function drawArcher() {
+    const bw = curBow();
+    const x = archerX, y = archerY;
+    const drawAmt = (dragging || kbCharging) ? aimPower : 0;
+    const ang = (dragging || kbCharging) ? aimAngle : -0.25;
+
+    // Wooden archer platform knoll
+    g.fillStyle = "#5c3c22";
+    g.beginPath();
+    g.ellipse(x, y + 18 * SC, 28 * SC, 9 * SC, 0, 0, 6.283);
+    g.fill();
+    g.fillStyle = "#488f44";
+    g.beginPath();
+    g.ellipse(x, y + 15 * SC, 24 * SC, 6 * SC, 0, 0, 6.283);
+    g.fill();
+
+    // Fluttering heroic scarf / cape in wind
+    const capeWave = Math.sin(T * (4 + Math.abs(windCur))) * 5 * SC + windCur * 4 * SC;
+    g.fillStyle = bw.id === "phoenix" ? "#e83525" : bw.id === "light" ? "#ffd04d" : bw.id === "silver" ? "#4ca6e8" : "#c44536";
+    g.beginPath();
+    g.moveTo(x - 4 * SC, y - 34 * SC);
+    g.quadraticCurveTo(x - 18 * SC + capeWave * 0.4, y - 22 * SC, x - 24 * SC + capeWave, y - 4 * SC);
+    g.lineTo(x - 12 * SC + capeWave * 0.5, y - 10 * SC);
+    g.closePath();
+    g.fill();
+
+    // Quiver on back
+    g.save();
+    g.translate(x - 8 * SC, y - 28 * SC);
+    g.rotate(-0.35);
+    g.fillStyle = "#6b3e1e";
+    g.fillRect(-3.5 * SC, -10 * SC, 7 * SC, 20 * SC);
+    if (arrowsLeft > 0) {
+      g.fillStyle = bw.fletch;
+      for (let i = 0; i < Math.min(3, arrowsLeft); i++) {
+        g.fillRect((-2.5 + i * 2) * SC, -14 * SC, 1.8 * SC, 5 * SC);
+      }
+    }
+    g.restore();
+
+    // Stylized archer body (legs, torso, hooded head)
+    g.strokeStyle = "#1c2838";
+    g.lineWidth = 5 * SC;
+    g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(x - 2 * SC, y - 12 * SC); g.lineTo(x - 9 * SC, y + 14 * SC);
+    g.moveTo(x + 2 * SC, y - 12 * SC); g.lineTo(x + 9 * SC, y + 14 * SC);
+    g.stroke();
+
+    g.fillStyle = "#22344a";
+    g.beginPath();
+    g.roundRect ? g.roundRect(x - 7 * SC, y - 38 * SC, 14 * SC, 28 * SC, 6 * SC) : g.rect(x - 7 * SC, y - 38 * SC, 14 * SC, 28 * SC);
+    g.fill();
+
+    // Head & archer hood
+    g.fillStyle = "#f2c6a0";
+    g.beginPath(); g.arc(x + 1 * SC, y - 45 * SC, 7.5 * SC, 0, 6.283); g.fill();
+    g.fillStyle = "#22344a";
+    g.beginPath(); g.arc(x - 1 * SC, y - 46 * SC, 8 * SC, Math.PI * 0.65, Math.PI * 1.95); g.fill();
+
+    // Bow pivot at shoulder/hand
+    const pivotX = x + 6 * SC, pivotY = y - 33 * SC;
+
+    // Tension power arc around bow while aiming
+    if (drawAmt > 0.05) {
+      const arcR = 34 * SC;
+      g.save();
+      g.strokeStyle = "rgba(255,255,255,.2)";
+      g.lineWidth = 4;
+      g.beginPath();
+      g.arc(pivotX, pivotY, arcR, -1.25, 1.05);
+      g.stroke();
+
+      const pCol = drawAmt > 0.85 ? "#ff5454" : drawAmt > 0.5 ? "#ffd04d" : "#4dffb0";
+      g.strokeStyle = pCol;
+      g.lineWidth = 4.5;
+      g.lineCap = "round";
+      g.beginPath();
+      g.arc(pivotX, pivotY, arcR, ang - drawAmt * 0.55, ang + drawAmt * 0.55);
+      g.stroke();
+      g.restore();
+    }
+
+    // Draw bow + flexed bowstring + nocked arrow
+    g.save();
+    g.translate(pivotX, pivotY);
+    g.rotate(ang);
+
+    const flex = drawAmt * 7 * SC;
+    const bowR = 23 * SC;
+    const tipBackX = 6 * SC - flex;
+    const pullX = 4 * SC - drawAmt * 18 * SC;
+
+    // Arm holding bow
+    g.strokeStyle = "#2b425c";
+    g.lineWidth = 4 * SC;
+    g.beginPath(); g.moveTo(-2 * SC, 0); g.lineTo(13 * SC, 0); g.stroke();
+
+    // Bowstring
+    g.strokeStyle = bw.str;
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.moveTo(tipBackX, -bowR);
+    g.lineTo(pullX, 0);
+    g.lineTo(tipBackX, bowR);
+    g.stroke();
+
+    // Bow limbs (curved recurve bow)
+    g.strokeStyle = bw.limb;
+    g.lineWidth = 4.5 * SC;
+    g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(tipBackX, -bowR);
+    g.quadraticCurveTo(18 * SC, -bowR * 0.45, 14 * SC, 0);
+    g.quadraticCurveTo(18 * SC, bowR * 0.45, tipBackX, bowR);
+    g.stroke();
+
+    // Highlight sheen on bow
+    g.strokeStyle = bw.limbHi;
+    g.lineWidth = 1.6 * SC;
+    g.beginPath();
+    g.moveTo(tipBackX + 1, -bowR + 2);
+    g.quadraticCurveTo(16 * SC, -bowR * 0.4, 13 * SC, 0);
+    g.quadraticCurveTo(16 * SC, bowR * 0.4, tipBackX + 1, bowR - 2);
+    g.stroke();
+
+    // Nocked arrow ready to fire
+    if (arrowsLeft > 0 && alive && !stageCleared) {
+      drawArrowShape(pullX + 18 * SC, 0, 0, bw, 0);
+    }
+    g.restore();
+
+    // Subtle dotted trajectory preview (first segment only)
+    if (drawAmt >= 0.14 && alive && arrowsLeft > 0) {
+      const speed = V_MAX() * (0.35 + drawAmt * 0.65);
+      const sx = pivotX + Math.cos(ang) * 14 * SC;
+      const sy = pivotY + Math.sin(ang) * 14 * SC;
+      const vx = Math.cos(ang) * speed;
+      const vy = Math.sin(ang) * speed;
+      const gAcc = GRAV();
+      const maxT = bw.preview;
+      const steps = 9;
+      for (let i = 1; i <= steps; i++) {
+        const tm = (i / steps) * maxT;
+        const px = sx + vx * tm;
+        const py = sy + vy * tm + 0.5 * gAcc * tm * tm;
+        const a = (1 - i / (steps + 1)) * 0.72;
+        g.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`;
+        g.beginPath();
+        g.arc(px, py, (3.2 - i * 0.2) * SC, 0, 6.283);
+        g.fill();
+      }
+    }
+  }
+
+  function drawArrowShape(x, y, ang, bw, vib) {
+    g.save();
+    g.translate(x, y);
+    g.rotate(ang + (vib ? Math.sin(T * 52) * vib * 0.12 : 0));
+    const len = 34 * SC;
+    // Shaft
+    g.strokeStyle = bw.shaft;
+    g.lineWidth = 2.4 * SC;
+    g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(-len * 0.55, 0);
+    g.lineTo(len * 0.45, 0);
+    g.stroke();
+
+    // Fletching feathers
+    g.fillStyle = bw.fletch;
+    g.beginPath();
+    g.moveTo(-len * 0.55, 0);
+    g.lineTo(-len * 0.68, -4.5 * SC);
+    g.lineTo(-len * 0.38, -3.5 * SC);
+    g.lineTo(-len * 0.30, 0);
+    g.lineTo(-len * 0.38, 3.5 * SC);
+    g.lineTo(-len * 0.68, 4.5 * SC);
+    g.closePath();
+    g.fill();
+
+    // Arrowhead tip
+    g.fillStyle = bw.tip;
+    g.beginPath();
+    g.moveTo(len * 0.56, 0);
+    g.lineTo(len * 0.36, -3.6 * SC);
+    g.lineTo(len * 0.40, 0);
+    g.lineTo(len * 0.36, 3.6 * SC);
+    g.closePath();
+    g.fill();
+    g.restore();
+  }
+
+  function drawTarget() {
+    if (!target) return;
+    const tx = target.x + target.recoil * 5;
+    const ty = target.y;
+    const ry = target.r;
+    const rx = ry * 0.34;
+
+    // Wooden tripod stand legs (when stationary or anchored visually)
+    if (!target.move) {
+      g.strokeStyle = "#6e4624";
+      g.lineWidth = 4.5 * SC;
+      g.lineCap = "round";
+      g.beginPath();
+      g.moveTo(tx + 4, ty + ry * 0.5); g.lineTo(tx - 14 * SC, H - 20);
+      g.moveTo(tx + 6, ty + ry * 0.5); g.lineTo(tx + 22 * SC, H - 20);
+      g.stroke();
+    } else {
+      // Hovering glowing rune ring for floating moving targets
+      g.strokeStyle = "rgba(255,255,255,.32)";
+      g.lineWidth = 2;
+      g.beginPath();
+      g.ellipse(tx + 5, ty + ry + 6 * SC, 14 * SC, 4 * SC, 0, 0, 6.283);
+      g.stroke();
+    }
+
+    // 3D straw cylindrical backing
+    g.fillStyle = "#c9a45c";
+    g.beginPath();
+    g.ellipse(tx + 9 * SC, ty, rx, ry, 0, 0, 6.283);
+    g.fill();
+    g.fillRect(tx, ty - ry, 9 * SC, ry * 2);
+
+    // 5 concentric archery scoring rings (facing left in 3/4 perspective)
+    const ringCols = [
+      [1.00, "#f5f7fa"], // 2 pt White
+      [0.82, "#242a38"], // 4 pt Black
+      [0.62, "#2f95f0"], // 6 pt Blue
+      [0.41, "#e83b3b"], // 8 pt Red
+      [0.21, "#ffd230"]  // 10 pt Gold Bullseye
+    ];
+    for (const [k, c] of ringCols) {
+      g.fillStyle = c;
+      g.beginPath();
+      g.ellipse(tx, ty, rx * k, ry * k, 0, 0, 6.283);
+      g.fill();
+    }
+    // Crisp rim outline
+    g.strokeStyle = "rgba(0,0,0,.35)";
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.ellipse(tx, ty, rx, ry, 0, 0, 6.283);
+    g.stroke();
+  }
+
+  function drawObstacles() {
+    for (const o of obstacles) {
+      g.save();
+      const x = o.x - o.w * 0.5, y = o.y - o.h * 0.5;
+      const grad = g.createLinearGradient(x, y, x + o.w, y);
+      if (o.metal) {
+        grad.addColorStop(0, "#cfd9e6");
+        grad.addColorStop(0.5, "#7c8fa8");
+        grad.addColorStop(1, "#445368");
+      } else {
+        grad.addColorStop(0, "#b87a42");
+        grad.addColorStop(0.5, "#875226");
+        grad.addColorStop(1, "#593314");
+      }
+      g.fillStyle = grad;
+      g.beginPath();
+      g.roundRect ? g.roundRect(x, y, o.w, o.h, 5) : g.rect(x, y, o.w, o.h);
+      g.fill();
+      g.strokeStyle = o.metal ? "rgba(255,255,255,.55)" : "#3d220c";
+      g.lineWidth = 1.8;
+      g.stroke();
+
+      // Rivets
+      g.fillStyle = o.metal ? "#eef6ff" : "#d9b482";
+      for (const ry of [y + 10, o.y, y + o.h - 10]) {
+        g.beginPath(); g.arc(o.x, ry, 2.3, 0, 6.283); g.fill();
+      }
+      g.restore();
+    }
+  }
+
+  function drawBonuses() {
+    for (const b of bonuses) {
+      if (b.popped) continue;
+      if (b.kind === "balloon") {
+        // String
+        g.strokeStyle = "rgba(255,255,255,.65)";
+        g.lineWidth = 1.4;
+        g.beginPath();
+        g.moveTo(b.x, b.y + b.r);
+        g.quadraticCurveTo(b.x - 4, b.y + b.r + 14, b.x + 2, b.y + b.r + 26);
+        g.stroke();
+        // Balloon body
+        const gr = g.createRadialGradient(b.x - 4, b.y - 5, 2, b.x, b.y, b.r * 1.15);
+        gr.addColorStop(0, "#ff9ec4");
+        gr.addColorStop(0.6, "#ff3b78");
+        gr.addColorStop(1, "#b8144a");
+        g.fillStyle = gr;
+        g.beginPath();
+        g.ellipse(b.x, b.y, b.r * 0.88, b.r, 0, 0, 6.283);
+        g.fill();
+        g.fillStyle = "rgba(255,255,255,.55)";
+        g.beginPath();
+        g.ellipse(b.x - b.r * 0.3, b.y - b.r * 0.35, b.r * 0.18, b.r * 0.3, -0.4, 0, 6.283);
+        g.fill();
+      } else {
+        // Red or Golden Apple
+        const gold = b.kind === "goldapple";
+        if (gold) {
+          g.save();
+          g.globalAlpha = 0.65;
+          g.drawImage(Fx.glow("rgba(255,224,90,1)", 26), b.x - 26, b.y - 26);
+          g.restore();
+        }
+        g.fillStyle = gold ? "#ffd230" : "#e63232";
+        g.beginPath();
+        g.arc(b.x, b.y, b.r * 0.92, 0, 6.283);
+        g.fill();
+        g.fillStyle = gold ? "#fff7bd" : "rgba(255,255,255,.45)";
+        g.beginPath();
+        g.arc(b.x - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.25, 0, 6.283);
+        g.fill();
+        // Stem & leaf
+        g.strokeStyle = "#5c3314";
+        g.lineWidth = 2;
+        g.beginPath(); g.moveTo(b.x, b.y - b.r * 0.85); g.lineTo(b.x + 2, b.y - b.r * 1.35); g.stroke();
+        g.fillStyle = "#54cc58";
+        g.beginPath(); g.ellipse(b.x + 5, b.y - b.r * 1.15, 5, 2.5, -0.4, 0, 6.283); g.fill();
+      }
+    }
+  }
+
+  function draw() {
+    g.save();
+    if (shake > 0) {
+      g.translate((Math.random() - 0.5) * 9 * shake, (Math.random() - 0.5) * 9 * shake);
+    }
+
+    drawBackdrop();
+    drawObstacles();
+    drawTarget();
+    drawBonuses();
+    drawArcher();
+
+    // Draw flying, stuck, and ricocheting arrows
+    const bw = curBow();
+    for (const a of arrows) {
+      if (a.state === "fly" && a.trail.length > 1) {
+        g.strokeStyle = bw.trail;
+        g.lineWidth = 2.4;
+        g.lineCap = "round";
+        g.beginPath();
+        g.moveTo(a.trail[0].x, a.trail[0].y);
+        for (let i = 1; i < a.trail.length; i++) g.lineTo(a.trail[i].x, a.trail[i].y);
+        g.stroke();
+      }
+      drawArrowShape(a.x, a.y, a.ang, bw, a.vib);
+    }
+
+    // Subtle touch pull indicator
+    if (dragging && aimPower > 0.08) {
+      g.save();
+      g.strokeStyle = "rgba(255,255,255,.32)";
+      g.lineWidth = 2;
+      g.setLineDash([4, 4]);
+      g.beginPath();
+      g.moveTo(dragSX, dragSY);
+      g.lineTo(dragCX, dragCY);
+      g.stroke();
+      g.setLineDash([]);
+      g.beginPath();
+      g.arc(dragSX, dragSY, 14, 0, 6.283);
+      g.stroke();
+      g.fillStyle = "rgba(255,220,100,.65)";
+      g.beginPath();
+      g.arc(dragCX, dragCY, 7, 0, 6.283);
+      g.fill();
+      g.restore();
+    }
+
+    // Shockwave rings
+    for (const r of rings) {
+      g.strokeStyle = `rgba(${r.col},${Math.max(0, r.l).toFixed(3)})`;
+      g.lineWidth = 2.8;
+      g.beginPath();
+      g.arc(r.x, r.y, r.r, 0, 6.283);
+      g.stroke();
+    }
+
+    // Particles
+    for (const p of parts) {
+      g.globalAlpha = Math.max(0, p.l / p.maxL);
+      g.fillStyle = p.col;
+      g.beginPath();
+      g.arc(p.x, p.y, p.r, 0, 6.283);
+      g.fill();
+    }
+    g.globalAlpha = 1;
+
+    // Floating score texts
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    for (const tx of texts) {
+      g.globalAlpha = Math.min(1, tx.l * 1.8);
+      g.font = (tx.big ? "900 20px" : "800 16px") + ' system-ui,"Segoe UI",sans-serif';
+      g.fillStyle = "rgba(0,0,0,.55)";
+      g.fillText(tx.txt, tx.x, tx.y + 2);
+      g.fillStyle = tx.col;
+      g.fillText(tx.txt, tx.x, tx.y);
+    }
+    g.globalAlpha = 1;
+
+    // Stage banner
+    if (banner) {
+      const a = Math.min(1, banner.l, (2.3 - banner.l) * 3.5);
+      g.globalAlpha = Math.max(0, a);
+      g.fillStyle = "rgba(10,16,32,.66)";
+      g.fillRect(0, H * 0.25 - 38, W, 76);
+      g.font = "900 26px system-ui,sans-serif";
+      g.fillStyle = "#ffe066";
+      g.fillText(banner.t, W * 0.5, H * 0.25 - 10);
+      g.font = "700 13.5px system-ui,sans-serif";
+      g.fillStyle = "#e8f4ff";
+      g.fillText(banner.s, W * 0.5, H * 0.25 + 18);
+      g.globalAlpha = 1;
+    }
+
+    g.restore();
+  }
+
+  // Pull-and-drag touch + mouse input
+  cv.addEventListener("pointerdown", e => {
+    if (!alive || paused || arrowsLeft <= 0 || stageCleared) return;
+    e.preventDefault();
+    dragging = true;
+    dragId = e.pointerId;
+    dragSX = dragCX = e.clientX;
+    dragSY = dragCY = e.clientY;
+    aimPower = 0;
+    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+    Fx.tone(190, 0.05, { type: "triangle", to: 230, vol: 0.06 });
+  });
+
+  cv.addEventListener("pointermove", e => {
+    if (!dragging || e.pointerId !== dragId) return;
+    e.preventDefault();
+    dragCX = e.clientX;
+    dragCY = e.clientY;
+    const dx = dragSX - dragCX;
+    const dy = dragSY - dragCY;
+    const dist = Math.hypot(dx, dy);
+    if (dist > 10) {
+      let ang = Math.atan2(dy, dx);
+      // Clamp to forward right-facing firing arc
+      if (ang > 1.05) ang = 1.05;
+      if (ang < -1.28) ang = -1.28;
+      aimAngle = ang;
+      aimPower = Math.min(1, dist / 132);
+    } else {
+      aimPower = 0;
+    }
+  });
+
+  function releaseDrag(e) {
+    if (!dragging || (e && e.pointerId !== dragId)) return;
+    dragging = false;
+    dragId = null;
+    if (aimPower >= 0.14) {
+      fireArrow(aimAngle, aimPower);
+    }
+    aimPower = 0;
+  }
+  cv.addEventListener("pointerup", releaseDrag);
+  cv.addEventListener("pointercancel", () => { dragging = false; dragId = null; aimPower = 0; });
+
+  // Keyboard support (Up/Down aim, Space/Enter fire)
+  window.addEventListener("keydown", e => {
+    if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
+      if (alive && !paused) { kbAimAngle = Math.max(-1.25, kbAimAngle - 0.08); aimAngle = kbAimAngle; e.preventDefault(); }
+    } else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") {
+      if (alive && !paused) { kbAimAngle = Math.min(0.95, kbAimAngle + 0.08); aimAngle = kbAimAngle; e.preventDefault(); }
+    } else if (e.code === "Space" || e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      if (!ui.hidden) {
+        const go = $("go");
+        if (go) go.click();
+      } else if (alive && !paused && !kbCharging) {
+        kbCharging = true;
+        kbPower = 0.45;
+        aimAngle = kbAimAngle;
+        aimPower = kbPower;
+      }
+    } else if (e.key === "Escape" || e.key === "p" || e.key === "P") {
+      if (alive) togglePause();
+    }
+  });
+  window.addEventListener("keyup", e => {
+    if ((e.code === "Space" || e.key === " " || e.key === "Enter") && kbCharging) {
+      kbCharging = false;
+      fireArrow(kbAimAngle, Math.max(0.55, kbPower));
+      aimPower = 0;
+    }
+  });
+
+  $("pause").onclick = e => { e.stopPropagation(); togglePause(); };
+  const pauseIfPlaying = () => { if (alive && !paused) togglePause(); };
+  window.addEventListener("apppause", pauseIfPlaying);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pauseIfPlaying(); });
+  window.addEventListener("resize", fit);
+
+  fit();
+  loadStage(0);
+  banner = null;
+  menu();
+  Fx.loop(dt => {
+    update(dt);
+    draw();
+  });
+})();
+</script>
+</body>
+</html>
