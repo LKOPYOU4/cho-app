@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0e1117">
+<title>KRIN Bàn Điều Khiển</title>
+<style>
+:root { --bg: #0e1117; --card: #1b2130; --card2: #242d40; --line: #2a3346; --txt: #e8ecf5; --sub: #8e98ad; --acc: #2fe3c4; --acc2: #5b8cff; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--txt); font: 15px/1.4 system-ui, "Segoe UI", Roboto, sans-serif; overflow: hidden; touch-action: manipulation; }
+body { display: flex; flex-direction: column; }
+header { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: #151a23; border-bottom: 1px solid var(--line); }
+header img { width: 30px; height: 30px; border-radius: 8px; }
+header b { flex: 1; font-size: 16px; }
+header .st { font-size: 12px; color: var(--sub); }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: #555; display: inline-block; margin-right: 5px; }
+.dot.on { background: #3ddc84; }
+main { flex: 1; overflow: auto; padding: 12px; }
+nav { display: flex; background: #151a23; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+nav button { flex: 1; background: none; border: 0; color: var(--sub); padding: 10px 0 12px; font-size: 12px; }
+nav button i { display: block; font-style: normal; font-size: 22px; margin-bottom: 2px; }
+nav button.on { color: var(--acc); }
+.pages { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; }
+.pages button { flex: none; background: var(--card); border: 1px solid var(--line); color: var(--sub); border-radius: 99px; padding: 7px 14px; font-size: 14px; }
+.pages button.on { background: var(--acc); color: #06121a; border-color: transparent; font-weight: 600; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.k { aspect-ratio: 1 / .92; border-radius: 18px; border: 0; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 600; padding: 6px; text-align: center; box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); transition: transform .08s, filter .08s; }
+.k i { font-style: normal; font-size: 30px; line-height: 1; }
+.k:active, .k.hit { transform: scale(.94); filter: brightness(1.25); }
+.pad { height: calc(100% - 64px); min-height: 300px; background: radial-gradient(circle at 50% 40%, #222b3d, #161b26); border: 1px solid var(--line); border-radius: 20px; touch-action: none; display: grid; place-items: center; color: var(--sub); font-size: 13px; text-align: center; }
+.row { display: flex; gap: 10px; margin-top: 10px; }
+.row button, .big { flex: 1; background: var(--card2); border: 1px solid var(--line); color: var(--txt); border-radius: 14px; padding: 14px 0; font-size: 15px; font-weight: 600; }
+.big:active, .row button:active { filter: brightness(1.3); }
+textarea, input { width: 100%; background: #0b0f16; border: 1px solid var(--line); color: var(--txt); border-radius: 12px; padding: 12px; font: inherit; user-select: text; }
+textarea { height: 160px; resize: none; }
+.media { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.media button { aspect-ratio: 1; border-radius: 50%; background: var(--card2); border: 1px solid var(--line); color: var(--txt); font-size: 30px; }
+.media button.main { background: linear-gradient(135deg, var(--acc), var(--acc2)); color: #06121a; border: 0; }
+.cfg { max-width: 420px; margin: 30px auto; display: flex; flex-direction: column; gap: 12px; }
+.cfg h2 { margin: 0 0 4px; }
+.sub { color: var(--sub); font-size: 13px; }
+.err { color: #ff8a80; font-size: 13px; min-height: 18px; }
+.hide { display: none !important; }
+</style></head>
+<body>
+<header><img src="icon.png" onerror="this.remove()"><b>Bàn Điều Khiển</b><span class="st" id="st"><span class="dot"></span>Chưa kết nối</span><button id="gear" style="background:none;border:0;color:var(--sub);font-size:20px">⚙</button></header>
+<main id="main">
+  <section id="s-cfg" class="cfg hide">
+    <h2>Kết nối máy tính</h2>
+    <div class="sub">Mở app <b>KRIN Bàn Điều Khiển</b> trên máy tính (cùng mạng Wi-Fi), nhập địa chỉ và mã PIN hiện trên đó.</div>
+    <input id="cAddr" placeholder="Địa chỉ, ví dụ 192.168.1.10:7896" inputmode="url">
+    <input id="cPin" placeholder="Mã PIN 6 số" inputmode="numeric" maxlength="6">
+    <div class="err" id="cErr"></div>
+    <button class="big" id="cGo" style="background:var(--acc);color:#06121a;border:0">Kết nối</button>
+  </section>
+  <section id="s-btn"><div class="pages" id="pages"></div><div class="grid" id="grid"></div></section>
+  <section id="s-pad" class="hide" style="height:100%">
+    <div class="pad" id="pad">Kéo một ngón để di chuột<br>Chạm = bấm trái · Chạm 2 ngón = bấm phải<br>Kéo 2 ngón = cuộn</div>
+    <div class="row"><button id="mL">Trái</button><button id="mR">Phải</button><button id="mD">Đúp</button></div>
+  </section>
+  <section id="s-type" class="hide">
+    <textarea id="txt" placeholder="Gõ chữ tiếng Việt ở đây rồi bấm Gửi: chữ sẽ được gõ vào ô đang chọn trên máy tính"></textarea>
+    <div class="row"><button id="tSend" style="background:var(--acc);color:#06121a;border:0">Gửi</button><button id="tEnter">Enter ↵</button><button id="tBack">⌫ Xóa</button></div>
+    <div class="row"><button data-k="ctrl+a">Chọn hết</button><button data-k="ctrl+c">Chép</button><button data-k="ctrl+v">Dán</button><button data-k="ctrl+z">Hoàn tác</button></div>
+  </section>
+  <section id="s-media" class="hide">
+    <div class="media">
+      <button data-k="prev">⏮</button><button class="main" data-k="play">⏯</button><button data-k="next">⏭</button>
+      <button data-k="voldown">🔉</button><button data-k="mute">🔇</button><button data-k="volup">🔊</button>
+    </div>
+    <div class="row" style="margin-top:20px"><button data-k="left">⏪ Lùi</button><button data-k="space">␣ Dừng</button><button data-k="right">Tới ⏩</button></div>
+    <div class="row"><button data-k="f">⛶ Toàn màn hình (F)</button><button data-k="f11">F11</button></div>
+  </section>
+</main>
+<nav id="nav">
+  <button data-s="btn" class="on"><i>▦</i>Nút</button><button data-s="pad"><i>🖱</i>Chuột</button><button data-s="type"><i>⌨</i>Gõ chữ</button><button data-s="media"><i>🎵</i>Nhạc</button>
+</nav>
+<script>
+const $ = s => document.querySelector(s);
+const LS = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
+const DEF = { pages: [
+  { name: "Chung", keys: [
+    { label: "Chép", icon: "📋", color: "#2563eb", action: { type: "keys", value: "ctrl+c" } }, { label: "Dán", icon: "📥", color: "#2563eb", action: { type: "keys", value: "ctrl+v" } },
+    { label: "Hoàn tác", icon: "↩", color: "#475569", action: { type: "keys", value: "ctrl+z" } }, { label: "Màn hình chính", icon: "🖥", color: "#0891b2", action: { type: "keys", value: "win+d" } },
+    { label: "Chuyển cửa sổ", icon: "🔀", color: "#0891b2", action: { type: "keys", value: "alt+tab" } }, { label: "Chụp màn hình", icon: "✂", color: "#9333ea", action: { type: "keys", value: "win+shift+s" } },
+    { label: "Thư mục", icon: "📁", color: "#ca8a04", action: { type: "keys", value: "win+e" } }, { label: "Trình duyệt", icon: "🌐", color: "#16a34a", action: { type: "open", value: "https://www.google.com" } },
+    { label: "Khóa máy", icon: "🔒", color: "#dc2626", action: { type: "lock", value: "" } } ] },
+  { name: "Trình chiếu", keys: [
+    { label: "Bắt đầu", icon: "▶", color: "#16a34a", action: { type: "keys", value: "f5" } }, { label: "Trang trước", icon: "◀", color: "#2563eb", action: { type: "keys", value: "left" } },
+    { label: "Trang sau", icon: "▶▶", color: "#2563eb", action: { type: "keys", value: "right" } }, { label: "Màn đen", icon: "⬛", color: "#334155", action: { type: "keys", value: "b" } },
+    { label: "Kết thúc", icon: "⏹", color: "#dc2626", action: { type: "keys", value: "esc" } }, { label: "Từ trang này", icon: "⏵", color: "#16a34a", action: { type: "keys", value: "shift+f5" } } ] },
+  { name: "Họp trực tuyến", keys: [
+    { label: "Tắt / bật mic", icon: "🎙", color: "#dc2626", action: { type: "keys", value: "win+alt+k" } }, { label: "Âm lượng -", icon: "🔉", color: "#475569", action: { type: "media", value: "voldown" } },
+    { label: "Âm lượng +", icon: "🔊", color: "#475569", action: { type: "media", value: "volup" } } ] },
+] };
+let base = "", pin = "", pad = DEF, page = 0, online = false;
+
+/* Chạy từ máy tính (trình duyệt) thì tự biết địa chỉ; trong app APK thì nhập 1 lần */
+if (location.protocol.startsWith("http")) { base = location.origin; const m = location.hash.match(/pin=(\d{6})/); if (m) { LS.set("pin", m[1]); history.replaceState(null, "", location.pathname); } pin = LS.get("pin") || ""; }
+else { base = LS.get("base") || ""; pin = LS.get("pin") || ""; }
+
+async function api(path, body) {
+  const r = await fetch(base + path, { method: body ? "POST" : "GET", headers: { "X-Pin": pin, "Content-Type": "text/plain" }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || ("Lỗi " + r.status));
+  return j;
+}
+function status(on, t) { online = on; $("#st").innerHTML = `<span class="dot ${on ? "on" : ""}"></span>${t}`; }
+function vibrate() { try { navigator.vibrate && navigator.vibrate(15); } catch { } }
+async function act(a, label) { vibrate(); try { const r = await api("/api/act", { action: a, label }); if (typeof r.res === "string") toast(r.res); } catch (e) { toast(e.message); if (/PIN|kết nối|fetch/i.test(e.message)) showCfg(); } }
+function toast(t) { let d = $("#toast"); if (!d) { d = document.createElement("div"); d.id = "toast"; d.style.cssText = "position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#273148;padding:10px 16px;border-radius:12px;font-size:14px;max-width:86%;text-align:center;z-index:9"; document.body.appendChild(d); } d.textContent = t; d.style.opacity = 1; clearTimeout(d._t); d._t = setTimeout(() => d.style.opacity = 0, 2400); }
+
+async function connect() {
+  if (!base || !pin) return showCfg();
+  try {
+    const h = await api("/api/hello");
+    status(true, h.name);
+    const p = await api("/api/pad");
+    if (p && p.pages && p.pages.length) pad = p;
+    renderBtns();
+    show("btn");
+  } catch (e) { status(false, "Mất kết nối"); showCfg(e.message); }
+}
+function showCfg(err) {
+  document.querySelectorAll("main > section").forEach(s => s.classList.toggle("hide", s.id !== "s-cfg"));
+  $("#cAddr").value = base.replace(/^https?:\/\//, ""); $("#cPin").value = pin; $("#cErr").textContent = err || "";
+  $("#cAddr").parentElement.querySelector("#cAddr").classList.toggle("hide", location.protocol.startsWith("http"));
+}
+$("#cGo").onclick = () => {
+  if (!location.protocol.startsWith("http")) { let a = $("#cAddr").value.trim(); if (!a) return; if (!/:\d+$/.test(a)) a += ":7896"; base = "http://" + a.replace(/^https?:\/\//, ""); LS.set("base", base); }
+  pin = $("#cPin").value.trim(); LS.set("pin", pin);
+  connect();
+};
+$("#gear").onclick = () => showCfg();
+
+function renderBtns() {
+  $("#pages").innerHTML = pad.pages.map((p, i) => `<button class="${i === page ? "on" : ""}" data-i="${i}">${esc(p.name)}</button>`).join("");
+  $("#pages").querySelectorAll("button").forEach(b => b.onclick = () => { page = +b.dataset.i; renderBtns(); });
+  const keys = (pad.pages[page] || pad.pages[0]).keys || [];
+  $("#grid").innerHTML = keys.map((k, i) => `<button class="k" data-i="${i}" style="background:${esc(k.color || "#334155")}"><i>${esc(k.icon || "•")}</i>${esc(k.label)}</button>`).join("");
+  $("#grid").querySelectorAll(".k").forEach(b => b.onclick = () => { const k = keys[+b.dataset.i]; act(k.action, k.label); });
+}
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function show(s) {
+  document.querySelectorAll("main > section").forEach(x => x.classList.toggle("hide", x.id !== "s-" + s));
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.s === s));
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => online ? show(b.dataset.s) : showCfg());
+document.querySelectorAll("[data-k]").forEach(b => b.onclick = () => act({ type: "keys", value: b.dataset.k }, b.textContent));
+
+/* touchpad: gom chuyển động mỗi 25 ms cho mượt */
+let acc = { dx: 0, dy: 0, w: 0 }, last = null, moved = false, fingers = 0, t0 = 0, sending = false;
+const pd = $("#pad");
+pd.addEventListener("touchstart", e => { fingers = e.touches.length; t0 = Date.now(); moved = false; const t = e.touches[0]; last = { x: t.clientX, y: t.clientY }; e.preventDefault(); }, { passive: false });
+pd.addEventListener("touchmove", e => {
+  const t = e.touches[0]; if (!last) return;
+  const dx = t.clientX - last.x, dy = t.clientY - last.y; last = { x: t.clientX, y: t.clientY };
+  if (Math.abs(dx) + Math.abs(dy) > 1) moved = true;
+  if (e.touches.length >= 2) acc.w += -dy * 4; else { acc.dx += dx * 1.8; acc.dy += dy * 1.8; }
+  e.preventDefault();
+}, { passive: false });
+pd.addEventListener("touchend", e => {
+  if (e.touches.length) return;
+  if (!moved && Date.now() - t0 < 250) api("/api/mouse", { btn: fingers >= 2 ? "right" : "left" }).catch(() => { });
+  last = null;
+});
+let mdown = null;
+pd.addEventListener("mousedown", e => { mdown = { x: e.clientX, y: e.clientY }; moved = false; });
+pd.addEventListener("mousemove", e => { if (!mdown) return; acc.dx += (e.clientX - mdown.x) * 1.5; acc.dy += (e.clientY - mdown.y) * 1.5; mdown = { x: e.clientX, y: e.clientY }; moved = true; });
+pd.addEventListener("mouseup", () => { if (!moved) api("/api/mouse", { btn: "left" }).catch(() => { }); mdown = null; });
+setInterval(async () => {
+  if (sending || (!acc.dx && !acc.dy && !acc.w)) return;
+  const m = { dx: Math.round(acc.dx), dy: Math.round(acc.dy), wheel: Math.round(acc.w) }; acc = { dx: acc.dx - m.dx, dy: acc.dy - m.dy, w: acc.w - m.wheel };
+  sending = true; try { await api("/api/mouse", m); } catch { } sending = false;
+}, 25);
+$("#mL").onclick = () => api("/api/mouse", { btn: "left" });
+$("#mR").onclick = () => api("/api/mouse", { btn: "right" });
+$("#mD").onclick = () => api("/api/mouse", { btn: "double" });
+$("#tSend").onclick = async () => { const t = $("#txt").value; if (!t) return; vibrate(); try { await api("/api/type", { text: t }); $("#txt").value = ""; } catch (e) { toast(e.message); } };
+$("#tEnter").onclick = () => act({ type: "keys", value: "enter" });
+$("#tBack").onclick = () => act({ type: "keys", value: "backspace" });
+connect();
+</script>
+</body></html>

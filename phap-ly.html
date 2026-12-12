@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pháp lý &amp; giấy phép — Chợ KRINVN</title>
+<style>
+:root{color-scheme:light dark;--bg:#f8f3ea;--fg:#2a2118;--muted:#6b5d4d;--line:#e2d5c3;--card:#fff;--acc:#a8641a}
+@media (prefers-color-scheme:dark){:root{--bg:#100b15;--fg:#f7eddc;--muted:#c2b4c7;--line:#40304a;--card:#1c1422;--acc:#f2b94e}}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.6rem;margin:.2em 0 .1em}h2{font-size:1.15rem;margin:1.6em 0 .4em;color:var(--acc)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.warn{border-color:var(--acc);border-width:2px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-top:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+a{color:var(--acc)}small,.m{color:var(--muted)}
+</style>
+</head>
+<body><main>
+<a href="./">← Về Chợ KRINVN</a>
+<h1>Pháp lý &amp; giấy phép</h1>
+<p class="m">Trang này nói rõ những điều người dùng cần biết trước khi dùng Chợ KRINVN và các app trên đó.</p>
+
+<h2>1. Xu KRINVN và KRV không phải là tiền</h2>
+<div class="box warn">
+<ul>
+<li><b>Xu KRINVN</b> và <b>KRV</b> chỉ là <b>điểm thưởng nội bộ</b> của Chợ để dùng trong hệ sinh thái này.</li>
+<li><b>Không</b> mua bán, không quy đổi ra tiền thật, không chuyển nhượng lấy tiền, không có lãi suất hay lợi nhuận được hứa hẹn.</li>
+<li>Không được dùng để huy động vốn, đầu tư hay thanh toán hàng hoá, dịch vụ bên ngoài Chợ. Chợ không bán xu/KRV và không hỗ trợ giao dịch ngoài Chợ.</li>
+<li>Trang "Staking" chỉ là công cụ tính toán thông tin, Chợ không giữ hay chuyển tài sản của bạn.</li>
+<li>KRV chạy trên một nút xác thực duy nhất do Chợ vận hành; "đào" chỉ là chia điểm thưởng, không phải đào theo nghĩa Bitcoin.</li>
+<li>Chợ có thể đổi hoặc ngừng điểm thưởng bất cứ lúc nào. Ai mua bán xu/KRV bằng tiền thật là tự vi phạm quy định của Chợ và tự chịu rủi ro.</li>
+</ul>
+</div>
+
+<h2>2. Giấy phép phần mềm bên thứ ba</h2>
+<p class="m">Một số app dùng hoặc đóng gói phần mềm của người khác. Dưới đây là phần chính và giấy phép tương ứng.</p>
+<div class="box"><table>
+<tr><th>Thành phần</th><th>Giấy phép</th><th>Ghi chú</th></tr>
+<tr><td>FFmpeg (dựng/ghép video, chạy như tiến trình riêng)</td><td>LGPL 2.1+ hoặc GPL 2/3 tuỳ bản build; bản có x264/x265 là GPL</td><td>Trang chủ và mã nguồn: <a href="https://ffmpeg.org/download.html">ffmpeg.org</a>. Bản dùng kèm xem tại <a href="https://www.gyan.dev/ffmpeg/builds/">gyan.dev</a>. Chuẩn video H.264/H.265 có thể có bằng sáng chế riêng.</td></tr>
+<tr><td>KRIN J2ME (lõi FreeJ2ME)</td><td>GPL-3.0</td><td>Mã nguồn gốc: <a href="https://github.com/hex007/freej2me">github.com/hex007/freej2me</a>. Mã nguồn bản KRIN J2ME (gồm phần sửa đổi) được cung cấp cho người nhận bản chạy, theo yêu cầu qua mục Báo cáo/Liên hệ của Chợ, trong thời hạn 3 năm kể từ ngày phát hành bản đó.</td></tr>
+<tr><td>TripoSR (dựng 3D từ ảnh)</td><td>MIT</td><td>Stability AI &amp; Tripo AI</td></tr>
+<tr><td>SDXL-Turbo (vẽ ảnh AI)</td><td>Giấy phép riêng của Stability AI</td><td>Người dùng tự đọc điều khoản của model trước khi dùng ảnh vào mục đích thương mại: <a href="https://huggingface.co/stabilityai/sdxl-turbo">huggingface.co/stabilityai/sdxl-turbo</a>.</td></tr>
+<tr><td>Qwen (mô hình ngôn ngữ)</td><td>Apache-2.0 (tuỳ phiên bản)</td><td>Xem trang model của từng phiên bản.</td></tr>
+<tr><td>yt-dlp, TikTokLive</td><td>Unlicense / MIT</td><td>Chỉ là công cụ. Người dùng tự chịu trách nhiệm về điều khoản của YouTube/TikTok và bản quyền nội dung tải về.</td></tr>
+<tr><td>bottom, Yazi, GitUI, ripgrep</td><td>MIT / Apache-2.0 / Unlicense</td><td>Dự án mã nguồn mở của tác giả gốc; xem kho mã nguồn từng dự án.</td></tr>
+<tr><td>Thư viện Rust (egui, glam, image, serde, resvg…)</td><td>MIT / Apache-2.0 (resvg: MPL-2.0)</td><td>Giữ nguyên thông báo bản quyền của tác giả.</td></tr>
+<tr><td>NVIDIA CUDA runtime, Microsoft DirectML</td><td>Điều khoản phát hành lại của NVIDIA / Microsoft</td><td>Giữ nguyên, không sửa đổi.</td></tr>
+</table></div>
+
+<h2>3. Nội dung và bản quyền</h2>
+<ul>
+<li>Các game trên Chợ do KRINVN tự viết. Tên và hình ảnh của game, hãng khác nếu xuất hiện chỉ để mô tả, không có liên kết hay bảo trợ.</li>
+<li>Nếu bạn là chủ sở hữu quyền và thấy nội dung vi phạm, hãy gửi báo cáo qua mục <b>Báo cáo</b> của app đó. Chợ sẽ gỡ tạm thời để xem xét.</li>
+<li>Công cụ cắt clip, tải video, dịch, nhận dạng giọng nói chỉ nên dùng với nội dung của chính bạn hoặc nội dung bạn được phép dùng.</li>
+</ul>
+
+<h2>4. Dữ liệu cá nhân</h2>
+<ul>
+<li>Chợ lưu tối thiểu: tên đăng nhập, tên hiển thị, mật khẩu (đã băm), số dư xu, lịch sử giao dịch xu. Không bán dữ liệu cho bên thứ ba.</li>
+<li>Bạn có thể yêu cầu xoá tài khoản và dữ liệu qua mục <b>Báo cáo/Liên hệ</b>.</li>
+<li>App trên Chợ có mục "An toàn dữ liệu" khai báo dữ liệu từng app thu thập.</li>
+</ul>
+
+<h2>5. Game trực tuyến</h2>
+<p>Game nhiều người chơi trên game.krinvn.com là sản phẩm thử nghiệm, miễn phí, không có tiền thật hay vật phẩm quy đổi ra tiền. Việc cấp phép game trực tuyến (nếu cần theo quy định hiện hành) thuộc trách nhiệm của đơn vị vận hành.</p>
+
+<p class="m"><small>Trang này là thông báo chung, không phải tư vấn pháp lý.</small></p>
+</main></body></html>

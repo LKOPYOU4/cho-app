@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="agentic-token" content="">
+<meta name="default-server" content="https://game.krinvn.com">
+<title>Ví KRINVN</title>
+<style>
+:root{
+  --bg:#f8f3ea; --surface:#ffffff; --surface2:#f0e7d9; --line:#e2d5c3;
+  --fg:#241829; --muted:#6c5d70; --accent:#9c4f12; --accent-ink:#ffffff; --accent-soft:#f6e3c6;
+  --gold:#a8710f; --good:#2f8a4a; --warn:#b7791f; --bad:#c2413a;
+  --f-body:"Inter",system-ui,"Segoe UI",Roboto,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace; --r:16px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#100b15; --surface:#1c1422; --surface2:#271c2f; --line:#40304a;
+  --fg:#f7eddc; --muted:#c2b4c7; --accent:#f2b94e; --accent-ink:#25152a; --accent-soft:#3a2a22;
+  --gold:#ffd879; --good:#91edbe; --warn:#f2a93b; --bad:#ff908c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#100b15; --surface:#1c1422; --surface2:#271c2f; --line:#40304a;
+  --fg:#f7eddc; --muted:#c2b4c7; --accent:#f2b94e; --accent-ink:#25152a; --accent-soft:#3a2a22;
+  --gold:#ffd879; --good:#91edbe; --warn:#f2a93b; --bad:#ff908c; color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+header h1{font-size:1.15rem;margin:0;font-weight:750}
+header .who{margin-left:auto;color:var(--muted);font-size:.85rem;text-align:right}
+.coin{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--accent));display:grid;place-items:center;color:var(--accent-ink);font-weight:800;font-size:.8rem;flex:0 0 auto}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.card h2{font-size:1rem;margin:0 0 10px}
+.hero{text-align:center;padding:22px 16px}
+.hero .amt{font-family:var(--f-mono);font-size:2rem;font-weight:700;letter-spacing:-.02em;word-break:break-all}
+.hero .addr{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);word-break:break-all;margin-top:6px}
+.muted{color:var(--muted);font-size:.86rem}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1;min-width:120px}
+.btn{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:650}
+.btn.go{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.bad{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.full{width:100%}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+label{display:block;font-size:.84rem;color:var(--muted);margin:10px 0 4px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.stat{background:var(--surface2);border-radius:12px;padding:10px 12px;min-width:0}
+.stat b{display:block;font-family:var(--f-mono);font-size:1rem;word-break:break-word}
+.stat span{color:var(--muted);font-size:.78rem}
+.notice{background:var(--accent-soft);border-radius:12px;padding:10px 12px;font-size:.86rem;margin-bottom:10px}
+.notice.bad{color:var(--bad)}
+.mono{font-family:var(--f-mono);font-size:.78rem;word-break:break-all}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+th,td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:.76rem}
+.tbl{overflow-x:auto}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.74rem;font-weight:650;background:var(--surface2);white-space:nowrap}
+.pill.ok{color:var(--good)}.pill.bad{color:var(--bad)}.pill.warn{color:var(--warn)}
+.ring{width:170px;height:170px;margin:4px auto 10px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .in{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .in b{font-family:var(--f-mono);font-size:1.15rem;display:block}
+.qr{background:#fff;border-radius:12px;padding:10px;width:220px;margin:8px auto}
+.qr svg{width:100%;height:auto;display:block}
+nav.tabbar{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabbar button{flex:1;max-width:160px;background:none;border:0;padding:10px 4px 8px;color:var(--muted);font-size:.74rem;font-weight:650;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabbar button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.tabbar button.on{color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:.88rem;max-width:calc(100% - 32px);z-index:9;text-align:center}
+.hide{display:none!important}
+details summary{cursor:pointer;font-weight:650}
+ol,ul{padding-left:20px;margin:6px 0}
+</style>
+</head>
+<body data-mode="app">
+<div class="wrap">
+  <header>
+    <div class="coin">KRV</div>
+    <h1>Ví KRINVN</h1>
+    <div class="who" id="who"></div>
+  </header>
+  <div id="insecure" class="notice bad hide">Trình duyệt đang chặn chức năng mã hóa vì trang mở qua <b>http</b> trong mạng LAN.
+    Để giữ khóa ví an toàn, hãy dùng app <b>Ví KRINVN</b> (tải ở Chợ KRINVN) hoặc mở bằng địa chỉ <b>https</b> của chợ.</div>
+
+  <!-- ============ VÍ ============ -->
+  <section id="p-wallet">
+    <div id="wNone" class="card hide">
+      <h2>Tạo ví KRV</h2>
+      <p class="muted" style="margin:0 0 6px">Khóa riêng được tạo và cất <b>ngay trên máy này</b>, mã hóa bằng mật khẩu của bạn.
+        Máy chủ chỉ biết địa chỉ ví, không ai (kể cả chủ chợ) lấy lại được ví nếu bạn mất mật khẩu và khóa khôi phục.</p>
+      <label>Mật khẩu ví (ít nhất 8 ký tự)</label><input type="password" id="newPw" autocomplete="new-password">
+      <label>Nhập lại mật khẩu</label><input type="password" id="newPw2" autocomplete="new-password">
+      <button class="btn go full" style="margin-top:12px" onclick="createWallet()">Tạo ví mới</button>
+      <details style="margin-top:14px"><summary>Khôi phục ví đã có</summary>
+        <label>Khóa khôi phục (bắt đầu bằng KRVSK)</label><textarea id="impKey" rows="3" class="mono"></textarea>
+        <label>Đặt mật khẩu cho ví trên máy này</label><input type="password" id="impPw" autocomplete="new-password">
+        <button class="btn full" style="margin-top:10px" onclick="importWallet()">Khôi phục</button>
+      </details>
+    </div>
+    <div id="wLocked" class="card hide">
+      <h2>Mở khóa ví</h2>
+      <p class="mono" id="lockedAddr"></p>
+      <label>Mật khẩu ví</label><input type="password" id="unlockPw" autocomplete="current-password" onkeydown="if(event.key==='Enter')unlock()">
+      <button class="btn go full" style="margin-top:12px" onclick="unlock()">Mở khóa</button>
+      <p class="muted" style="margin:10px 0 0">Ví tự khóa lại sau 5 phút không dùng.</p>
+    </div>
+    <div id="wOpen" class="hide">
+      <div class="card hero">
+        <div class="muted">Số dư</div>
+        <div class="amt" id="balance">--</div>
+        <div class="addr" id="myAddr"></div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn go" onclick="show('sendBox');hide('recvBox')">Gửi</button>
+          <button class="btn" onclick="showRecv()">Nhận</button>
+          <button class="btn" onclick="lockWallet()">Khóa</button>
+        </div>
+      </div>
+      <div class="card hide" id="sendBox">
+        <h2>Gửi KRV</h2>
+        <label>Địa chỉ nhận</label><input id="sendTo" class="mono" placeholder="KRV..." autocomplete="off">
+        <div class="row">
+          <div><label>Số lượng (KRV)</label><input id="sendAmt" inputmode="decimal" placeholder="vd 1,5"></div>
+          <div><label>Phí (bị đốt)</label><input id="sendFee" inputmode="decimal"></div>
+        </div>
+        <label>Ghi chú (không bắt buộc)</label><input id="sendMemo" maxlength="60">
+        <p class="muted" id="sendSum" style="margin:8px 0 0"></p>
+        <button class="btn go full" style="margin-top:10px" onclick="sendTx()">Ký và gửi</button>
+      </div>
+      <div class="card hide" id="recvBox">
+        <h2>Nhận KRV</h2>
+        <div class="qr" id="qr"></div>
+        <p class="mono" style="text-align:center" id="recvAddr"></p>
+        <button class="btn full" onclick="copy(W.addr)">Sao chép địa chỉ</button>
+      </div>
+      <div class="card">
+        <h2>Lịch sử</h2>
+        <div class="tbl"><table id="hist"></table></div>
+      </div>
+      <div class="card">
+        <h2>Bảo mật ví</h2>
+        <ul class="muted">
+          <li>Khóa riêng chỉ nằm trên máy này, mã hóa AES-256-GCM bằng mật khẩu (PBKDF2-SHA256, 310.000 vòng).</li>
+          <li>Mọi giao dịch được ký số ECDSA P-256 ngay trên máy; nonce chống bị phát lại.</li>
+          <li>Hãy chép <b>khóa khôi phục</b> ra giấy và cất kỹ. Ai có nó là có toàn quyền với ví.</li>
+        </ul>
+        <div class="row" style="margin-top:8px">
+          <button class="btn" onclick="showRecovery()">Xem khóa khôi phục</button>
+          <button class="btn bad" onclick="forgetWallet()">Xóa ví khỏi máy này</button>
+        </div>
+        <pre id="recovery" class="mono hide" style="white-space:pre-wrap;background:var(--surface2);padding:10px;border-radius:12px"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ĐÀO ============ -->
+  <section id="p-mine" class="hide">
+    <div id="loginBox" class="card hide">
+      <h2>Đăng nhập tài khoản Chợ</h2>
+      <p class="muted" style="margin:0 0 6px">Mỗi tài khoản Chợ đào cho một ví (chống tạo nhiều ví để đào).</p>
+      <div id="serverRow"><label>Địa chỉ chợ</label><input id="server" placeholder="http://192.168.1.10:7892" inputmode="url"></div>
+      <label>Tên đăng nhập</label><input id="lgUser" autocomplete="username">
+      <label>Mật khẩu</label><input type="password" id="lgPw" autocomplete="current-password">
+      <button class="btn go full" style="margin-top:12px" onclick="login()">Đăng nhập</button>
+    </div>
+    <div id="mineBox" class="hide">
+      <div class="card" id="linkBox">
+        <h2>Liên kết ví để đào</h2>
+        <p class="muted" style="margin:0 0 10px">Ví ký một thông điệp chứng minh bạn sở hữu nó; thưởng đào sẽ vào ví này.</p>
+        <button class="btn go full" onclick="linkWallet()">Liên kết ví đang mở</button>
+      </div>
+      <div class="card" style="text-align:center">
+        <h2>Phiên đào 24 giờ</h2>
+        <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" stroke="var(--surface2)" stroke-width="8" fill="none"/>
+          <circle id="ringArc" cx="50" cy="50" r="44" stroke="var(--accent)" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="276.5"/></svg>
+          <div class="in"><div><b id="mAcc">0</b><span class="muted" id="mLeft">chưa đào</span></div></div></div>
+        <p class="muted" id="mRate" style="margin:0 0 10px"></p>
+        <button class="btn go full" id="mBtn" onclick="mineStart()">Bắt đầu đào</button>
+        <p class="muted" style="margin:10px 0 0">Không tốn pin: có thể đóng app, 24 giờ sau quay lại bấm nhận.</p>
+      </div>
+      <div class="card">
+        <h2>Đào PoW khi sạc (tùy chọn)</h2>
+        <p class="muted" style="margin:0 0 8px">Điện thoại giải bài toán SHA-256 như đào Bitcoin để nhận thêm thưởng. Chỉ chạy khi
+          <b>đang cắm sạc</b> và <b>app đang mở</b>, dùng khoảng 1/3 một nhân CPU, tự dừng khi rút sạc.</p>
+        <label style="display:flex;align-items:center;gap:8px;color:var(--fg)"><input type="checkbox" id="powOn" style="width:auto" onchange="powToggle()"> Bật đào PoW khi sạc</label>
+        <div class="stats" style="margin-top:10px" id="powStats"></div>
+        <p class="muted" id="powState" style="margin:8px 0 0"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CHUỖI ============ -->
+  <section id="p-chain" class="hide">
+    <div class="card">
+      <h2>Thông số KRV</h2>
+      <div class="stats" id="params"></div>
+      <div class="row" style="margin-top:10px"><button class="btn" onclick="verifyChain()">Xác thực toàn bộ chuỗi</button></div>
+      <p id="verifyOut" class="muted" style="margin:8px 0 0"></p>
+    </div>
+    <div class="card">
+      <h2>Tra cứu địa chỉ</h2>
+      <div class="row"><input id="lookAddr" class="mono" placeholder="KRV..."><button class="btn" style="flex:0 0 auto" onclick="lookup()">Tra</button></div>
+      <div id="lookOut" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <h2>Khối mới nhất</h2>
+      <div class="tbl"><table id="blocks"></table></div>
+    </div>
+    <div class="card">
+      <h2>Điều khoản & nguyên tắc</h2>
+      <ul class="muted">
+        <li><b>Tổng cung cố định 21.000.000 KRV</b>, chia tới 8 số lẻ (1 KRV = 100.000.000 hạt). Không phát hành trước, không bán ICO, chủ chợ không giữ phần riêng.</li>
+        <li><b>Halving</b>: phần thưởng đào giảm một nửa mỗi khi đã phát hành hết một nửa phần còn lại (10,5 triệu → 15,75 triệu → ...).</li>
+        <li>Phí giao dịch bị <b>đốt</b> vĩnh viễn, làm giảm lượng lưu hành.</li>
+        <li>Chuỗi do máy chủ Chợ KRINVN xác thực (proof-of-authority). Ai cũng có thể bấm "Xác thực toàn bộ chuỗi" để kiểm tra chữ ký và số dư từ khối đầu tiên.</li>
+        <li>KRV là <b>điểm thưởng trong hệ sinh thái KRINVN</b>, không phải tiền pháp định, không phải phương tiện thanh toán theo pháp luật Việt Nam, và
+          Chợ KRINVN không mua lại hay đổi KRV ra tiền. Không ai hứa hẹn KRV sẽ có giá trị; đừng mua KRV bằng tiền thật từ người khác.</li>
+        <li>Ví tự giữ khóa: mất mật khẩu và khóa khôi phục là mất ví, không ai khôi phục được.</li>
+        <li>Đào chỉ diễn ra khi bạn bấm (phiên 24 giờ) hoặc khi bạn bật PoW và đang sạc. App không chạy ngầm, không tự khởi động.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<nav class="tabbar">
+  <button data-p="wallet" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg>Ví</button>
+  <button data-p="mine"><svg viewBox="0 0 24 24"><path d="M14 4l6 6M4 20l9-9M11 6l7 7M9 4c3-1 8 1 11 4"/></svg>Đào</button>
+  <button data-p="chain"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="13" width="7" height="7" rx="1.5"/><path d="M10 7.5h3a2 2 0 0 1 2 2V13"/></svg>Chuỗi</button>
+</nav>
+<div class="toast hide" id="toast"></div>
+<script>/* Mã QR cho Chợ KRINVN (không cần thư viện ngoài): chế độ byte, mức sửa lỗi M, phiên bản 1–10 (tối đa 213 byte).
+ * chappQR(text) -> chuỗi SVG. Theo chuẩn ISO/IEC 18004 (cách làm như thư viện QR của Nayuki). */
+(function (root) {
+  "use strict";
+  // mức M: [số mã sửa lỗi mỗi khối, [[số khối, số mã dữ liệu mỗi khối], ...]]
+  var TBL = [null, [10, [[1, 16]]], [16, [[1, 28]]], [26, [[1, 44]]], [18, [[2, 32]]], [24, [[2, 43]]], [16, [[4, 27]]],
+    [18, [[4, 31]]], [22, [[2, 38], [2, 39]]], [22, [[3, 36], [2, 37]]], [26, [[4, 43], [1, 44]]]];
+  var ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+  function mul(x, y) { var z = 0; for (var i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z & 255; }
+  function divisor(deg) {
+    var r = []; for (var i = 0; i < deg - 1; i++) r.push(0); r.push(1);
+    var root = 1;
+    for (i = 0; i < deg; i++) { for (var j = 0; j < deg; j++) { r[j] = mul(r[j], root); if (j + 1 < deg) r[j] ^= r[j + 1]; } root = mul(root, 2); }
+    return r;
+  }
+  function remainder(data, div) {
+    var r = div.map(function () { return 0; });
+    data.forEach(function (b) { var f = b ^ r.shift(); r.push(0); div.forEach(function (c, i) { r[i] ^= mul(c, f); }); });
+    return r;
+  }
+  function utf8(s) { return Array.from(unescape(encodeURIComponent(s))).map(function (c) { return c.charCodeAt(0); }); }
+  function encode(text) {
+    var bytes = utf8(text), ver = 0, cap;
+    for (var v = 1; v <= 10; v++) {
+      cap = TBL[v][1].reduce(function (s, g) { return s + g[0] * g[1]; }, 0);
+      if (4 + (v < 10 ? 8 : 16) + bytes.length * 8 <= cap * 8) { ver = v; break; }
+    }
+    if (!ver) throw new Error("Chuỗi quá dài cho mã QR");
+    var bits = [];
+    function put(val, len) { for (var i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); }
+    put(4, 4); put(bytes.length, ver < 10 ? 8 : 16); bytes.forEach(function (b) { put(b, 8); });
+    put(0, Math.min(4, cap * 8 - bits.length)); put(0, (8 - bits.length % 8) % 8);
+    var data = []; for (var i = 0; i < bits.length; i += 8) { var b = 0; for (var k = 0; k < 8; k++) b = (b << 1) | bits[i + k]; data.push(b); }
+    for (var p = 0; data.length < cap; p++) data.push(p % 2 ? 0x11 : 0xEC);
+    // chia khối, tính mã sửa lỗi, xen kẽ
+    var ecLen = TBL[ver][0], div = divisor(ecLen), blocks = [], eccs = [], off = 0;
+    TBL[ver][1].forEach(function (g) { for (var n = 0; n < g[0]; n++) { var blk = data.slice(off, off + g[1]); off += g[1]; blocks.push(blk); eccs.push(remainder(blk, div)); } });
+    var out = [], maxLen = Math.max.apply(null, blocks.map(function (x) { return x.length; }));
+    for (i = 0; i < maxLen; i++) blocks.forEach(function (blk) { if (i < blk.length) out.push(blk[i]); });
+    for (i = 0; i < ecLen; i++) eccs.forEach(function (e) { out.push(e[i]); });
+    return draw(ver, out);
+  }
+  function draw(ver, cw) {
+    var n = ver * 4 + 17, m = [], fn = [], dx, dy;
+    for (var y = 0; y < n; y++) { m.push(new Array(n).fill(false)); fn.push(new Array(n).fill(false)); }
+    function set(x, y, d) { m[y][x] = d; fn[y][x] = true; }
+    for (var i = 0; i < n; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    [[3, 3], [n - 4, 3], [3, n - 4]].forEach(function (c) {
+      for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) {
+        var x = c[0] + dx, yy = c[1] + dy, d = Math.max(Math.abs(dx), Math.abs(dy));
+        if (x >= 0 && x < n && yy >= 0 && yy < n) set(x, yy, d !== 2 && d !== 4);
+      }
+    });
+    var al = ALIGN[ver], L = al.length;
+    for (i = 0; i < L; i++) for (var j = 0; j < L; j++) {
+      if ((i === 0 && j === 0) || (i === 0 && j === L - 1) || (i === L - 1 && j === 0)) continue;
+      for (dy = -2; dy <= 2; dy++) for (dx = -2; dx <= 2; dx++) set(al[i] + dx, al[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }
+    function format(mask) {
+      var d = (0 << 3) | mask, r = d;   // mức M = 00
+      for (var i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+      var b = ((d << 10) | r) ^ 0x5412, g = function (k) { return ((b >>> k) & 1) === 1; };
+      for (i = 0; i <= 5; i++) set(8, i, g(i));
+      set(8, 7, g(6)); set(8, 8, g(7)); set(7, 8, g(8));
+      for (i = 9; i < 15; i++) set(14 - i, 8, g(i));
+      for (i = 0; i < 8; i++) set(n - 1 - i, 8, g(i));
+      for (i = 8; i < 15; i++) set(8, n - 15 + i, g(i));
+      set(8, n - 8, true);
+    }
+    format(0);
+    if (ver >= 7) {
+      var r = ver; for (i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25);
+      var vb = (ver << 12) | r;
+      for (i = 0; i < 18; i++) { var bit = ((vb >>> i) & 1) === 1, a = n - 11 + i % 3, c = Math.floor(i / 3); set(a, c, bit); set(c, a, bit); }
+    }
+    // đặt dữ liệu theo đường zíc zắc
+    var idx = 0;
+    for (var right = n - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (var vert = 0; vert < n; vert++) for (j = 0; j < 2; j++) {
+        var x = right - j, up = ((right + 1) & 2) === 0, yy2 = up ? n - 1 - vert : vert;
+        if (!fn[yy2][x] && idx < cw.length * 8) { m[yy2][x] = ((cw[idx >>> 3] >>> (7 - (idx & 7))) & 1) === 1; idx++; }
+      }
+    }
+    var MASKS = [function (x, y) { return (x + y) % 2 === 0; }, function (x, y) { return y % 2 === 0; }, function (x) { return x % 3 === 0; },
+      function (x, y) { return (x + y) % 3 === 0; }, function (x, y) { return (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0; },
+      function (x, y) { return x * y % 2 + x * y % 3 === 0; }, function (x, y) { return (x * y % 2 + x * y % 3) % 2 === 0; },
+      function (x, y) { return ((x + y) % 2 + x * y % 3) % 2 === 0; }];
+    function apply(k) { for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) if (!fn[y][x] && MASKS[k](x, y)) m[y][x] = !m[y][x]; }
+    function penalty() {   // luật 1 (chuỗi cùng màu), 2 (khối 2×2), 4 (cân bằng sáng tối)
+      var p = 0, dark = 0;
+      for (var y = 0; y < n; y++) for (var pass = 0; pass < 2; pass++) {
+        var run = 1;
+        for (var x = 1; x < n; x++) {
+          var a = pass ? m[x][y] : m[y][x], b = pass ? m[x - 1][y] : m[y][x - 1];
+          if (a === b) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1;
+        }
+      }
+      for (y = 0; y < n - 1; y++) for (x = 0; x < n - 1; x++) { var c = m[y][x]; if (c === m[y][x + 1] && c === m[y + 1][x] && c === m[y + 1][x + 1]) p += 3; }
+      for (y = 0; y < n; y++) for (x = 0; x < n; x++) if (m[y][x]) dark++;
+      return p + Math.floor(Math.abs(dark * 20 - n * n * 10) / (n * n)) * 10;
+    }
+    var best = 0, bestP = Infinity;
+    for (var k = 0; k < 8; k++) { apply(k); format(k); var pp = penalty(); if (pp < bestP) { bestP = pp; best = k; } apply(k); }
+    apply(best); format(best);
+    return m;
+  }
+  function svg(text, opts) {
+    opts = opts || {};
+    var m = encode(text), n = m.length, q = 4, path = "";
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) if (m[y][x]) path += "M" + (x + q) + " " + (y + q) + "h1v1h-1z";
+    var s = n + q * 2;
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + s + " " + s + '" width="' + (opts.size || 220) + '" height="' + (opts.size || 220) +
+      '" shape-rendering="crispEdges" role="img" aria-label="' + (opts.label || "Mã QR") + '"><rect width="' + s + '" height="' + s + '" fill="#fff"/><path d="' + path + '" fill="#000"/></svg>';
+  }
+  root.chappQR = svg;
+  root.chappQRMatrix = encode;
+})(typeof window !== "undefined" ? window : this);
+</script>
+<script>
+"use strict";
+const MODE = ({public: "public", app: "app"})[document.body.dataset.mode] || "owner";
+const AGT = (document.querySelector('meta[name="agentic-token"]') || {}).content || "";
+const $ = id => document.getElementById(id);
+const show = id => $(id).classList.remove("hide"), hide = id => $(id).classList.add("hide");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const st = {get(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } },
+            set(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} }};
+const UNIT = 100000000n, CHAIN = "krinvn-1";
+let SERVER = MODE === "app" ? (st.get("krv-server") || (document.querySelector('meta[name="default-server"]') || {}).content || "") : "";
+let TOKEN = st.get("chapp-token"), INFO = null, W = null, KEY = null, lockTimer = 0;
+
+function toast(m, bad) { const t = $("toast"); t.textContent = m; t.style.background = bad ? "var(--bad)" : ""; show("toast"); clearTimeout(toast.h); toast.h = setTimeout(() => hide("toast"), 3800); }
+function copy(t) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("Đã sao chép"), () => toast("Hãy bôi đen rồi sao chép", true)); }
+function fmtKRV(units) {
+  const n = BigInt(units || 0), neg = n < 0n, a = neg ? -n : n;
+  const i = (a / UNIT).toLocaleString("vi-VN"), f = (a % UNIT).toString().padStart(8, "0").replace(/0+$/, "");
+  return (neg ? "-" : "") + i + (f ? "," + f : "") + " KRV";
+}
+function parseKRV(s) {
+  s = String(s || "").trim().replace(/\s/g, "").replace(",", ".");
+  if (!/^\d+(\.\d{0,8})?$/.test(s)) return null;
+  const [i, f = ""] = s.split(".");
+  return BigInt(i) * UNIT + BigInt((f + "00000000").slice(0, 8));
+}
+async function api(path, body) {
+  const h = {"Content-Type": "application/json"};
+  if (MODE === "owner") h["X-Agentic-Token"] = AGT; else if (TOKEN) h["X-Chapp-Token"] = TOKEN;
+  let r;
+  try { r = await fetch(SERVER + path, body === undefined ? {headers: h} : {method: "POST", headers: h, body: JSON.stringify(body)}); }
+  catch (e) { throw new Error("Không kết nối được máy chủ chợ."); }
+  let d = {}; try { d = await r.json(); } catch (e) {}
+  if (r.status === 401 && MODE !== "owner") { TOKEN = ""; st.set("chapp-token", ""); }
+  if (!r.ok || d.ok === false) { const e = new Error(d.error || "Lỗi " + r.status); e.data = d; e.status = r.status; throw e; }
+  return d;
+}
+
+/* ---------------- mã hóa ---------------- */
+const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+function b58enc(bytes) {
+  let n = 0n; for (const b of bytes) n = n * 256n + BigInt(b);
+  let s = ""; while (n > 0n) { s = B58[Number(n % 58n)] + s; n /= 58n; }
+  for (const b of bytes) { if (b !== 0) break; s = "1" + s; }
+  return s;
+}
+function b58dec(s) {
+  let n = 0n; for (const ch of s) { const i = B58.indexOf(ch); if (i < 0) throw new Error("ký tự lạ"); n = n * 58n + BigInt(i); }
+  const out = []; while (n > 0n) { out.unshift(Number(n % 256n)); n /= 256n; }
+  for (const ch of s) { if (ch !== "1") break; out.unshift(0); }
+  return new Uint8Array(out);
+}
+const hex = b => Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
+const unhex = h => new Uint8Array(h.match(/../g).map(x => parseInt(x, 16)));
+const b64u = b => btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+const sub = () => window.crypto && crypto.subtle;
+async function sha(b) { return new Uint8Array(await sub().digest("SHA-256", b)); }
+async function addressOf(pubRaw) {
+  const h = (await sha(pubRaw)).slice(0, 20), c = (await sha(await sha(h))).slice(0, 4);
+  return "KRV" + b58enc(new Uint8Array([...h, ...c]));
+}
+function canon(o) { const k = Object.keys(o).sort(); return "{" + k.map(x => JSON.stringify(x) + ":" + JSON.stringify(o[x])).join(",") + "}"; }
+async function pwKey(pw, salt, iter) {
+  const base = await sub().importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  return sub().deriveKey({name: "PBKDF2", salt, iterations: iter, hash: "SHA-256"}, base, {name: "AES-GCM", length: 256}, false, ["encrypt", "decrypt"]);
+}
+async function saveWallet(jwk, pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = 310000;
+  const k = await pwKey(pw, salt, iter);
+  const ct = new Uint8Array(await sub().encrypt({name: "AES-GCM", iv}, k, new TextEncoder().encode(JSON.stringify({d: jwk.d, x: jwk.x, y: jwk.y}))));
+  const pub = new Uint8Array([4, ...unb64u(jwk.x), ...unb64u(jwk.y)]);
+  const w = {v: 1, addr: await addressOf(pub), pub: hex(pub), salt: hex(salt), iv: hex(iv), iter, ct: hex(ct)};
+  st.set("krv-wallet", JSON.stringify(w));
+  return w;
+}
+async function loadKey(jwk) {
+  return sub().importKey("jwk", {kty: "EC", crv: "P-256", d: jwk.d, x: jwk.x, y: jwk.y, ext: false}, {name: "ECDSA", namedCurve: "P-256"}, false, ["sign"]);
+}
+async function signTx(tx) {
+  if (!KEY) throw new Error("Mở khóa ví trước.");
+  const sig = new Uint8Array(await sub().sign({name: "ECDSA", hash: "SHA-256"}, KEY, new TextEncoder().encode(canon(tx))));
+  touch();
+  return {tx, pub: W.pub, sig: hex(sig)};
+}
+function touch() { clearTimeout(lockTimer); lockTimer = setTimeout(lockWallet, 5 * 60 * 1000); }
+
+/* ---------------- ví ---------------- */
+function walletView() {
+  try { W = JSON.parse(st.get("krv-wallet") || "null"); } catch (e) { W = null; }
+  ["wNone", "wLocked", "wOpen"].forEach(hide);
+  if (!W) return show("wNone");
+  if (!KEY) { $("lockedAddr").textContent = W.addr; return show("wLocked"); }
+  show("wOpen"); $("myAddr").textContent = W.addr; refreshWallet();
+}
+async function createWallet() {
+  const pw = $("newPw").value;
+  if (pw.length < 8) return toast("Mật khẩu ít nhất 8 ký tự", true);
+  if (pw !== $("newPw2").value) return toast("Hai mật khẩu không khớp", true);
+  try {
+    const kp = await sub().generateKey({name: "ECDSA", namedCurve: "P-256"}, true, ["sign", "verify"]);
+    const jwk = await sub().exportKey("jwk", kp.privateKey);
+    W = await saveWallet(jwk, pw); KEY = await loadKey(jwk); touch();
+    $("newPw").value = $("newPw2").value = "";
+    walletView(); showRecovery(jwk);
+    toast("Đã tạo ví. Hãy chép khóa khôi phục ra giấy!");
+  } catch (e) { toast("Không tạo được ví: " + e.message, true); }
+}
+async function unlock() {
+  try {
+    const k = await pwKey($("unlockPw").value, unhex(W.salt), W.iter);
+    const jwk = JSON.parse(new TextDecoder().decode(await sub().decrypt({name: "AES-GCM", iv: unhex(W.iv)}, k, unhex(W.ct))));
+    KEY = await loadKey(jwk); $("unlockPw").value = ""; touch(); walletView();
+  } catch (e) { toast("Sai mật khẩu", true); }
+}
+function lockWallet() { KEY = null; hide("recovery"); walletView(); }
+async function recoveryOf(jwk) {
+  const raw = new Uint8Array([...unb64u(jwk.d), ...unb64u(jwk.x), ...unb64u(jwk.y)]), c = (await sha(await sha(raw))).slice(0, 4);
+  return "KRVSK" + b58enc(new Uint8Array([...raw, ...c]));
+}
+async function showRecovery(jwk) {
+  if (!jwk) {
+    const pw = prompt("Nhập mật khẩu ví để xem khóa khôi phục:");
+    if (!pw) return;
+    try {
+      const k = await pwKey(pw, unhex(W.salt), W.iter);
+      jwk = JSON.parse(new TextDecoder().decode(await sub().decrypt({name: "AES-GCM", iv: unhex(W.iv)}, k, unhex(W.ct))));
+    } catch (e) { return toast("Sai mật khẩu", true); }
+  }
+  $("recovery").textContent = "KHÓA KHÔI PHỤC (chép ra giấy, không chụp màn hình, không gửi cho ai):\n\n" + await recoveryOf(jwk);
+  show("recovery");
+}
+async function importWallet() {
+  const s = $("impKey").value.trim().replace(/\s/g, ""), pw = $("impPw").value;
+  if (pw.length < 8) return toast("Mật khẩu ít nhất 8 ký tự", true);
+  try {
+    if (!s.startsWith("KRVSK")) throw new Error();
+    const raw = b58dec(s.slice(5));
+    if (raw.length !== 100) throw new Error();
+    const body = raw.slice(0, 96), c = (await sha(await sha(body))).slice(0, 4);
+    if (hex(c) !== hex(raw.slice(96))) throw new Error();
+    const jwk = {d: b64u(body.slice(0, 32)), x: b64u(body.slice(32, 64)), y: b64u(body.slice(64))};
+    KEY = await loadKey(jwk);
+    W = await saveWallet(jwk, pw); touch();
+    $("impKey").value = $("impPw").value = ""; walletView(); toast("Đã khôi phục ví");
+  } catch (e) { toast("Khóa khôi phục không đúng", true); }
+}
+function forgetWallet() {
+  if (!confirm("Xóa ví khỏi máy này? Nếu chưa chép khóa khôi phục, bạn sẽ mất ví VĨNH VIỄN.")) return;
+  if (prompt('Gõ XOA để xác nhận') !== "XOA") return;
+  st.set("krv-wallet", ""); KEY = null; W = null; walletView();
+}
+async function refreshWallet() {
+  try {
+    const d = await api("/api/chapp/krv/address/" + W.addr);
+    W.nonce = d.nonce; $("balance").textContent = fmtKRV(d.balance);
+    const KIND = {session: "Phiên đào", pow: "Đào PoW"};
+    $("hist").innerHTML = d.txs.length ? "<tr><th>Khối</th><th>Loại</th><th>Số tiền</th></tr>" + d.txs.map(t => {
+      const out = t.from === W.addr;
+      const what = t.type === "coinbase" ? (KIND[t.kind] || "Phát hành") : t.type === "link" ? "Liên kết tài khoản" :
+        (out ? "Gửi tới " : "Nhận từ ") + `<span class="mono">${esc((out ? t.to : t.from).slice(0, 14))}…</span>`;
+      const amt = t.type === "link" ? "" : (out ? "-" : "+") + fmtKRV(out ? BigInt(t.amount) + BigInt(t.fee) : t.amount);
+      return `<tr><td class="mono">#${t.height}</td><td>${what}${t.memo ? `<div class="muted">${esc(t.memo)}</div>` : ""}</td><td style="white-space:nowrap;color:${out ? "var(--bad)" : "var(--good)"}">${amt}</td></tr>`;
+    }).join("") : `<tr><td class="muted">Chưa có giao dịch nào.</td></tr>`;
+  } catch (e) { $("balance").textContent = "--"; toast(e.message, true); }
+}
+function showRecv() {
+  hide("sendBox"); show("recvBox"); $("recvAddr").textContent = W.addr;
+  $("qr").innerHTML = window.chappQR ? (chappQR(W.addr) || "") : "";
+}
+function sendSum() {
+  const a = parseKRV($("sendAmt").value), f = parseKRV($("sendFee").value);
+  $("sendSum").textContent = a !== null && f !== null ? "Tổng trừ khỏi ví: " + fmtKRV(a + f) : "";
+}
+["sendAmt", "sendFee"].forEach(id => $(id).addEventListener("input", sendSum));
+async function sendTx() {
+  const to = $("sendTo").value.trim(), amount = parseKRV($("sendAmt").value), fee = parseKRV($("sendFee").value);
+  if (!/^KRV[1-9A-HJ-NP-Za-km-z]{20,40}$/.test(to)) return toast("Địa chỉ nhận không hợp lệ", true);
+  if (!amount || amount <= 0n) return toast("Nhập số lượng hợp lệ (tối đa 8 số lẻ)", true);
+  if (fee === null || fee < BigInt(INFO.min_fee)) return toast("Phí tối thiểu " + fmtKRV(INFO.min_fee), true);
+  if (!confirm(`Gửi ${fmtKRV(amount)} tới\n${to}\nPhí ${fmtKRV(fee)}?\nGiao dịch không thể hoàn tác.`)) return;
+  try {
+    await refreshWallet();
+    const tx = {type: "transfer", chain: CHAIN, from: W.addr, to, amount: Number(amount), fee: Number(fee),
+                memo: $("sendMemo").value.slice(0, 60), nonce: W.nonce, ts: Math.floor(Date.now() / 1000)};
+    const d = await api("/api/chapp/krv/tx", await signTx(tx));
+    toast("Đã gửi · khối #" + d.height); $("sendAmt").value = $("sendMemo").value = ""; hide("sendBox"); refreshWallet();
+  } catch (e) { toast(e.message, true); }
+}
+
+/* ---------------- đăng nhập + đào ---------------- */
+async function login() {
+  if (MODE === "app") { SERVER = $("server").value.trim().replace(/\/+$/, ""); st.set("krv-server", SERVER); }
+  try {
+    const d = await api("/api/chapp/auth/login", {username: $("lgUser").value.trim(), password: $("lgPw").value});
+    TOKEN = d.token; st.set("chapp-token", TOKEN); $("lgPw").value = ""; await loadInfo(); mineView();
+  } catch (e) { toast(e.message, true); }
+}
+async function loadInfo() {
+  try { INFO = await api("/api/chapp/krv/info"); } catch (e) { INFO = null; toast(e.message, true); return; }
+  $("who").textContent = INFO.me ? INFO.me.display : (MODE === "owner" ? "" : "chưa đăng nhập");
+  if (!$("sendFee").value) $("sendFee").value = fmtKRV(INFO.min_fee).replace(" KRV", "");
+  $("params").innerHTML = [["Tổng cung tối đa", fmtKRV(INFO.max_supply)], ["Đã phát hành", fmtKRV(INFO.minted)],
+    ["Đã đốt (phí)", fmtKRV(INFO.burned)], ["Đang lưu hành", fmtKRV(INFO.circulating)], ["Chiều cao chuỗi", INFO.height.toLocaleString("vi-VN")],
+    ["Kỷ nguyên / thưởng", `#${INFO.era} · ×${INFO.factor}`], ["Halving kế tiếp ở", fmtKRV(INFO.next_halving_at)],
+    ["Ví có số dư", INFO.holders], ["Đang đào (24h)", INFO.miners_24h], ["Phí tối thiểu", fmtKRV(INFO.min_fee)]]
+    .map(([k, v]) => `<div class="stat"><b>${v}</b><span>${k}</span></div>`).join("");
+}
+let MINE = null, mineTick = 0;
+async function mineView() {
+  const logged = INFO && INFO.me;
+  $("loginBox").classList.toggle("hide", !!logged); $("mineBox").classList.toggle("hide", !logged);
+  $("serverRow").classList.toggle("hide", MODE !== "app"); if (MODE === "app") $("server").value = SERVER;
+  if (!logged) return;
+  try { MINE = await api("/api/chapp/krv/mine"); } catch (e) { return toast(e.message, true); }
+  $("linkBox").classList.toggle("hide", !!MINE.wallet && (!W || MINE.wallet === W.addr));
+  if (MINE.wallet && W && MINE.wallet !== W.addr) $("linkBox").querySelector("p").textContent = "Tài khoản đang đào cho ví khác (" + MINE.wallet.slice(0, 12) + "…). Liên kết ví đang mở để đổi (7 ngày đổi một lần).";
+  drawSession(); powStats();
+  clearInterval(mineTick); mineTick = setInterval(drawSession, 1000);
+}
+function drawSession() {
+  if (!MINE) return;
+  const s = MINE.session, now = Date.now() / 1000;
+  $("mRate").textContent = `Tốc độ hiện tại: ${fmtKRV(MINE.rate_h)}/giờ · kỷ nguyên ${MINE.era}`;
+  let frac = 0;
+  if (s) {
+    const done = Math.min(now, s.end) - s.start; frac = done / (s.end - s.start);
+    $("mAcc").textContent = fmtKRV(Math.floor(s.rate_h * done / 3600)).replace(" KRV", "");
+    const left = Math.max(0, s.end - now);
+    $("mLeft").textContent = left > 0 ? `còn ${Math.floor(left / 3600)} giờ ${Math.floor(left % 3600 / 60)} phút` : "đã xong, bấm nhận";
+    $("mBtn").textContent = left > 0 ? "Đang đào…" : "Nhận thưởng và đào tiếp";
+    $("mBtn").disabled = left > 0 || !MINE.wallet;
+  } else {
+    $("mAcc").textContent = "0"; $("mLeft").textContent = "chưa đào"; $("mBtn").textContent = "Bắt đầu đào"; $("mBtn").disabled = !MINE.wallet;
+  }
+  $("ringArc").setAttribute("stroke-dashoffset", String(276.5 * (1 - frac)));
+}
+async function linkWallet() {
+  if (!W) { tab("wallet"); return toast("Tạo hoặc mở ví trước", true); }
+  if (!KEY) { tab("wallet"); return toast("Mở khóa ví trước", true); }
+  try {
+    await refreshWallet();
+    const tx = {type: "link", chain: CHAIN, from: W.addr, account: INFO.me.uid, nonce: W.nonce, ts: Math.floor(Date.now() / 1000)};
+    await api("/api/chapp/krv/link", await signTx(tx)); toast("Đã liên kết ví"); mineView();
+  } catch (e) { toast(e.message, true); }
+}
+async function mineStart() {
+  try { const d = await api("/api/chapp/krv/mine/start", {}); toast(d.claimed ? `+${fmtKRV(d.claimed)} · bắt đầu phiên mới` : "Bắt đầu phiên đào 24 giờ"); mineView(); if (W && KEY) refreshWallet(); }
+  catch (e) { toast(e.message, true); }
+}
+
+/* ---------------- PoW (SHA-256 thuần JS, giới hạn CPU, chỉ khi sạc) ---------------- */
+const K256 = new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+const Wbuf = new Uint32Array(64);
+function sha256h0(str) {   // trả 32 bit đầu của SHA-256 (chuỗi ASCII) — đủ để đếm bit 0 đầu (độ khó tối đa 32)
+  const n = str.length, blocks = ((n + 9 + 63) >> 6), m = new Uint8Array(blocks * 64);
+  for (let i = 0; i < n; i++) m[i] = str.charCodeAt(i);
+  m[n] = 0x80; const bits = n * 8; m[m.length - 4] = bits >>> 24; m[m.length - 3] = bits >>> 16; m[m.length - 2] = bits >>> 8; m[m.length - 1] = bits;
+  let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a, h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+  for (let o = 0; o < m.length; o += 64) {
+    for (let i = 0; i < 16; i++) Wbuf[i] = (m[o + 4 * i] << 24) | (m[o + 4 * i + 1] << 16) | (m[o + 4 * i + 2] << 8) | m[o + 4 * i + 3];
+    for (let i = 16; i < 64; i++) {
+      const a = Wbuf[i - 15], b = Wbuf[i - 2];
+      const s0 = ((a >>> 7) | (a << 25)) ^ ((a >>> 18) | (a << 14)) ^ (a >>> 3), s1 = ((b >>> 17) | (b << 15)) ^ ((b >>> 19) | (b << 13)) ^ (b >>> 10);
+      Wbuf[i] = (Wbuf[i - 16] + s0 + Wbuf[i - 7] + s1) | 0;
+    }
+    let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+    for (let i = 0; i < 64; i++) {
+      const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7)), ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + K256[i] + Wbuf[i]) | 0;
+      const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10)), mj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + mj) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0; h4 = (h4 + e) | 0; h5 = (h5 + f) | 0; h6 = (h6 + g) | 0; h7 = (h7 + h) | 0;
+  }
+  return h0 >>> 0;
+}
+const POW = {on: false, work: null, nonce: 0, hashes: 0, t0: 0, rate: 0, timer: 0, charging: null};
+async function charging() {
+  try { if (window.ChoAndroid && ChoAndroid.charging) return ChoAndroid.charging() === "1"; } catch (e) {}
+  try { if (navigator.getBattery) return (await navigator.getBattery()).charging; } catch (e) {}
+  return null;   // không biết: không chạy (an toàn cho pin)
+}
+function powStats() {
+  const p = MINE && MINE.pow; if (!p) return;
+  $("powStats").innerHTML = [["Hôm nay", fmtKRV(p.today)], ["Trần mỗi ngày", fmtKRV(p.cap)], ["Chờ ghi vào ví", fmtKRV(p.pending)],
+    ["Độ khó", p.bits + " bit"], ["Tốc độ", POW.rate ? Math.round(POW.rate).toLocaleString("vi-VN") + " H/s" : "--"], ["Tổng share", p.shares]]
+    .map(([k, v]) => `<div class="stat"><b>${v}</b><span>${k}</span></div>`).join("");
+}
+function powToggle() { POW.on = $("powOn").checked; st.set("krv-pow", POW.on ? "1" : ""); if (POW.on) powLoop(); else powStop("Đã tắt."); }
+function powStop(msg) { clearTimeout(POW.timer); POW.timer = 0; $("powState").textContent = msg || ""; }
+async function powLoop() {
+  clearTimeout(POW.timer);
+  if (!POW.on || !MINE || !MINE.wallet) return powStop(POW.on ? "Liên kết ví trước." : "");
+  if (document.hidden) return powStop("Tạm dừng vì app đang ẩn.");
+  const ch = await charging();
+  if (ch !== true) { $("powState").textContent = ch === false ? "Đang chờ cắm sạc…" : "Máy không cho biết trạng thái sạc nên không chạy (bảo vệ pin)."; POW.timer = setTimeout(powLoop, 15000); return; }
+  try {
+    if (!POW.work) { POW.work = await api("/api/chapp/krv/pow/work", {}); POW.nonce = 0; POW.t0 = performance.now(); POW.hashes = 0; }
+  } catch (e) { $("powState").textContent = e.message; POW.timer = setTimeout(powLoop, 30000); return; }
+  const w = POW.work, need = w.bits, prefix = w.challenge + ":" + w.addr + ":";
+  const mask = need >= 32 ? 0 : (0xffffffff >>> need);
+  const tEnd = performance.now() + 200;   // chạy 200 ms rồi nghỉ 400 ms ≈ 1/3 một nhân CPU
+  let found = -1;
+  while (performance.now() < tEnd) {
+    for (let i = 0; i < 2000; i++) {
+      const h = sha256h0(prefix + POW.nonce);
+      if (need >= 32 ? h === 0 : (h | mask) === mask) { found = POW.nonce; break; }
+      POW.nonce++;
+    }
+    POW.hashes += 2000;
+    if (found >= 0) break;
+  }
+  POW.rate = POW.hashes / ((performance.now() - POW.t0) / 1000) ;
+  $("powState").textContent = `Đang đào · ${Math.round(POW.rate).toLocaleString("vi-VN")} H/s trung bình · độ khó ${need} bit`;
+  if (found >= 0) {
+    try {
+      const d = await api("/api/chapp/krv/pow/submit", {challenge: w.challenge, nonce: String(found)});
+      toast(d.capped ? "Đã đạt trần PoW hôm nay" : `Share hợp lệ +${fmtKRV(d.reward)}`);
+      POW.work = d.work; POW.nonce = 0; POW.t0 = performance.now(); POW.hashes = 0;
+      MINE.pow.pending = d.pending; MINE.pow.bits = d.work.bits; MINE.pow.shares++; MINE.pow.today += d.reward;
+      if (d.paid && W && KEY) refreshWallet();
+      powStats();
+      if (d.capped) { $("powOn").checked = false; POW.on = false; return powStop("Đã đạt trần thưởng PoW hôm nay, mai đào tiếp."); }
+    } catch (e) { POW.work = null; if (!(e.data && e.data.stale)) toast(e.message, true); }
+  }
+  POW.timer = setTimeout(powLoop, 400);
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && POW.on && !POW.timer) powLoop(); });
+window.addEventListener("apppause", () => powStop("Tạm dừng vì app đang ẩn."));
+
+/* ---------------- chuỗi ---------------- */
+async function loadBlocks() {
+  try {
+    const d = await api("/api/chapp/krv/blocks");
+    const KIND = {session: "Phiên đào", pow: "PoW"};
+    $("blocks").innerHTML = d.blocks.length ? "<tr><th>Khối</th><th>Giao dịch</th><th>Mã khối</th></tr>" + d.blocks.map(b =>
+      `<tr><td class="mono">#${b.height}<div class="muted">${new Date(b.ts * 1000).toLocaleString("vi-VN")}</div></td>
+       <td>${b.txs.map(t => t.type === "coinbase" ? `${KIND[t.kind] || "Phát hành"} → <span class="mono">${esc(t.to.slice(0, 10))}…</span> ${fmtKRV(t.amount)}` :
+         t.type === "link" ? `Liên kết ví <span class="mono">${esc(t.from.slice(0, 10))}…</span>` :
+         `<span class="mono">${esc(t.from.slice(0, 10))}…</span> → <span class="mono">${esc(t.to.slice(0, 10))}…</span> ${fmtKRV(t.amount)}`).join("<br>")}</td>
+       <td class="mono">${esc(b.hash.slice(0, 16))}…</td></tr>`).join("") : `<tr><td class="muted">Chưa có khối nào. Khối đầu tiên được tạo khi có người nhận thưởng đào.</td></tr>`;
+  } catch (e) { toast(e.message, true); }
+}
+async function verifyChain() {
+  $("verifyOut").textContent = "Đang phát lại toàn bộ chuỗi…";
+  try { const d = await api("/api/chapp/krv/verify"); $("verifyOut").innerHTML = d.valid ? `<span class="pill ok">Hợp lệ</span> ${d.height} khối: mọi chữ ký, nonce, số dư và tổng cung đều khớp.` : `<span class="pill bad">Lỗi</span> ${esc(d.error)}`; }
+  catch (e) { $("verifyOut").textContent = e.message; }
+}
+async function lookup() {
+  const a = $("lookAddr").value.trim();
+  try { const d = await api("/api/chapp/krv/address/" + encodeURIComponent(a)); $("lookOut").innerHTML = `<div class="stats"><div class="stat"><b>${fmtKRV(d.balance)}</b><span>Số dư</span></div><div class="stat"><b>${d.nonce}</b><span>Số giao dịch đã gửi</span></div><div class="stat"><b>${d.txs.length}</b><span>Giao dịch gần đây</span></div></div>`; }
+  catch (e) { $("lookOut").innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
+}
+
+/* ---------------- tab ---------------- */
+function tab(p) {
+  document.querySelectorAll(".tabbar button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
+  ["wallet", "mine", "chain"].forEach(x => $("p-" + x).classList.toggle("hide", x !== p));
+  if (p === "mine") mineView(); if (p === "chain") { loadInfo(); loadBlocks(); }
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll(".tabbar button").forEach(b => b.onclick = () => tab(b.dataset.p));
+
+(async function start() {
+  if (!sub()) { show("insecure"); }
+  if (MODE === "app" && !SERVER) { walletView(); tab("mine"); return; }   // lần đầu mở app: nhập địa chỉ chợ + đăng nhập
+  await loadInfo();
+  walletView();
+  if (st.get("krv-pow") === "1") { $("powOn").checked = true; POW.on = true; }
+  if (POW.on) mineView().then(powLoop);
+})();
+</script>
+</body>
+</html>

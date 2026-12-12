@@ -1,0 +1,2262 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>KRIN Két Mật Khẩu — Kho Bảo Mật Ngoại Tuyến</title>
+<style>
+  :root {
+    --bg: #080c14;
+    --bg-elev: #0f1624;
+    --bg-card: #131c2e;
+    --bg-card-hover: #18233a;
+    --bg-input: #0a101c;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #f1f5f9;
+    --text-dim: #94a3b8;
+    --text-muted: #64748b;
+    --accent: #10b981;
+    --accent-soft: rgba(16, 185, 129, 0.15);
+    --accent-2: #06b6d4;
+    --blue: #3b82f6;
+    --warn: #f59e0b;
+    --warn-soft: rgba(245, 158, 11, 0.15);
+    --danger: #ef4444;
+    --danger-soft: rgba(239, 68, 68, 0.15);
+    --purple: #8b5cf6;
+    --radius: 14px;
+    --radius-sm: 10px;
+    --shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 14px; line-height: 1.5; overflow: hidden; }
+
+  /* Custom scrollbars */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.22); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.4); }
+
+  button, input, select, textarea { font-family: inherit; color: inherit; }
+  button { cursor: pointer; border: none; background: none; }
+  input, select, textarea {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    transition: border-color .18s, box-shadow .18s;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+  }
+  textarea { resize: vertical; min-height: 82px; }
+
+  .hidden { display: none !important; }
+  .mono { font-family: var(--mono); }
+  .tabular { font-variant-numeric: tabular-nums; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px 16px; border-radius: var(--radius-sm); font-weight: 600; font-size: 13.5px;
+    transition: transform .12s, background .18s, border-color .18s, opacity .18s;
+    white-space: nowrap;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #04130d;
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.28);
+  }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-secondary {
+    background: rgba(148, 163, 184, 0.12);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn-secondary:hover { background: rgba(148, 163, 184, 0.2); border-color: var(--border-strong); }
+  .btn-cyan {
+    background: linear-gradient(135deg, #06b6d4, #0284c7);
+    color: #031520;
+    box-shadow: 0 8px 20px rgba(6, 182, 212, 0.24);
+  }
+  .btn-cyan:hover { filter: brightness(1.08); }
+  .btn-danger {
+    background: var(--danger-soft);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: #fca5a5;
+  }
+  .btn-danger:hover { background: rgba(239, 68, 68, 0.24); }
+  .btn-sm { padding: 7px 11px; font-size: 12.5px; border-radius: 8px; }
+  .btn-icon {
+    width: 34px; height: 34px; border-radius: 9px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(148, 163, 184, 0.1); color: var(--text-dim);
+    transition: background .15s, color .15s;
+    flex-shrink: 0;
+  }
+  .btn-icon:hover { background: rgba(148, 163, 184, 0.2); color: var(--text); }
+
+  /* ==================== LOCK / WELCOME SCREEN ==================== */
+  #lockScreen {
+    position: fixed; inset: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.16), transparent 45%),
+      radial-gradient(circle at 80% 80%, rgba(6, 182, 212, 0.14), transparent 45%),
+      var(--bg);
+    overflow-y: auto;
+  }
+  .lock-card {
+    width: 100%; max-width: 440px;
+    background: rgba(15, 22, 36, 0.92);
+    border: 1px solid var(--border-strong);
+    border-radius: 22px;
+    padding: 30px 26px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(18px);
+  }
+  .lock-brand {
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    margin-bottom: 22px;
+  }
+  .lock-logo {
+    width: 64px; height: 64px; border-radius: 18px;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(6, 182, 212, 0.22));
+    border: 1px solid rgba(16, 185, 129, 0.42);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 14px;
+    box-shadow: 0 0 36px rgba(16, 185, 129, 0.22);
+    color: var(--accent);
+  }
+  .lock-title { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+  .lock-sub { font-size: 13px; color: var(--text-dim); margin-top: 4px; }
+  .crypto-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-top: 10px; padding: 4px 10px; border-radius: 99px;
+    background: var(--accent-soft); border: 1px solid rgba(16, 185, 129, 0.28);
+    color: #6ee7b7; font-size: 11.5px; font-weight: 600;
+  }
+  .lock-tabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    background: var(--bg-input); padding: 4px; border-radius: 12px;
+    border: 1px solid var(--border); margin-bottom: 18px;
+  }
+  .lock-tab {
+    padding: 8px 10px; border-radius: 9px; font-size: 13px; font-weight: 600;
+    color: var(--text-dim); transition: all .18s;
+  }
+  .lock-tab.active { background: var(--bg-card); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-dim); margin-bottom: 6px; }
+  .input-wrap { position: relative; display: flex; align-items: center; }
+  .input-wrap input { padding-right: 42px; }
+  .input-wrap .eye-btn {
+    position: absolute; right: 6px; width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-dim); border-radius: 8px;
+  }
+  .input-wrap .eye-btn:hover { background: rgba(148,163,184,0.12); color: var(--text); }
+
+  .strength-bar { height: 5px; border-radius: 99px; background: rgba(148,163,184,0.14); overflow: hidden; margin-top: 7px; }
+  .strength-fill { height: 100%; width: 0; border-radius: 99px; transition: width .25s, background .25s; }
+  .strength-meta { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-dim); margin-top: 4px; }
+
+  .lock-divider {
+    display: flex; align-items: center; gap: 10px; margin: 18px 0;
+    color: var(--text-muted); font-size: 12px;
+  }
+  .lock-divider::before, .lock-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+  .lock-error {
+    background: var(--danger-soft); border: 1px solid rgba(239, 68, 68, 0.35);
+    color: #fca5a5; border-radius: 10px; padding: 9px 12px; font-size: 12.5px;
+    margin-bottom: 12px;
+  }
+  .lock-footer-actions {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--text-dim);
+  }
+  .text-link { color: var(--accent-2); font-weight: 600; font-size: 12.5px; }
+  .text-link:hover { text-decoration: underline; }
+  .text-link.danger { color: #f87171; }
+
+  /* ==================== MAIN APP SHELL ==================== */
+  #appShell {
+    display: grid;
+    grid-template-columns: 256px 1fr;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    background: var(--bg-elev);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    z-index: 30;
+  }
+  .sb-header {
+    padding: 16px 16px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sb-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .sb-logo {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(6,182,212,0.22));
+    border: 1px solid rgba(16,185,129,0.4);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--accent); flex-shrink: 0;
+  }
+  .sb-title { font-weight: 800; font-size: 15px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sb-badge { font-size: 10.5px; color: #6ee7b7; font-weight: 600; }
+
+  .sb-scroll { flex: 1; overflow-y: auto; padding: 12px 10px; }
+  .sb-section-label {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--text-muted); padding: 8px 10px 6px;
+  }
+  .nav-item {
+    width: 100%; display: flex; align-items: center; gap: 10px;
+    padding: 9px 11px; border-radius: 10px; margin-bottom: 2px;
+    color: var(--text-dim); font-size: 13.5px; font-weight: 500;
+    transition: background .15s, color .15s; text-align: left;
+  }
+  .nav-item:hover { background: rgba(148,163,184,0.08); color: var(--text); }
+  .nav-item.active { background: var(--accent-soft); color: #6ee7b7; font-weight: 600; }
+  .nav-item .nav-count {
+    margin-left: auto; font-size: 11.5px; font-weight: 700;
+    padding: 1px 7px; border-radius: 99px;
+    background: rgba(148,163,184,0.12); color: var(--text-dim);
+  }
+  .nav-item.active .nav-count { background: rgba(16,185,129,0.22); color: #a7f3d0; }
+
+  .sb-footer {
+    padding: 12px; border-top: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .sb-status {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11.5px; color: var(--text-dim); padding: 0 4px;
+  }
+  .dot-online { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: inline-block; margin-right: 6px; box-shadow: 0 0 8px var(--accent); }
+
+  /* Main content column */
+  .main-col { display: flex; flex-direction: column; height: 100%; overflow: hidden; min-width: 0; }
+
+  .topbar {
+    height: 62px; padding: 0 18px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(15, 22, 36, 0.72);
+    backdrop-filter: blur(12px);
+    display: flex; align-items: center; gap: 12px;
+    flex-shrink: 0;
+  }
+  .menu-btn { display: none; }
+  .search-box {
+    flex: 1; max-width: 480px; position: relative; display: flex; align-items: center;
+  }
+  .search-box svg { position: absolute; left: 12px; color: var(--text-muted); pointer-events: none; }
+  .search-box input { padding-left: 36px; height: 38px; border-radius: 10px; background: var(--bg-input); }
+  .topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+  /* Views container */
+  .view-area { flex: 1; overflow: hidden; position: relative; }
+  .view-pane { height: 100%; width: 100%; overflow-y: auto; }
+
+  /* Vault Split Layout */
+  .vault-split {
+    display: grid; grid-template-columns: 360px 1fr; height: 100%; overflow: hidden;
+  }
+  .entry-list-pane {
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow: hidden;
+    background: rgba(15, 22, 36, 0.35);
+  }
+  .list-subheader {
+    padding: 12px 14px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 12.5px; color: var(--text-dim); font-weight: 600;
+  }
+  .entry-list { flex: 1; overflow-y: auto; padding: 10px; }
+  .entry-card {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 12px; border-radius: 12px;
+    border: 1px solid transparent;
+    margin-bottom: 6px; cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  .entry-card:hover { background: rgba(148,163,184,0.08); }
+  .entry-card.active {
+    background: rgba(16, 185, 129, 0.11);
+    border-color: rgba(16, 185, 129, 0.35);
+  }
+  .entry-avatar {
+    width: 40px; height: 40px; border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 15px; flex-shrink: 0;
+    color: #fff;
+  }
+  .entry-info { min-width: 0; flex: 1; }
+  .entry-title { font-weight: 600; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; }
+  .entry-sub { font-size: 12px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .entry-badges { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .mini-pill {
+    font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px;
+    background: rgba(6, 182, 212, 0.16); color: #67e8f9; border: 1px solid rgba(6, 182, 212, 0.3);
+  }
+  .mini-pill.warn { background: var(--warn-soft); color: #fcd34d; border-color: rgba(245,158,11,0.3); }
+  .mini-pill.danger { background: var(--danger-soft); color: #fca5a5; border-color: rgba(239,68,68,0.3); }
+
+  /* Entry Detail Pane */
+  .detail-pane { overflow-y: auto; padding: 24px 28px; }
+  .detail-empty {
+    height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; color: var(--text-dim); gap: 12px; padding: 32px;
+  }
+  .detail-header {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
+    margin-bottom: 22px; flex-wrap: wrap;
+  }
+  .detail-head-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .detail-avatar {
+    width: 54px; height: 54px; border-radius: 15px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 21px; color: #fff; flex-shrink: 0;
+  }
+  .detail-title { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
+  .detail-cat { font-size: 12.5px; color: var(--text-dim); margin-top: 2px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .detail-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .back-mobile-btn { display: none; margin-bottom: 12px; }
+
+  .detail-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 6px 16px; margin-bottom: 16px;
+  }
+  .detail-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 13px 0; border-bottom: 1px solid var(--border);
+  }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-row-main { min-width: 0; flex: 1; }
+  .detail-label { font-size: 11.5px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; }
+  .detail-val { font-size: 14.5px; word-break: break-all; }
+  .detail-row-btns { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+  /* TOTP Widget */
+  .totp-box {
+    background: linear-gradient(135deg, rgba(6, 182, 212, 0.12), rgba(16, 185, 129, 0.08));
+    border: 1px solid rgba(6, 182, 212, 0.32);
+    border-radius: var(--radius); padding: 16px 18px; margin-bottom: 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  }
+  .totp-code {
+    font-family: var(--mono); font-size: 28px; font-weight: 800; letter-spacing: 0.14em;
+    color: #67e8f9; font-variant-numeric: tabular-nums;
+  }
+  .totp-ring-wrap { position: relative; width: 44px; height: 44px; flex-shrink: 0; }
+  .totp-ring-wrap svg { transform: rotate(-90deg); width: 44px; height: 44px; }
+  .totp-ring-text {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums;
+  }
+
+  /* Page container for Generator / TOTP / Audit / Settings */
+  .page-wrap { max-width: 960px; margin: 0 auto; padding: 24px 22px 48px; }
+  .page-head { margin-bottom: 20px; }
+  .page-head h2 { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
+  .page-head p { font-size: 13px; color: var(--text-dim); margin-top: 4px; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+  .panel {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px;
+  }
+  .panel-title { font-size: 14.5px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+  /* Generator UI */
+  .gen-output-box {
+    background: var(--bg-input); border: 1px solid var(--border-strong);
+    border-radius: 14px; padding: 18px; margin-bottom: 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .gen-output-text {
+    font-family: var(--mono); font-size: 20px; font-weight: 700; word-break: break-all;
+    line-height: 1.4; letter-spacing: 0.03em; color: #a7f3d0;
+  }
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+  }
+  .toggle-row:last-child { border-bottom: none; }
+  .switch {
+    position: relative; width: 42px; height: 24px; flex-shrink: 0;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .slider-sw {
+    position: absolute; inset: 0; background: rgba(148,163,184,0.25);
+    border-radius: 99px; cursor: pointer; transition: background .2s;
+  }
+  .slider-sw::before {
+    content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px;
+    background: #fff; border-radius: 50%; transition: transform .2s;
+  }
+  .switch input:checked + .slider-sw { background: var(--accent); }
+  .switch input:checked + .slider-sw::before { transform: translateX(18px); }
+  input[type="range"] { padding: 0; accent-color: var(--accent); cursor: pointer; height: 6px; border: none; background: transparent; }
+
+  /* Audit Dashboard */
+  .audit-hero {
+    display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(6, 182, 212, 0.08));
+    border: 1px solid var(--border-strong); border-radius: 18px; padding: 22px; margin-bottom: 18px;
+  }
+  .score-ring { position: relative; width: 112px; height: 112px; flex-shrink: 0; }
+  .score-ring svg { transform: rotate(-90deg); width: 112px; height: 112px; }
+  .score-num {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .score-num strong { font-size: 30px; font-weight: 800; line-height: 1; }
+  .score-num span { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+  .stat-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px 16px;
+  }
+  .stat-val { font-size: 26px; font-weight: 800; line-height: 1.1; margin-top: 4px; }
+  .stat-lbl { font-size: 12px; color: var(--text-dim); }
+  .audit-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 11px 12px; border-radius: 10px; background: var(--bg-input);
+    border: 1px solid var(--border); margin-bottom: 8px;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 80;
+    background: rgba(3, 7, 15, 0.75); backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal {
+    width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+    background: var(--bg-elev); border: 1px solid var(--border-strong);
+    border-radius: 18px; box-shadow: var(--shadow);
+  }
+  .modal-head {
+    padding: 16px 20px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-head h3 { font-size: 16.5px; font-weight: 800; }
+  .modal-body { padding: 18px 20px; }
+  .modal-foot {
+    padding: 14px 20px; border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: 8px;
+  }
+
+  /* Mobile Drawer Overlay */
+  .sb-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 25;
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px);
+    z-index: 120; background: #0f172a; color: #f8fafc;
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    padding: 10px 18px; border-radius: 99px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    opacity: 0; pointer-events: none; transition: opacity .22s, transform .22s;
+    display: flex; align-items: center; gap: 8px; max-width: 92vw;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ==================== RESPONSIVE (MOBILE 360px - 860px) ==================== */
+  @media (max-width: 900px) {
+    #appShell { grid-template-columns: 1fr; }
+    .sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 272px;
+      transform: translateX(-100%); transition: transform .22s ease;
+    }
+    .sidebar.open { transform: translateX(0); }
+    .sb-backdrop.open { display: block; }
+    .menu-btn { display: inline-flex; }
+    .vault-split { grid-template-columns: 1fr; }
+    .vault-split.show-detail .entry-list-pane { display: none; }
+    .vault-split:not(.show-detail) .detail-pane { display: none; }
+    .back-mobile-btn { display: inline-flex; }
+    .detail-pane { padding: 16px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .topbar { padding: 0 12px; gap: 8px; }
+    .btn-add-label { display: none; }
+    .page-wrap { padding: 16px 14px 40px; }
+    .totp-code { font-size: 22px; }
+    .gen-output-text { font-size: 16px; }
+    .lock-card { padding: 22px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== LOCK / WELCOME SCREEN ==================== -->
+<div id="lockScreen">
+  <div class="lock-card">
+    <div class="lock-brand">
+      <div class="lock-logo">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <circle cx="12" cy="11" r="2"/>
+          <path d="M12 13v3"/>
+        </svg>
+      </div>
+      <div class="lock-title">KRIN Két Mật Khẩu</div>
+      <div class="lock-sub" id="lockSubtitle">Kho bảo mật ngoại tuyến mã hóa đầu cuối</div>
+      <div class="crypto-pill">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        PBKDF2 200.000 vòng · AES-256-GCM
+      </div>
+    </div>
+
+    <div id="lockError" class="lock-error hidden"></div>
+
+    <!-- Existing vault unlock form -->
+    <div id="unlockMode" class="hidden">
+      <div class="field">
+        <label for="unlockPwd">Mật khẩu chính (Master Password)</label>
+        <div class="input-wrap">
+          <input type="password" id="unlockPwd" placeholder="Nhập mật khẩu chính để giải mã két..." autocomplete="current-password">
+          <button type="button" class="eye-btn" data-toggle-pwd="unlockPwd" aria-label="Hiện mật khẩu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary" style="width:100%" id="btnUnlock">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+        Mở Khóa Két
+      </button>
+
+      <div class="lock-footer-actions">
+        <button type="button" class="text-link" id="btnImportFromLock">Nhập tệp .krinvault</button>
+        <button type="button" class="text-link danger" id="btnResetVault">Xóa & Tạo két mới</button>
+      </div>
+    </div>
+
+    <!-- First-launch setup screen -->
+    <div id="setupMode">
+      <div class="field">
+        <label for="setupPwd">Đặt Mật Khẩu Chính Mới</label>
+        <div class="input-wrap">
+          <input type="password" id="setupPwd" placeholder="Tối thiểu 6 ký tự (nên dùng 12+ ký tự)">
+          <button type="button" class="eye-btn" data-toggle-pwd="setupPwd" aria-label="Hiện mật khẩu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div class="strength-bar"><div class="strength-fill" id="setupStrengthFill"></div></div>
+        <div class="strength-meta">
+          <span id="setupStrengthLabel">Độ mạnh mật khẩu chính</span>
+          <span id="setupEntropy">0 bit</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="setupPwd2">Xác Nhận Mật Khẩu Chính</label>
+        <div class="input-wrap">
+          <input type="password" id="setupPwd2" placeholder="Nhập lại mật khẩu chính...">
+          <button type="button" class="eye-btn" data-toggle-pwd="setupPwd2" aria-label="Hiện mật khẩu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary" style="width:100%" id="btnCreateVault">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Tạo Két Mới
+      </button>
+
+      <div class="lock-divider">hoặc trải nghiệm ngay</div>
+
+      <button type="button" class="btn btn-cyan" style="width:100%" id="btnDemoVault">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Mở Chế Độ Dùng Thử (Mật khẩu: 123456)
+      </button>
+
+      <div class="lock-footer-actions">
+        <span>100% Ngoại tuyến · Không lưu máy chủ</span>
+        <button type="button" class="text-link" id="btnImportFromSetup">Nhập .krinvault</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MAIN APP SHELL ==================== -->
+<div id="appShell" class="hidden">
+  <div class="sb-backdrop" id="sbBackdrop"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-header">
+      <div class="sb-brand">
+        <div class="sb-logo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="11" r="2"/></svg>
+        </div>
+        <div>
+          <div class="sb-title">KRIN Két Mật Khẩu</div>
+          <div class="sb-badge">AES-256-GCM · Đã mở</div>
+        </div>
+      </div>
+      <button type="button" class="btn-icon menu-btn" id="btnCloseMenu" aria-label="Đóng menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="sb-scroll">
+      <div class="sb-section-label">Công cụ chính</div>
+      <button type="button" class="nav-item active" data-view="vault" data-cat="all">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Tất cả mục <span class="nav-count" id="cnt-all">0</span>
+      </button>
+      <button type="button" class="nav-item" data-view="vault" data-cat="fav">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Yêu thích <span class="nav-count" id="cnt-fav">0</span>
+      </button>
+      <button type="button" class="nav-item" data-view="totp">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Mã 2FA (TOTP) <span class="nav-count" id="cnt-totp">0</span>
+      </button>
+      <button type="button" class="nav-item" data-view="generator">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+        Tạo mật khẩu
+      </button>
+      <button type="button" class="nav-item" data-view="audit">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+        Kiểm toán bảo mật <span class="nav-count" id="cnt-audit">--</span>
+      </button>
+
+      <div class="sb-section-label">Danh mục</div>
+      <button type="button" class="nav-item" data-view="vault" data-cat="bank">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        Ngân hàng <span class="nav-count" id="cnt-bank">0</span>
+      </button>
+      <button type="button" class="nav-item" data-view="vault" data-cat="social">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Mạng xã hội <span class="nav-count" id="cnt-social">0</span>
+      </button>
+      <button type="button" class="nav-item" data-view="vault" data-cat="work">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+        Công việc <span class="nav-count" id="cnt-work">0</span>
+      </button>
+      <button type="button" class="nav-item" data-view="vault" data-cat="email">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        Email <span class="nav-count" id="cnt-email">0</span>
+      </button>
+      <button type="button" class="nav-item" data-view="vault" data-cat="wifi">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+        Wi-Fi <span class="nav-count" id="cnt-wifi">0</span>
+      </button>
+      <button type="button" class="nav-item" data-view="vault" data-cat="note">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Ghi chú bí mật <span class="nav-count" id="cnt-note">0</span>
+      </button>
+
+      <div class="sb-section-label">Hệ thống</div>
+      <button type="button" class="nav-item" data-view="settings">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Cài đặt & Sao lưu
+      </button>
+    </div>
+
+    <div class="sb-footer">
+      <div class="sb-status">
+        <span><span class="dot-online"></span>Ngoại tuyến an toàn</span>
+        <span id="autoLockBadge" class="mono">5p</span>
+      </div>
+      <button type="button" class="btn btn-secondary" style="width:100%" id="btnLockNow">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Khóa Két Ngay
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Column -->
+  <div class="main-col">
+    <header class="topbar">
+      <button type="button" class="btn-icon menu-btn" id="btnOpenMenu" aria-label="Mở menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" id="searchInput" placeholder="Tìm tài khoản, ngân hàng, Wi-Fi, ghi chú...">
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="btnAddEntry">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span class="btn-add-label">Thêm mục mới</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="view-area">
+      <!-- VIEW: VAULT -->
+      <section id="view-vault" class="view-pane" style="overflow:hidden">
+        <div class="vault-split" id="vaultSplit">
+          <div class="entry-list-pane">
+            <div class="list-subheader">
+              <span id="listTitle">Tất cả mục</span>
+              <span id="listCount">0 mục</span>
+            </div>
+            <div class="entry-list" id="entryList"></div>
+          </div>
+          <div class="detail-pane" id="detailPane"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: TOTP AUTHENTICATOR -->
+      <section id="view-totp" class="view-pane hidden">
+        <div class="page-wrap">
+          <div class="page-head" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <div>
+              <h2>Trình Xác Thực 2FA (RFC 6238 TOTP)</h2>
+              <p>Mã 6 chữ số tạo trực tiếp bằng Web Crypto HMAC-SHA1, tự làm mới mỗi 30 giây.</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btnAddTotpEntry">+ Thêm tài khoản 2FA</button>
+          </div>
+          <div class="grid-2" id="totpGrid"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: PASSWORD GENERATOR -->
+      <section id="view-generator" class="view-pane hidden">
+        <div class="page-wrap">
+          <div class="page-head">
+            <h2>Trình Tạo Mật Khẩu Siêu Mạnh</h2>
+            <p>Sinh ngẫu nhiên chuẩn mật mã (`crypto.getRandomValues`) với tính toán entropy Shannon thực tế.</p>
+          </div>
+
+          <div class="gen-output-box">
+            <div class="gen-output-text" id="genOutput">---</div>
+            <div style="display:flex;gap:8px;flex-shrink:0">
+              <button type="button" class="btn-icon" id="btnGenRefresh" title="Tạo lại">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" id="btnGenCopy">Sao chép</button>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-bottom:16px">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+              <span style="font-weight:700;font-size:13.5px" id="genStrengthText">Độ mạnh: Rất mạnh</span>
+              <span class="mono" style="font-size:12.5px;color:var(--accent-2)" id="genEntropyText">0 bit · Thời gian phá: --</span>
+            </div>
+            <div class="strength-bar" style="height:8px"><div class="strength-fill" id="genStrengthBar"></div></div>
+          </div>
+
+          <div class="lock-tabs" style="max-width:360px">
+            <button type="button" class="lock-tab active" data-gen-mode="random">Ký tự ngẫu nhiên</button>
+            <button type="button" class="lock-tab" data-gen-mode="passphrase">Cụm từ tiếng Việt</button>
+          </div>
+
+          <div class="panel" id="genRandomOpts">
+            <div class="toggle-row">
+              <div>
+                <div style="font-weight:600">Độ dài mật khẩu</div>
+                <div style="font-size:12px;color:var(--text-dim)">Khuyến nghị từ 14 đến 24 ký tự</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;width:200px">
+                <input type="range" id="genLen" min="8" max="64" value="18">
+                <span class="mono" style="font-weight:800;min-width:26px;text-align:right" id="genLenVal">18</span>
+              </div>
+            </div>
+            <div class="toggle-row">
+              <span>Chữ hoa (A–Z)</span>
+              <label class="switch"><input type="checkbox" id="genUpper" checked><span class="slider-sw"></span></label>
+            </div>
+            <div class="toggle-row">
+              <span>Chữ thường (a–z)</span>
+              <label class="switch"><input type="checkbox" id="genLower" checked><span class="slider-sw"></span></label>
+            </div>
+            <div class="toggle-row">
+              <span>Chữ số (0–9)</span>
+              <label class="switch"><input type="checkbox" id="genDigits" checked><span class="slider-sw"></span></label>
+            </div>
+            <div class="toggle-row">
+              <span>Ký tự đặc biệt (!@#$%^&*)</span>
+              <label class="switch"><input type="checkbox" id="genSymbols" checked><span class="slider-sw"></span></label>
+            </div>
+            <div class="toggle-row">
+              <span>Tránh ký tự dễ nhầm lẫn (0, O, 1, l, I)</span>
+              <label class="switch"><input type="checkbox" id="genNoAmbiguous" checked><span class="slider-sw"></span></label>
+            </div>
+          </div>
+
+          <div class="panel hidden" id="genPhraseOpts">
+            <div class="toggle-row">
+              <div>
+                <div style="font-weight:600">Số lượng từ tiếng Việt</div>
+                <div style="font-size:12px;color:var(--text-dim)">Dễ nhớ, không dấu để nhập nhanh mọi thiết bị</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;width:200px">
+                <input type="range" id="phraseCount" min="3" max="8" value="4">
+                <span class="mono" style="font-weight:800;min-width:26px;text-align:right" id="phraseCountVal">4</span>
+              </div>
+            </div>
+            <div class="toggle-row">
+              <span>Ký tự phân cách</span>
+              <select id="phraseSep" style="width:120px">
+                <option value="-">Dấu gạch (-)</option>
+                <option value="_">Gạch dưới (_)</option>
+                <option value=".">Dấu chấm (.)</option>
+                <option value="">Liền nhau</option>
+              </select>
+            </div>
+            <div class="toggle-row">
+              <span>Viết hoa chữ cái đầu</span>
+              <label class="switch"><input type="checkbox" id="phraseCap" checked><span class="slider-sw"></span></label>
+            </div>
+            <div class="toggle-row">
+              <span>Thêm số bảo mật ở cuối</span>
+              <label class="switch"><input type="checkbox" id="phraseNum" checked><span class="slider-sw"></span></label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: SECURITY AUDIT -->
+      <section id="view-audit" class="view-pane hidden">
+        <div class="page-wrap" id="auditContainer"></div>
+      </section>
+
+      <!-- VIEW: SETTINGS & BACKUP -->
+      <section id="view-settings" class="view-pane hidden">
+        <div class="page-wrap">
+          <div class="page-head">
+            <h2>Cài Đặt & Sao Lưu Mã Hóa</h2>
+            <p>Quản lý tệp sao lưu đa nền tảng `.krinvault` (tương thích Windows .EXE và Android .APK).</p>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:16px">
+            <div class="panel">
+              <div class="panel-title">Sao lưu & Khôi phục (.krinvault)</div>
+              <p style="font-size:12.5px;color:var(--text-dim);margin-bottom:14px">
+                Tệp xuất ra được mã hóa nguyên bản bằng AES-256-GCM + PBKDF2 200.000 vòng. Bạn có thể chuyển sang điện thoại Android hoặc PC khác an toàn.
+              </p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <button type="button" class="btn btn-primary btn-sm" id="btnExportVault">Xuất tệp .krinvault</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnImportVault">Nhập tệp .krinvault</button>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-title">Tự động khóa két</div>
+              <p style="font-size:12.5px;color:var(--text-dim);margin-bottom:14px">
+                Tự động xóa khóa giải mã khỏi RAM khi không thao tác trong thời gian chọn.
+              </p>
+              <select id="autoLockSelect">
+                <option value="1">Sau 1 phút không thao tác</option>
+                <option value="5" selected>Sau 5 phút không thao tác</option>
+                <option value="15">Sau 15 phút không thao tác</option>
+                <option value="0">Tắt tự động khóa</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-bottom:16px">
+            <div class="panel-title">Đổi Mật Khẩu Chính (Re-encrypt Vault)</div>
+            <div class="grid-3">
+              <div class="field" style="margin:0">
+                <label for="chgOld">Mật khẩu hiện tại</label>
+                <input type="password" id="chgOld" placeholder="Nhập mật khẩu cũ">
+              </div>
+              <div class="field" style="margin:0">
+                <label for="chgNew">Mật khẩu mới</label>
+                <input type="password" id="chgNew" placeholder="Tối thiểu 6 ký tự">
+              </div>
+              <div class="field" style="margin:0">
+                <label for="chgNew2">Xác nhận mật khẩu mới</label>
+                <input type="password" id="chgNew2" placeholder="Nhập lại mật khẩu mới">
+              </div>
+            </div>
+            <div style="margin-top:14px;display:flex;justify-content:flex-end">
+              <button type="button" class="btn btn-cyan btn-sm" id="btnChangeMaster">Cập nhật & Mã hóa lại két</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">Thông số mật mã đang hoạt động</div>
+            <div class="grid-4">
+              <div class="stat-card"><div class="stat-lbl">Thuật toán mã hóa</div><div style="font-weight:800;margin-top:4px;color:var(--accent)">AES-256-GCM</div></div>
+              <div class="stat-card"><div class="stat-lbl">Dẫn xuất khóa</div><div style="font-weight:800;margin-top:4px;color:var(--accent-2)">PBKDF2-SHA256</div></div>
+              <div class="stat-card"><div class="stat-lbl">Số vòng băm</div><div style="font-weight:800;margin-top:4px">200.000 vòng</div></div>
+              <div class="stat-card"><div class="stat-lbl">Chuẩn 2FA</div><div style="font-weight:800;margin-top:4px">RFC 6238 TOTP</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ENTRY ADD / EDIT MODAL ==================== -->
+<div class="modal-backdrop hidden" id="entryModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">Thêm mục mới</h3>
+      <button type="button" class="btn-icon" id="btnCloseModal" aria-label="Đóng">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editId">
+      <div class="grid-2">
+        <div class="field">
+          <label for="fTitle">Tiêu đề *</label>
+          <input type="text" id="fTitle" placeholder="VD: Vietcombank, Gmail, Wi-Fi Nhà...">
+        </div>
+        <div class="field">
+          <label for="fCategory">Danh mục</label>
+          <select id="fCategory">
+            <option value="bank">Ngân hàng</option>
+            <option value="social">Mạng xã hội</option>
+            <option value="work">Công việc</option>
+            <option value="email">Email</option>
+            <option value="wifi">Wi-Fi</option>
+            <option value="note">Ghi chú bí mật</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="fUser">Tên đăng nhập / Email / Tên Wi-Fi</label>
+        <input type="text" id="fUser" placeholder="user@domain.vn hoặc số điện thoại">
+      </div>
+
+      <div class="field">
+        <label for="fPass" style="display:flex;justify-content:space-between;align-items:center">
+          <span>Mật khẩu</span>
+          <button type="button" class="text-link" id="btnQuickGen">Sinh mật khẩu mạnh</button>
+        </label>
+        <div class="input-wrap">
+          <input type="password" id="fPass" class="mono" placeholder="Nhập hoặc sinh mật khẩu...">
+          <button type="button" class="eye-btn" data-toggle-pwd="fPass" aria-label="Hiện mật khẩu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div class="strength-bar"><div class="strength-fill" id="fPassBar"></div></div>
+        <div class="strength-meta"><span id="fPassLbl">--</span><span id="fPassBits">0 bit</span></div>
+      </div>
+
+      <div class="field">
+        <label for="fUrl">Đường dẫn (URL)</label>
+        <input type="text" id="fUrl" placeholder="https://example.com">
+      </div>
+
+      <div class="field">
+        <label for="fTotp" style="display:flex;justify-content:space-between;align-items:center">
+          <span>Khóa bí mật 2FA (Base32 - Tùy chọn)</span>
+          <span class="mono" id="fTotpPreview" style="color:#67e8f9;font-size:12px"></span>
+        </label>
+        <input type="text" id="fTotp" class="mono" placeholder="VD: JBSWY3DPEHPK3PXP (tự nhận diện 6 số TOTP)">
+      </div>
+
+      <div class="field">
+        <label for="fNotes">Ghi chú bí mật</label>
+        <textarea id="fNotes" placeholder="Mã PIN, câu hỏi bảo mật, mã khôi phục..."></textarea>
+      </div>
+
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:600">
+        <input type="checkbox" id="fFav" style="width:16px;height:16px;accent-color:var(--warn)">
+        Đánh dấu vào danh sách Yêu thích
+      </label>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-secondary btn-sm" id="btnCancelModal">Hủy</button>
+      <button type="button" class="btn btn-primary btn-sm" id="btnSaveEntry">Lưu & Mã hóa</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden file input for importing .krinvault -->
+<input type="file" id="importFileInput" accept=".krinvault,.json" class="hidden">
+
+<div id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'krin_vault_v1';
+  const PBKDF2_ITERS = 200000;
+
+  const CATEGORIES = {
+    all: { name: 'Tất cả mục', color: '#10b981' },
+    fav: { name: 'Yêu thích', color: '#f59e0b' },
+    bank: { name: 'Ngân hàng', color: '#10b981' },
+    social: { name: 'Mạng xã hội', color: '#3b82f6' },
+    work: { name: 'Công việc', color: '#8b5cf6' },
+    email: { name: 'Email', color: '#06b6d4' },
+    wifi: { name: 'Wi-Fi', color: '#ec4899' },
+    note: { name: 'Ghi chú bí mật', color: '#f97316' }
+  };
+
+  // Curated Vietnamese ASCII-friendly dictionary (128 words = 7 bits/word)
+  const VN_WORDS = [
+    'anh','ao','ba','bac','ban','bao','bay','be','ben','bien','binh','hoa','bong','buom','cam','canh',
+    'cao','cat','cau','cay','cham','chan','chieu','chim','choi','chuong','coi','com','con','cua','cuc','cung',
+    'dai','dam','dan','dao','dat','dau','dem','den','dep','dinh','doan','doi','dong','duong','gac','ganh',
+    'gao','gio','goc','goi','guong','hai','han','hat','heo','hien','hoang','hoc','hong','huong','khe','khoi',
+    'khuc','kien','kim','kinh','lam','lan','lang','lau','le','len','lien','linh','loc','loi','long','lua',
+    'luong','mai','man','mat','may','meo','mien','minh','mo','moi','moc','mua','muc','muoi','nam','nang',
+    'ngan','ngay','nghe','ngoc','nguon','nha','nhan','nhanh','nhien','nhip','nui','nuoc','ong','phao','pho','phong',
+    'phu','phuc','phuong','quan','quang','que','quyen','rang','rau','ren','rong','rung','sac','san','sang','sao'
+  ];
+
+  // App state (decrypted data ONLY lives in memory while unlocked)
+  const state = {
+    unlocked: false,
+    masterPassword: null,
+    vault: null, // { version, createdAt, updatedAt, settings: { autoLockMinutes }, entries: [] }
+    view: 'vault',
+    category: 'all',
+    search: '',
+    selectedId: null,
+    revealPass: false,
+    genMode: 'random',
+    lastActivity: Date.now(),
+    totpTimer: null,
+    lockCheckTimer: null
+  };
+
+  // ==================== CRYPTO ENGINE (Web Crypto API) ====================
+  const enc = new TextEncoder();
+  const dec = new TextDecoder();
+
+  function toB64(bytes) {
+    let bin = '';
+    const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    for (let i = 0; i < arr.length; i++) bin += String.fromCharCode(arr[i]);
+    return btoa(bin);
+  }
+  function fromB64(str) {
+    const bin = atob(str);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return arr;
+  }
+
+  async function deriveAesKey(password, saltBytes, iterations = PBKDF2_ITERS) {
+    const baseKey = await crypto.subtle.importKey(
+      'raw', enc.encode(password), { name: 'PBKDF2' }, false, ['deriveKey']
+    );
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: saltBytes, iterations, hash: 'SHA-256' },
+      baseKey,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt', 'decrypt']
+    );
+  }
+
+  async function encryptVault(vaultObj, password) {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveAesKey(password, salt, PBKDF2_ITERS);
+    const plain = enc.encode(JSON.stringify(vaultObj));
+    const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain);
+    return {
+      format: 'krinvault',
+      version: 1,
+      kdf: 'PBKDF2-SHA256',
+      iterations: PBKDF2_ITERS,
+      cipher: 'AES-256-GCM',
+      salt: toB64(salt),
+      iv: toB64(iv),
+      ciphertext: toB64(new Uint8Array(cipherBuf)),
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  async function decryptVault(blob, password) {
+    if (!blob || !blob.salt || !blob.iv || !blob.ciphertext) {
+      throw new Error('Định dạng tệp két không hợp lệ');
+    }
+    const salt = fromB64(blob.salt);
+    const iv = fromB64(blob.iv);
+    const ct = fromB64(blob.ciphertext);
+    const iters = Number(blob.iterations) || PBKDF2_ITERS;
+    const key = await deriveAesKey(password, salt, iters);
+    const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+    return JSON.parse(dec.decode(plainBuf));
+  }
+
+  // ==================== RFC 6238 TOTP ENGINE (HMAC-SHA1) ====================
+  function base32ToBytes(input) {
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    const clean = (input || '').toUpperCase().replace(/[^A-Z2-7]/g, '');
+    if (!clean.length) return null;
+    let bits = 0, value = 0;
+    const out = [];
+    for (let i = 0; i < clean.length; i++) {
+      const idx = alphabet.indexOf(clean[i]);
+      if (idx === -1) continue;
+      value = (value << 5) | idx;
+      bits += 5;
+      if (bits >= 8) {
+        out.push((value >>> (bits - 8)) & 0xff);
+        bits -= 8;
+      }
+    }
+    return out.length ? new Uint8Array(out) : null;
+  }
+
+  async function generateTOTP(base32Secret, period = 30, digits = 6) {
+    const keyBytes = base32ToBytes(base32Secret);
+    if (!keyBytes) return null;
+    const epoch = Math.floor(Date.now() / 1000);
+    const counter = Math.floor(epoch / period);
+    const remaining = period - (epoch % period);
+
+    const counterBuf = new ArrayBuffer(8);
+    const view = new DataView(counterBuf);
+    view.setUint32(0, Math.floor(counter / 0x100000000), false);
+    view.setUint32(4, counter >>> 0, false);
+
+    const hmacKey = await crypto.subtle.importKey(
+      'raw', keyBytes, { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']
+    );
+    const sig = new Uint8Array(await crypto.subtle.sign('HMAC', hmacKey, counterBuf));
+    const offset = sig[sig.length - 1] & 0x0f;
+    const binary =
+      ((sig[offset] & 0x7f) << 24) |
+      ((sig[offset + 1] & 0xff) << 16) |
+      ((sig[offset + 2] & 0xff) << 8) |
+      (sig[offset + 3] & 0xff);
+    const code = String(binary % (10 ** digits)).padStart(digits, '0');
+    return { code, remaining, period };
+  }
+
+  // ==================== PASSWORD ENTROPY & GENERATOR ====================
+  function evaluatePassword(pwd) {
+    if (!pwd) return { bits: 0, label: 'Chưa nhập', color: '#64748b', pct: 0, crack: 'Tức thì', level: 'weak' };
+    let pool = 0;
+    if (/[a-z]/.test(pwd)) pool += 26;
+    if (/[A-Z]/.test(pwd)) pool += 26;
+    if (/[0-9]/.test(pwd)) pool += 10;
+    if (/[^A-Za-z0-9]/.test(pwd)) pool += 33;
+    const uniqueRatio = new Set(pwd).size / pwd.length;
+    const rawBits = pwd.length * Math.log2(Math.max(pool, 2));
+    // Penalize obvious repeats/sequences slightly
+    let bits = Math.round(rawBits * (0.65 + 0.35 * uniqueRatio));
+    if (/^(123456|password|qwerty|111111|admin|abc123)/i.test(pwd)) bits = Math.min(bits, 18);
+
+    let label, color, pct, level;
+    if (bits < 36) { label = 'Rất yếu'; color = '#ef4444'; pct = 20; level = 'weak'; }
+    else if (bits < 55) { label = 'Trung bình'; color = '#f59e0b'; pct = 48; level = 'fair'; }
+    else if (bits < 75) { label = 'Mạnh'; color = '#06b6d4'; pct = 76; level = 'strong'; }
+    else { label = 'Siêu mạnh'; color = '#10b981'; pct = 100; level = 'excellent'; }
+
+    // Offline GPU crack time estimate at 10^10 guesses/sec
+    const secs = Math.pow(2, Math.min(bits, 128)) / 1e10;
+    let crack;
+    if (secs < 1) crack = '< 1 giây';
+    else if (secs < 60) crack = `${Math.round(secs)} giây`;
+    else if (secs < 3600) crack = `${Math.round(secs / 60)} phút`;
+    else if (secs < 86400) crack = `${Math.round(secs / 3600)} giờ`;
+    else if (secs < 31536000) crack = `${Math.round(secs / 86400)} ngày`;
+    else if (secs < 31536000 * 1000) crack = `${Math.round(secs / 31536000)} năm`;
+    else crack = 'Hàng triệu năm';
+
+    return { bits, label, color, pct, crack, level };
+  }
+
+  function secureRandomInt(max) {
+    const limit = Math.floor(0xffffffff / max) * max;
+    const arr = new Uint32Array(1);
+    let r;
+    do { crypto.getRandomValues(arr); r = arr[0]; } while (r >= limit);
+    return r % max;
+  }
+
+  function generateRandomPassword({ length = 18, upper = true, lower = true, digits = true, symbols = true, noAmbiguous = true } = {}) {
+    let u = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    let l = 'abcdefghijklmnopqrstuvwxyz';
+    let d = '0123456789';
+    let s = '!@#$%^&*()-_=+[]{}?';
+    if (noAmbiguous) {
+      u = u.replace(/[OI]/g, '');
+      l = l.replace(/[l]/g, '');
+      d = d.replace(/[01]/g, '');
+    }
+    const sets = [];
+    if (upper) sets.push(u);
+    if (lower) sets.push(l);
+    if (digits) sets.push(d);
+    if (symbols) sets.push(s);
+    if (!sets.length) sets.push(l);
+
+    const all = sets.join('');
+    const chars = [];
+    for (const set of sets) {
+      if (chars.length < length) chars.push(set[secureRandomInt(set.length)]);
+    }
+    while (chars.length < length) chars.push(all[secureRandomInt(all.length)]);
+    // Fisher-Yates shuffle
+    for (let i = chars.length - 1; i > 0; i--) {
+      const j = secureRandomInt(i + 1);
+      [chars[i], chars[j]] = [chars[j], chars[i]];
+    }
+    return chars.join('');
+  }
+
+  function generateVietnamesePassphrase({ count = 4, sep = '-', cap = true, num = true } = {}) {
+    const words = [];
+    for (let i = 0; i < count; i++) {
+      let w = VN_WORDS[secureRandomInt(VN_WORDS.length)];
+      if (cap) w = w[0].toUpperCase() + w.slice(1);
+      words.push(w);
+    }
+    let out = words.join(sep);
+    if (num) out += (sep || '') + String(10 + secureRandomInt(90));
+    return out;
+  }
+
+  // ==================== SAMPLE DEMO VAULT ====================
+  function createSampleVault() {
+    const now = new Date().toISOString();
+    return {
+      version: 1,
+      createdAt: now,
+      updatedAt: now,
+      settings: { autoLockMinutes: 5 },
+      entries: [
+        {
+          id: 'e-vcb',
+          title: 'Vietcombank Digibank',
+          category: 'bank',
+          username: '0912888999',
+          password: 'Vcb#94kM!qP2@xL8',
+          url: 'https://vcbdigibank.vietcombank.com.vn',
+          totp: 'JBSWY3DPEHPK3PXP',
+          notes: 'Tài khoản thanh toán chính.\nMã SmartOTP dự phòng lưu trong két vật lý.',
+          favorite: true,
+          updatedAt: now
+        },
+        {
+          id: 'e-gmail',
+          title: 'Gmail Công Việc',
+          category: 'email',
+          username: 'minh.nguyen@krinvn.vn',
+          password: 'Phuong-Bien-Nang-Rong-84',
+          url: 'https://mail.google.com',
+          totp: 'MZXW6YTBOI52K4TT',
+          notes: 'Email nhận hóa đơn doanh nghiệp và tài khoản Google Workspace.',
+          favorite: true,
+          updatedAt: now
+        },
+        {
+          id: 'e-github',
+          title: 'GitHub Studio KRIN',
+          category: 'work',
+          username: 'krin-dev-lead',
+          password: 'G8!vR4$kN9@mT2#wQ6',
+          url: 'https://github.com',
+          totp: 'NB2HI4DTHIXS653X',
+          notes: 'SSH key passphrase lưu tại mục Ghi chú bí mật.',
+          favorite: true,
+          updatedAt: now
+        },
+        {
+          id: 'e-fb',
+          title: 'Facebook Cá Nhân',
+          category: 'social',
+          username: 'minh.krin.vn@gmail.com',
+          password: 'minh2024',
+          url: 'https://facebook.com',
+          totp: '',
+          notes: 'Cần đổi sang mật khẩu mạnh hơn và bật 2FA.',
+          favorite: false,
+          updatedAt: now
+        },
+        {
+          id: 'e-wifi',
+          title: 'Wi-Fi Văn Phòng KRIN-5G',
+          category: 'wifi',
+          username: 'KRIN_STUDIO_5G',
+          password: 'minh2024',
+          url: 'http://192.168.1.1',
+          totp: '',
+          notes: 'Router Asus AX55 tầng 3 — đang dùng trùng mật khẩu cũ, nên cập nhật.',
+          favorite: false,
+          updatedAt: now
+        },
+        {
+          id: 'e-note',
+          title: 'Mã Khôi Phục Server & NAS',
+          category: 'note',
+          username: 'root@nas-krin.local',
+          password: 'Krin$Nas#7729!Zpx',
+          url: 'https://192.168.1.10:5001',
+          totp: '',
+          notes: 'Recovery codes:\n- 8492-1048-7731\n- 5521-9034-6182\n- 2947-3318-8820',
+          favorite: false,
+          updatedAt: now
+        }
+      ]
+    };
+  }
+
+  // ==================== STORAGE HELPERS ====================
+  function loadEncryptedBlob() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
+  }
+
+  async function saveVault() {
+    if (!state.unlocked || !state.masterPassword || !state.vault) return;
+    state.vault.updatedAt = new Date().toISOString();
+    const blob = await encryptVault(state.vault, state.masterPassword);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(blob));
+  }
+
+  // ==================== UI UTILITIES ====================
+  const $ = id => document.getElementById(id);
+
+  function escapeHtml(s) {
+    return String(s ?? '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  async function copyText(text, label = 'Đã sao chép') {
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    showToast(label);
+  }
+
+  function avatarInitials(title) {
+    const parts = (title || '?').trim().split(/\s+/);
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return (title || '?').slice(0, 2).toUpperCase();
+  }
+
+  function catColor(cat) {
+    return (CATEGORIES[cat] && CATEGORIES[cat].color) || '#10b981';
+  }
+
+  function catName(cat) {
+    return (CATEGORIES[cat] && CATEGORIES[cat].name) || 'Khác';
+  }
+
+  function showLockError(msg) {
+    const el = $('lockError');
+    if (!msg) { el.classList.add('hidden'); el.textContent = ''; return; }
+    el.textContent = msg;
+    el.classList.remove('hidden');
+  }
+
+  // ==================== LOCK / UNLOCK FLOW ====================
+  function refreshLockScreen() {
+    const existing = loadEncryptedBlob();
+    showLockError('');
+    if (existing) {
+      $('unlockMode').classList.remove('hidden');
+      $('setupMode').classList.add('hidden');
+      $('lockSubtitle').textContent = 'Két đã được mã hóa cục bộ. Nhập mật khẩu chính để mở.';
+      $('unlockPwd').value = '';
+      setTimeout(() => $('unlockPwd').focus(), 40);
+    } else {
+      $('unlockMode').classList.add('hidden');
+      $('setupMode').classList.remove('hidden');
+      $('lockSubtitle').textContent = 'Tạo két mã hóa mới hoặc mở nhanh chế độ dùng thử';
+      $('setupPwd').value = '';
+      $('setupPwd2').value = '';
+    }
+  }
+
+  function enterUnlockedApp(vault, masterPassword) {
+    state.unlocked = true;
+    state.vault = vault;
+    state.masterPassword = masterPassword;
+    state.lastActivity = Date.now();
+    state.view = 'vault';
+    state.category = 'all';
+    state.search = '';
+    state.selectedId = vault.entries.length ? vault.entries[0].id : null;
+    $('searchInput').value = '';
+    $('autoLockSelect').value = String(vault.settings?.autoLockMinutes ?? 5);
+
+    $('lockScreen').classList.add('hidden');
+    $('appShell').classList.remove('hidden');
+    updateAutoLockBadge();
+    renderAll();
+    startTimers();
+  }
+
+  function lockVaultNow(reason) {
+    state.unlocked = false;
+    state.masterPassword = null;
+    state.vault = null;
+    state.selectedId = null;
+    state.revealPass = false;
+    stopTimers();
+    closeEntryModal();
+    closeMobileMenu();
+    $('appShell').classList.add('hidden');
+    $('lockScreen').classList.remove('hidden');
+    refreshLockScreen();
+    if (reason) showToast(reason);
+  }
+
+  function startTimers() {
+    stopTimers();
+    updateTotpDisplays();
+    state.totpTimer = setInterval(updateTotpDisplays, 1000);
+    state.lockCheckTimer = setInterval(() => {
+      if (!state.unlocked || !state.vault) return;
+      const mins = Number(state.vault.settings?.autoLockMinutes ?? 5);
+      if (mins > 0 && Date.now() - state.lastActivity >= mins * 60 * 1000) {
+        lockVaultNow('Đã tự động khóa két do không thao tác');
+      }
+    }, 5000);
+  }
+
+  function stopTimers() {
+    if (state.totpTimer) clearInterval(state.totpTimer);
+    if (state.lockCheckTimer) clearInterval(state.lockCheckTimer);
+    state.totpTimer = null;
+    state.lockCheckTimer = null;
+  }
+
+  function updateAutoLockBadge() {
+    const mins = Number(state.vault?.settings?.autoLockMinutes ?? 5);
+    $('autoLockBadge').textContent = mins > 0 ? `${mins}p` : 'Tắt';
+  }
+
+  // ==================== AUDIT CALCULATION ====================
+  function computeAudit(entries) {
+    const passMap = new Map();
+    const weak = [];
+    const shortList = [];
+    const no2fa = [];
+
+    for (const e of entries) {
+      if (e.password) {
+        const key = e.password;
+        if (!passMap.has(key)) passMap.set(key, []);
+        passMap.get(key).push(e);
+
+        const ev = evaluatePassword(e.password);
+        if (ev.bits < 48) weak.push({ entry: e, eval: ev });
+        if (e.password.length < 10) shortList.push(e);
+      }
+      if ((e.category === 'bank' || e.category === 'email' || e.category === 'work' || e.category === 'social') && !e.totp) {
+        no2fa.push(e);
+      }
+    }
+
+    const reused = [];
+    for (const [pwd, list] of passMap.entries()) {
+      if (list.length > 1) reused.push({ password: pwd, entries: list });
+    }
+
+    let score = 100;
+    if (entries.length > 0) {
+      score -= weak.length * 14;
+      score -= reused.reduce((acc, g) => acc + (g.entries.length - 1) * 15, 0);
+      score -= shortList.length * 7;
+      score -= Math.min(12, no2fa.length * 3);
+      score = Math.max(0, Math.min(100, Math.round(score)));
+    }
+    return { score, weak, reused, shortList, no2fa };
+  }
+
+  // ==================== RENDERING ====================
+  function getFilteredEntries() {
+    if (!state.vault) return [];
+    const q = state.search.trim().toLowerCase();
+    return state.vault.entries.filter(e => {
+      if (state.category === 'fav' && !e.favorite) return false;
+      if (state.category !== 'all' && state.category !== 'fav' && e.category !== state.category) return false;
+      if (!q) return true;
+      return (
+        (e.title || '').toLowerCase().includes(q) ||
+        (e.username || '').toLowerCase().includes(q) ||
+        (e.url || '').toLowerCase().includes(q) ||
+        (e.notes || '').toLowerCase().includes(q)
+      );
+    });
+  }
+
+  function renderCounts() {
+    if (!state.vault) return;
+    const entries = state.vault.entries;
+    $('cnt-all').textContent = entries.length;
+    $('cnt-fav').textContent = entries.filter(e => e.favorite).length;
+    $('cnt-totp').textContent = entries.filter(e => e.totp && base32ToBytes(e.totp)).length;
+    for (const c of ['bank', 'social', 'work', 'email', 'wifi', 'note']) {
+      $('cnt-' + c).textContent = entries.filter(e => e.category === c).length;
+    }
+    const audit = computeAudit(entries);
+    $('cnt-audit').textContent = audit.score + '/100';
+  }
+
+  function renderEntryList() {
+    const list = getFilteredEntries();
+    $('listTitle').textContent = state.search.trim()
+      ? `Kết quả cho "${state.search.trim()}"`
+      : catName(state.category);
+    $('listCount').textContent = `${list.length} mục`;
+
+    const container = $('entryList');
+    if (!list.length) {
+      container.innerHTML = `<div style="padding:32px 14px;text-align:center;color:var(--text-dim);font-size:13px">
+        Không có mục nào trong danh sách này.
+      </div>`;
+      return;
+    }
+
+    // Check reused passwords for badges
+    const reuseSet = new Set();
+    const seen = new Map();
+    for (const e of state.vault.entries) {
+      if (!e.password) continue;
+      if (seen.has(e.password)) { reuseSet.add(e.id); reuseSet.add(seen.get(e.password)); }
+      else seen.set(e.password, e.id);
+    }
+
+    container.innerHTML = list.map(e => {
+      const ev = evaluatePassword(e.password);
+      const isWeak = e.password && ev.bits < 48;
+      const isReused = reuseSet.has(e.id);
+      const active = e.id === state.selectedId ? 'active' : '';
+      return `
+        <div class="entry-card ${active}" data-entry-id="${escapeHtml(e.id)}">
+          <div class="entry-avatar" style="background:${catColor(e.category)}">${escapeHtml(avatarInitials(e.title))}</div>
+          <div class="entry-info">
+            <div class="entry-title">
+              <span>${escapeHtml(e.title)}</span>
+              ${e.favorite ? '<span style="color:#f59e0b;font-size:12px">★</span>' : ''}
+            </div>
+            <div class="entry-sub">${escapeHtml(e.username || e.url || catName(e.category))}</div>
+          </div>
+          <div class="entry-badges">
+            ${e.totp ? '<span class="mini-pill">2FA</span>' : ''}
+            ${isWeak ? '<span class="mini-pill danger">Yếu</span>' : (isReused ? '<span class="mini-pill warn">Trùng</span>' : '')}
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function renderDetail() {
+    const pane = $('detailPane');
+    const entry = state.vault?.entries.find(e => e.id === state.selectedId);
+    if (!entry) {
+      pane.innerHTML = `<div class="detail-empty">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="opacity:.45"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <div style="font-weight:700;font-size:15px;color:var(--text)">Chọn một mục để xem chi tiết</div>
+        <div style="font-size:13px">Mọi thông tin đăng nhập và mã 2FA được giải mã trực tiếp trên thiết bị của bạn.</div>
+      </div>`;
+      return;
+    }
+
+    const ev = evaluatePassword(entry.password);
+    const hasTotp = entry.totp && base32ToBytes(entry.totp);
+    const maskedPwd = entry.password ? (state.revealPass ? escapeHtml(entry.password) : '•'.repeat(Math.min(18, Math.max(8, entry.password.length)))) : '<span style="color:var(--text-muted)">Trống</span>';
+
+    pane.innerHTML = `
+      <button type="button" class="btn btn-secondary btn-sm back-mobile-btn" id="btnBackList">
+        ← Quay lại danh sách
+      </button>
+      <div class="detail-header">
+        <div class="detail-head-left">
+          <div class="detail-avatar" style="background:${catColor(entry.category)}">${escapeHtml(avatarInitials(entry.title))}</div>
+          <div style="min-width:0">
+            <div class="detail-title">${escapeHtml(entry.title)}</div>
+            <div class="detail-cat">
+              <span>${escapeHtml(catName(entry.category))}</span>
+              <span>·</span>
+              <span>Cập nhật ${new Date(entry.updatedAt).toLocaleDateString('vi-VN')}</span>
+            </div>
+          </div>
+        </div>
+        <div class="detail-actions">
+          <button type="button" class="btn-icon" id="btnToggleFav" title="Yêu thích" style="color:${entry.favorite ? '#f59e0b' : 'var(--text-dim)'}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="${entry.favorite ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnEditEntry">Chỉnh sửa</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btnDeleteEntry">Xóa</button>
+        </div>
+      </div>
+
+      ${hasTotp ? `
+      <div class="totp-box" data-totp-secret="${escapeHtml(entry.totp)}">
+        <div>
+          <div class="detail-label" style="color:#67e8f9">Mã xác thực 2FA (TOTP)</div>
+          <div class="totp-code" data-totp-code>--- ---</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="totp-ring-wrap">
+            <svg viewBox="0 0 44 44">
+              <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="4"/>
+              <circle data-totp-circle cx="22" cy="22" r="18" fill="none" stroke="#06b6d4" stroke-width="4" stroke-dasharray="113.1" stroke-dashoffset="0" stroke-linecap="round"/>
+            </svg>
+            <div class="totp-ring-text" data-totp-sec>30</div>
+          </div>
+          <button type="button" class="btn btn-cyan btn-sm" data-copy-totp>Chép mã</button>
+        </div>
+      </div>` : ''}
+
+      <div class="detail-card">
+        <div class="detail-row">
+          <div class="detail-row-main">
+            <div class="detail-label">Tên đăng nhập / Tài khoản</div>
+            <div class="detail-val mono">${escapeHtml(entry.username || '—')}</div>
+          </div>
+          ${entry.username ? `<div class="detail-row-btns"><button type="button" class="btn btn-secondary btn-sm" id="btnCopyUser">Sao chép</button></div>` : ''}
+        </div>
+
+        <div class="detail-row">
+          <div class="detail-row-main">
+            <div class="detail-label" style="display:flex;align-items:center;gap:8px">
+              <span>Mật khẩu</span>
+              ${entry.password ? `<span style="color:${ev.color};text-transform:none;font-size:11.5px">● ${ev.label} (${ev.bits} bit)</span>` : ''}
+            </div>
+            <div class="detail-val mono" id="detailPassVal">${maskedPwd}</div>
+          </div>
+          ${entry.password ? `
+          <div class="detail-row-btns">
+            <button type="button" class="btn-icon" id="btnToggleReveal" title="${state.revealPass ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnCopyPass">Sao chép</button>
+          </div>` : ''}
+        </div>
+
+        ${entry.url ? `
+        <div class="detail-row">
+          <div class="detail-row-main">
+            <div class="detail-label">Đường dẫn (URL)</div>
+            <div class="detail-val" style="color:#67e8f9">${escapeHtml(entry.url)}</div>
+          </div>
+          <div class="detail-row-btns">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnCopyUrl">Sao chép</button>
+          </div>
+        </div>` : ''}
+
+        <div class="detail-row">
+          <div class="detail-row-main">
+            <div class="detail-label">Ghi chú bí mật</div>
+            <div class="detail-val" style="white-space:pre-wrap;color:${entry.notes ? 'var(--text)' : 'var(--text-muted)'}">${escapeHtml(entry.notes || 'Không có ghi chú')}</div>
+          </div>
+          ${entry.notes ? `<div class="detail-row-btns"><button type="button" class="btn btn-secondary btn-sm" id="btnCopyNotes">Sao chép</button></div>` : ''}
+        </div>
+      </div>
+    `;
+
+    // Bind detail events
+    const backBtn = $('btnBackList');
+    if (backBtn) backBtn.onclick = () => $('vaultSplit').classList.remove('show-detail');
+    $('btnToggleFav').onclick = async () => {
+      entry.favorite = !entry.favorite;
+      await saveVault();
+      renderAll();
+      showToast(entry.favorite ? 'Đã thêm vào Yêu thích' : 'Đã bỏ Yêu thích');
+    };
+    $('btnEditEntry').onclick = () => openEntryModal(entry);
+    $('btnDeleteEntry').onclick = async () => {
+      state.vault.entries = state.vault.entries.filter(x => x.id !== entry.id);
+      state.selectedId = state.vault.entries[0]?.id || null;
+      $('vaultSplit').classList.remove('show-detail');
+      await saveVault();
+      renderAll();
+      showToast('Đã xóa mục khỏi két');
+    };
+    if ($('btnCopyUser')) $('btnCopyUser').onclick = () => copyText(entry.username, 'Đã chép tên đăng nhập');
+    if ($('btnCopyPass')) $('btnCopyPass').onclick = () => copyText(entry.password, 'Đã chép mật khẩu');
+    if ($('btnCopyUrl')) $('btnCopyUrl').onclick = () => copyText(entry.url, 'Đã chép URL');
+    if ($('btnCopyNotes')) $('btnCopyNotes').onclick = () => copyText(entry.notes, 'Đã chép ghi chú');
+    if ($('btnToggleReveal')) $('btnToggleReveal').onclick = () => { state.revealPass = !state.revealPass; renderDetail(); };
+
+    const copyTotpBtn = pane.querySelector('[data-copy-totp]');
+    if (copyTotpBtn) {
+      copyTotpBtn.onclick = async () => {
+        const res = await generateTOTP(entry.totp);
+        if (res) copyText(res.code, `Đã chép mã 2FA: ${res.code}`);
+      };
+    }
+    updateTotpDisplays();
+  }
+
+  function renderTotpView() {
+    const grid = $('totpGrid');
+    const items = (state.vault?.entries || []).filter(e => e.totp && base32ToBytes(e.totp));
+    if (!items.length) {
+      grid.innerHTML = `<div class="panel" style="grid-column:1/-1;text-align:center;padding:36px">
+        <div style="font-weight:700;margin-bottom:6px">Chưa có tài khoản 2FA nào</div>
+        <div style="font-size:13px;color:var(--text-dim)">Thêm khóa bí mật Base32 vào bất kỳ tài khoản nào để hiển thị mã 6 số trực tiếp tại đây.</div>
+      </div>`;
+      return;
+    }
+    grid.innerHTML = items.map(e => `
+      <div class="panel" style="display:flex;flex-direction:column;gap:12px" data-totp-secret="${escapeHtml(e.totp)}">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="entry-avatar" style="background:${catColor(e.category)}">${escapeHtml(avatarInitials(e.title))}</div>
+          <div style="min-width:0;flex:1">
+            <div style="font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(e.title)}</div>
+            <div style="font-size:12px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(e.username || catName(e.category))}</div>
+          </div>
+          <div class="totp-ring-wrap">
+            <svg viewBox="0 0 44 44">
+              <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="4"/>
+              <circle data-totp-circle cx="22" cy="22" r="18" fill="none" stroke="#06b6d4" stroke-width="4" stroke-dasharray="113.1" stroke-dashoffset="0" stroke-linecap="round"/>
+            </svg>
+            <div class="totp-ring-text" data-totp-sec>30</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg-input);padding:12px 14px;border-radius:12px;border:1px solid var(--border)">
+          <div class="totp-code" style="font-size:26px" data-totp-code>--- ---</div>
+          <button type="button" class="btn btn-cyan btn-sm" data-totp-copy-id="${escapeHtml(e.id)}">Sao chép</button>
+        </div>
+      </div>
+    `).join('');
+
+    grid.querySelectorAll('[data-totp-copy-id]').forEach(btn => {
+      btn.onclick = async () => {
+        const entry = state.vault.entries.find(x => x.id === btn.dataset.totpCopyId);
+        if (!entry) return;
+        const res = await generateTOTP(entry.totp);
+        if (res) copyText(res.code, `Đã chép mã 2FA (${entry.title}): ${res.code}`);
+      };
+    });
+    updateTotpDisplays();
+  }
+
+  async function updateTotpDisplays() {
+    if (!state.unlocked) return;
+    const nodes = document.querySelectorAll('[data-totp-secret]');
+    for (const box of nodes) {
+      const secret = box.getAttribute('data-totp-secret');
+      const res = await generateTOTP(secret);
+      if (!res) continue;
+      const codeEl = box.querySelector('[data-totp-code]');
+      const secEl = box.querySelector('[data-totp-sec]');
+      const circleEl = box.querySelector('[data-totp-circle]');
+      if (codeEl) codeEl.textContent = res.code.slice(0, 3) + ' ' + res.code.slice(3);
+      if (secEl) secEl.textContent = String(res.remaining);
+      if (circleEl) {
+        const C = 113.1;
+        circleEl.setAttribute('stroke-dashoffset', String(C * (1 - res.remaining / res.period)));
+        circleEl.setAttribute('stroke', res.remaining <= 5 ? '#ef4444' : (res.remaining <= 10 ? '#f59e0b' : '#06b6d4'));
+      }
+    }
+  }
+
+  function renderAuditView() {
+    const entries = state.vault?.entries || [];
+    const a = computeAudit(entries);
+    const scoreColor = a.score >= 80 ? '#10b981' : (a.score >= 55 ? '#f59e0b' : '#ef4444');
+    const scoreLabel = a.score >= 80 ? 'Sức khỏe bảo mật tốt' : (a.score >= 55 ? 'Cần cải thiện một số mật khẩu' : 'Cảnh báo rủi ro cao');
+    const C = 2 * Math.PI * 46;
+    const offset = C * (1 - a.score / 100);
+
+    const renderIssueList = (items, emptyMsg, badgeText, badgeCls) => {
+      if (!items.length) return `<div style="font-size:13px;color:var(--accent);padding:6px 0">✓ ${emptyMsg}</div>`;
+      return items.map(e => `
+        <div class="audit-item">
+          <div style="min-width:0">
+            <div style="font-weight:700;font-size:13.5px">${escapeHtml(e.title)}</div>
+            <div style="font-size:12px;color:var(--text-dim)">${escapeHtml(e.username || catName(e.category))}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+            <span class="mini-pill ${badgeCls}">${badgeText}</span>
+            <button type="button" class="btn btn-secondary btn-sm" data-audit-fix="${escapeHtml(e.id)}">Sửa ngay</button>
+          </div>
+        </div>
+      `).join('');
+    };
+
+    const reusedEntries = a.reused.flatMap(g => g.entries);
+
+    $('auditContainer').innerHTML = `
+      <div class="page-head">
+        <h2>Kiểm Toán Bảo Mật Két</h2>
+        <p>Đánh giá toàn bộ mật khẩu cục bộ — phát hiện mật khẩu yếu, trùng lặp và tài khoản chưa bật 2FA.</p>
+      </div>
+
+      <div class="audit-hero">
+        <div class="score-ring">
+          <svg viewBox="0 0 112 112">
+            <circle cx="56" cy="56" r="46" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="9"/>
+            <circle cx="56" cy="56" r="46" fill="none" stroke="${scoreColor}" stroke-width="9"
+              stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" stroke-linecap="round"/>
+          </svg>
+          <div class="score-num">
+            <strong style="color:${scoreColor}">${a.score}</strong>
+            <span>/ 100 điểm</span>
+          </div>
+        </div>
+        <div style="flex:1;min-width:200px">
+          <div style="font-size:18px;font-weight:800;margin-bottom:4px">${scoreLabel}</div>
+          <div style="font-size:13px;color:var(--text-dim)">
+            Đã quét ${entries.length} mục trong két. Khắc phục các mật khẩu yếu hoặc dùng chung để đạt 100/100 điểm.
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:18px">
+        <div class="stat-card"><div class="stat-lbl">Mật khẩu yếu</div><div class="stat-val" style="color:${a.weak.length ? '#ef4444' : '#10b981'}">${a.weak.length}</div></div>
+        <div class="stat-card"><div class="stat-lbl">Dùng trùng mật khẩu</div><div class="stat-val" style="color:${reusedEntries.length ? '#f59e0b' : '#10b981'}">${reusedEntries.length}</div></div>
+        <div class="stat-card"><div class="stat-lbl">Ngắn (&lt; 10 ký tự)</div><div class="stat-val" style="color:${a.shortList.length ? '#f59e0b' : '#10b981'}">${a.shortList.length}</div></div>
+        <div class="stat-card"><div class="stat-lbl">Chưa gắn 2FA</div><div class="stat-val" style="color:var(--accent-2)">${a.no2fa.length}</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-title">Mật khẩu yếu (${a.weak.length})</div>
+          ${renderIssueList(a.weak.map(x => x.entry), 'Không có mật khẩu yếu nào!', 'Yếu', 'danger')}
+        </div>
+        <div class="panel">
+          <div class="panel-title">Mật khẩu bị dùng trùng (${reusedEntries.length})</div>
+          ${renderIssueList(reusedEntries, 'Tất cả mật khẩu đều duy nhất!', 'Trùng lặp', 'warn')}
+        </div>
+      </div>
+    `;
+
+    $('auditContainer').querySelectorAll('[data-audit-fix]').forEach(btn => {
+      btn.onclick = () => {
+        const entry = state.vault.entries.find(x => x.id === btn.dataset.auditFix);
+        if (entry) openEntryModal(entry);
+      };
+    });
+  }
+
+  function runGenerator() {
+    let pwd;
+    if (state.genMode === 'random') {
+      pwd = generateRandomPassword({
+        length: Number($('genLen').value),
+        upper: $('genUpper').checked,
+        lower: $('genLower').checked,
+        digits: $('genDigits').checked,
+        symbols: $('genSymbols').checked,
+        noAmbiguous: $('genNoAmbiguous').checked
+      });
+    } else {
+      pwd = generateVietnamesePassphrase({
+        count: Number($('phraseCount').value),
+        sep: $('phraseSep').value,
+        cap: $('phraseCap').checked,
+        num: $('phraseNum').checked
+      });
+    }
+    $('genOutput').textContent = pwd;
+    const ev = evaluatePassword(pwd);
+    $('genStrengthText').textContent = `Độ mạnh: ${ev.label}`;
+    $('genStrengthText').style.color = ev.color;
+    $('genEntropyText').textContent = `${ev.bits} bit · Phá giải: ${ev.crack}`;
+    $('genStrengthBar').style.width = ev.pct + '%';
+    $('genStrengthBar').style.background = ev.color;
+  }
+
+  function switchView(view, cat = null) {
+    state.view = view;
+    if (cat) state.category = cat;
+
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      const sameView = btn.dataset.view === view;
+      const sameCat = !btn.dataset.cat || btn.dataset.cat === state.category;
+      btn.classList.toggle('active', sameView && sameCat);
+    });
+
+    for (const v of ['vault', 'totp', 'generator', 'audit', 'settings']) {
+      $('view-' + v).classList.toggle('hidden', v !== view);
+    }
+
+    closeMobileMenu();
+    if (view === 'vault') {
+      const list = getFilteredEntries();
+      if (!list.some(e => e.id === state.selectedId)) {
+        state.selectedId = list[0]?.id || null;
+      }
+      renderEntryList();
+      renderDetail();
+    } else if (view === 'totp') {
+      renderTotpView();
+    } else if (view === 'generator') {
+      runGenerator();
+    } else if (view === 'audit') {
+      renderAuditView();
+    }
+  }
+
+  function renderAll() {
+    renderCounts();
+    if (state.view === 'vault') {
+      renderEntryList();
+      renderDetail();
+    } else if (state.view === 'totp') {
+      renderTotpView();
+    } else if (state.view === 'audit') {
+      renderAuditView();
+    }
+  }
+
+  // ==================== MODAL ADD / EDIT ====================
+  function openEntryModal(entry = null, presetTotpFocus = false) {
+    $('modalTitle').textContent = entry ? 'Chỉnh sửa mục' : 'Thêm mục mới';
+    $('editId').value = entry ? entry.id : '';
+    $('fTitle').value = entry ? entry.title : '';
+    $('fCategory').value = entry ? entry.category : (state.category !== 'all' && state.category !== 'fav' ? state.category : 'work');
+    $('fUser').value = entry ? (entry.username || '') : '';
+    $('fPass').value = entry ? (entry.password || '') : '';
+    $('fPass').type = 'password';
+    $('fUrl').value = entry ? (entry.url || '') : '';
+    $('fTotp').value = entry ? (entry.totp || '') : '';
+    $('fNotes').value = entry ? (entry.notes || '') : '';
+    $('fFav').checked = entry ? Boolean(entry.favorite) : false;
+
+    updateModalPassStrength();
+    updateModalTotpPreview();
+    $('entryModal').classList.remove('hidden');
+    setTimeout(() => (presetTotpFocus ? $('fTotp') : $('fTitle')).focus(), 40);
+  }
+
+  function closeEntryModal() {
+    $('entryModal').classList.add('hidden');
+  }
+
+  function updateModalPassStrength() {
+    const ev = evaluatePassword($('fPass').value);
+    $('fPassBar').style.width = ev.pct + '%';
+    $('fPassBar').style.background = ev.color;
+    $('fPassLbl').textContent = ev.label;
+    $('fPassLbl').style.color = ev.color;
+    $('fPassBits').textContent = `${ev.bits} bit`;
+  }
+
+  async function updateModalTotpPreview() {
+    const sec = $('fTotp').value.trim();
+    if (!sec) { $('fTotpPreview').textContent = ''; return; }
+    const res = await generateTOTP(sec);
+    $('fTotpPreview').textContent = res ? `Mã hiện tại: ${res.code.slice(0,3)} ${res.code.slice(3)}` : 'Base32 chưa hợp lệ';
+  }
+
+  // ==================== EXPORT / IMPORT .KRINVAULT ====================
+  async function exportVaultFile() {
+    const blobObj = loadEncryptedBlob();
+    if (!blobObj) return;
+    const json = JSON.stringify(blobObj, null, 2);
+    const file = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(file);
+    const a = document.createElement('a');
+    const stamp = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `krin-ketmatkhau-${stamp}.krinvault`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('Đã xuất tệp sao lưu mã hóa .krinvault');
+  }
+
+  function triggerImportFile() {
+    $('importFileInput').value = '';
+    $('importFileInput').click();
+  }
+
+  // ==================== MOBILE DRAWER ====================
+  function openMobileMenu() {
+    $('sidebar').classList.add('open');
+    $('sbBackdrop').classList.add('open');
+  }
+  function closeMobileMenu() {
+    $('sidebar').classList.remove('open');
+    $('sbBackdrop').classList.remove('open');
+  }
+
+  // ==================== EVENT WIRING ====================
+  document.addEventListener('pointerdown', () => { state.lastActivity = Date.now(); });
+  document.addEventListener('keydown', () => { state.lastActivity = Date.now(); });
+
+  // Toggle password visibility buttons
+  document.querySelectorAll('[data-toggle-pwd]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const inp = $(btn.dataset.togglePwd);
+      if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+  });
+
+  // Setup strength meter
+  $('setupPwd').addEventListener('input', () => {
+    const ev = evaluatePassword($('setupPwd').value);
+    $('setupStrengthFill').style.width = ev.pct + '%';
+    $('setupStrengthFill').style.background = ev.color;
+    $('setupStrengthLabel').textContent = ev.label;
+    $('setupStrengthLabel').style.color = ev.color;
+    $('setupEntropy').textContent = `${ev.bits} bit`;
+  });
+
+  // Create new vault
+  $('btnCreateVault').addEventListener('click', async () => {
+    const p1 = $('setupPwd').value;
+    const p2 = $('setupPwd2').value;
+    if (p1.length < 6) { showLockError('Mật khẩu chính phải có ít nhất 6 ký tự.'); return; }
+    if (p1 !== p2) { showLockError('Mật khẩu xác nhận không khớp.'); return; }
+    showLockError('');
+    $('btnCreateVault').disabled = true;
+    $('btnCreateVault').textContent = 'Đang tạo khóa PBKDF2...';
+    try {
+      const now = new Date().toISOString();
+      const freshVault = { version: 1, createdAt: now, updatedAt: now, settings: { autoLockMinutes: 5 }, entries: [] };
+      const blob = await encryptVault(freshVault, p1);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(blob));
+      enterUnlockedApp(freshVault, p1);
+      showToast('Đã tạo két mã hóa AES-256-GCM mới!');
+    } catch (err) {
+      showLockError('Lỗi mã hóa: ' + err.message);
+    } finally {
+      $('btnCreateVault').disabled = false;
+      $('btnCreateVault').textContent = 'Tạo Két Mới';
+    }
+  });
+
+  // Demo vault button
+  $('btnDemoVault').addEventListener('click', async () => {
+    showLockError('');
+    $('btnDemoVault').disabled = true;
+    $('btnDemoVault').textContent = 'Đang mã hóa két dùng thử...';
+    try {
+      const demoVault = createSampleVault();
+      const blob = await encryptVault(demoVault, '123456');
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(blob));
+      enterUnlockedApp(demoVault, '123456');
+      showToast('Đã mở Chế Độ Dùng Thử (Mật khẩu chính: 123456)');
+    } catch (err) {
+      showLockError('Không thể khởi tạo két dùng thử: ' + err.message);
+    } finally {
+      $('btnDemoVault').disabled = false;
+      $('btnDemoVault').textContent = 'Mở Chế Độ Dùng Thử (Mật khẩu: 123456)';
+    }
+  });
+
+  // Unlock existing vault
+  async function handleUnlock() {
+    const pwd = $('unlockPwd').value;
+    if (!pwd) { showLockError('Vui lòng nhập mật khẩu chính.'); return; }
+    showLockError('');
+    $('btnUnlock').disabled = true;
+    $('btnUnlock').textContent = 'Đang giải mã (PBKDF2 200k)...';
+    try {
+      const blob = loadEncryptedBlob();
+      const vault = await decryptVault(blob, pwd);
+      enterUnlockedApp(vault, pwd);
+      showToast('Đã mở khóa két thành công');
+    } catch {
+      showLockError('Mật khẩu chính không đúng hoặc tệp két bị hỏng.');
+    } finally {
+      $('btnUnlock').disabled = false;
+      $('btnUnlock').textContent = 'Mở Khóa Két';
+    }
+  }
+  $('btnUnlock').addEventListener('click', handleUnlock);
+  $('unlockPwd').addEventListener('keydown', e => { if (e.key === 'Enter') handleUnlock(); });
+
+  // Reset vault
+  $('btnResetVault').addEventListener('click', () => {
+    localStorage.removeItem(STORAGE_KEY);
+    refreshLockScreen();
+    showToast('Đã xóa két cục bộ. Bạn có thể tạo két mới.');
+  });
+
+  // Import .krinvault handler
+  $('btnImportFromLock').addEventListener('click', triggerImportFile);
+  $('btnImportFromSetup').addEventListener('click', triggerImportFile);
+  $('btnImportVault').addEventListener('click', triggerImportFile);
+  $('btnExportVault').addEventListener('click', exportVaultFile);
+
+  $('importFileInput').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const blob = JSON.parse(text);
+      if (blob.format !== 'krinvault' || !blob.salt || !blob.iv || !blob.ciphertext) {
+        throw new Error('Không phải tệp .krinvault hợp lệ');
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(blob));
+      lockVaultNow('Đã nạp tệp .krinvault — nhập mật khẩu chính để mở');
+    } catch (err) {
+      showToast('Lỗi nhập tệp: ' + err.message);
+    }
+  });
+
+  // Navigation
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.addEventListener('click', () => switchView(btn.dataset.view, btn.dataset.cat || null));
+  });
+
+  // Entry list selection
+  $('entryList').addEventListener('click', (e) => {
+    const card = e.target.closest('[data-entry-id]');
+    if (!card) return;
+    state.selectedId = card.dataset.entryId;
+    state.revealPass = false;
+    renderEntryList();
+    renderDetail();
+    $('vaultSplit').classList.add('show-detail');
+  });
+
+  // Search
+  $('searchInput').addEventListener('input', (e) => {
+    state.search = e.target.value;
+    if (state.view !== 'vault') switchView('vault');
+    else {
+      renderEntryList();
+      const list = getFilteredEntries();
+      if (!list.some(x => x.id === state.selectedId)) {
+        state.selectedId = list[0]?.id || null;
+        renderDetail();
+      }
+    }
+  });
+
+  // Topbar / Sidebar actions
+  $('btnAddEntry').addEventListener('click', () => openEntryModal(null));
+  $('btnAddTotpEntry').addEventListener('click', () => openEntryModal(null, true));
+  $('btnLockNow').addEventListener('click', () => lockVaultNow('Đã khóa két an toàn'));
+  $('btnOpenMenu').addEventListener('click', openMobileMenu);
+  $('btnCloseMenu').addEventListener('click', closeMobileMenu);
+  $('sbBackdrop').addEventListener('click', closeMobileMenu);
+
+  // Modal bindings
+  $('btnCloseModal').addEventListener('click', closeEntryModal);
+  $('btnCancelModal').addEventListener('click', closeEntryModal);
+  $('fPass').addEventListener('input', updateModalPassStrength);
+  $('fTotp').addEventListener('input', updateModalTotpPreview);
+  $('btnQuickGen').addEventListener('click', () => {
+    $('fPass').value = generateRandomPassword({ length: 18 });
+    $('fPass').type = 'text';
+    updateModalPassStrength();
+  });
+
+  $('btnSaveEntry').addEventListener('click', async () => {
+    const title = $('fTitle').value.trim();
+    if (!title) { showToast('Vui lòng nhập tiêu đề mục'); $('fTitle').focus(); return; }
+    const id = $('editId').value || ('e-' + Date.now() + '-' + secureRandomInt(9999));
+    const now = new Date().toISOString();
+    const record = {
+      id,
+      title,
+      category: $('fCategory').value,
+      username: $('fUser').value.trim(),
+      password: $('fPass').value,
+      url: $('fUrl').value.trim(),
+      totp: $('fTotp').value.trim().toUpperCase().replace(/\s+/g, ''),
+      notes: $('fNotes').value,
+      favorite: $('fFav').checked,
+      updatedAt: now
+    };
+    const idx = state.vault.entries.findIndex(x => x.id === id);
+    if (idx >= 0) state.vault.entries[idx] = record;
+    else state.vault.entries.unshift(record);
+
+    state.selectedId = id;
+    await saveVault();
+    closeEntryModal();
+    renderAll();
+    showToast(idx >= 0 ? 'Đã cập nhật & mã hóa mục' : 'Đã thêm mục mới vào két');
+  });
+
+  // Generator controls
+  document.querySelectorAll('[data-gen-mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.genMode = btn.dataset.genMode;
+      document.querySelectorAll('[data-gen-mode]').forEach(b => b.classList.toggle('active', b === btn));
+      $('genRandomOpts').classList.toggle('hidden', state.genMode !== 'random');
+      $('genPhraseOpts').classList.toggle('hidden', state.genMode !== 'passphrase');
+      runGenerator();
+    });
+  });
+  for (const id of ['genLen', 'genUpper', 'genLower', 'genDigits', 'genSymbols', 'genNoAmbiguous', 'phraseCount', 'phraseSep', 'phraseCap', 'phraseNum']) {
+    $(id).addEventListener('input', () => {
+      $('genLenVal').textContent = $('genLen').value;
+      $('phraseCountVal').textContent = $('phraseCount').value;
+      runGenerator();
+    });
+  }
+  $('btnGenRefresh').addEventListener('click', runGenerator);
+  $('btnGenCopy').addEventListener('click', () => copyText($('genOutput').textContent, 'Đã sao chép mật khẩu mới'));
+
+  // Settings controls
+  $('autoLockSelect').addEventListener('change', async () => {
+    if (!state.vault) return;
+    state.vault.settings = state.vault.settings || {};
+    state.vault.settings.autoLockMinutes = Number($('autoLockSelect').value);
+    updateAutoLockBadge();
+    await saveVault();
+    showToast('Đã lưu cài đặt tự động khóa');
+  });
+
+  $('btnChangeMaster').addEventListener('click', async () => {
+    const oldP = $('chgOld').value;
+    const newP = $('chgNew').value;
+    const newP2 = $('chgNew2').value;
+    if (oldP !== state.masterPassword) { showToast('Mật khẩu hiện tại không đúng'); return; }
+    if (newP.length < 6) { showToast('Mật khẩu mới cần ít nhất 6 ký tự'); return; }
+    if (newP !== newP2) { showToast('Mật khẩu xác nhận không khớp'); return; }
+    $('btnChangeMaster').disabled = true;
+    $('btnChangeMaster').textContent = 'Đang mã hóa lại...';
+    try {
+      state.masterPassword = newP;
+      await saveVault();
+      $('chgOld').value = ''; $('chgNew').value = ''; $('chgNew2').value = '';
+      showToast('Đã đổi mật khẩu chính và mã hóa lại toàn bộ két!');
+    } finally {
+      $('btnChangeMaster').disabled = false;
+      $('btnChangeMaster').textContent = 'Cập nhật & Mã hóa lại két';
+    }
+  });
+
+  // Boot
+  refreshLockScreen();
+  runGenerator();
+})();
+</script>
+</body>
+</html>
