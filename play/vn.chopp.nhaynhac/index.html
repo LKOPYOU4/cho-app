@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="vi" data-pkg="vn.chopp.nhaynhac"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Phím Đàn Vũ Điệu</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#090518;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:#f4ecff}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:6px;pointer-events:none;font-variant-numeric:tabular-nums;z-index:10}
+.pill{background:rgba(16,8,38,.72);border:1px solid rgba(190,140,255,.26);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:5px 11px;border-radius:999px;font-weight:800;font-size:15px;color:#fff;display:flex;align-items:center;gap:6px}
+.pill small{font-size:11px;font-weight:800;color:#ffd447}
+#pause{pointer-events:auto;border:1px solid rgba(255,255,255,.22);background:rgba(16,8,38,.74);color:#fff;padding:6px 13px;font-size:14px;font-weight:800;border-radius:999px;cursor:pointer}
+#hpbar{position:fixed;top:calc(48px + env(safe-area-inset-top,0px));left:14px;right:14px;display:flex;align-items:center;gap:8px;pointer-events:none;z-index:10}
+.bar-wrap{flex:1;height:7px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden}
+#hpFill{height:100%;width:100%;background:linear-gradient(90deg,#ff4fd8,#38f2ff);border-radius:999px;transition:width .15s}
+#progFill{height:100%;width:0%;background:linear-gradient(90deg,#ffd447,#ff6bf0);border-radius:999px}
+#songBadge{font-size:11.5px;font-weight:800;color:#d6b8ff;white-space:nowrap}
+#ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;text-align:center;background:radial-gradient(ellipse at 50% 18%,rgba(86,32,160,.78),rgba(8,4,22,.95));padding:calc(16px + env(safe-area-inset-top,0px)) 14px 20px;overflow-y:auto;z-index:30}
+#ui.center{justify-content:center}
+#ui[hidden]{display:none}
+h1{margin:0;font-size:32px;line-height:1.08;letter-spacing:.4px;background:linear-gradient(90deg,#38f2ff,#d680ff,#ff4fd8);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 16px rgba(190,100,255,.45))}
+h1.bad{background:none;color:#ff6b8b;filter:drop-shadow(0 0 14px rgba(255,80,120,.4))}
+p.desc{margin:0;font-size:13px;color:#c7b8e6;max-width:336px;line-height:1.42}
+.big{font-size:52px;font-weight:900;line-height:1;color:#fff;text-shadow:0 0 22px rgba(200,120,255,.6)}
+button.primary{font:inherit;font-weight:900;font-size:17px;border:0;border-radius:999px;padding:13px 36px;background:linear-gradient(90deg,#38f2ff,#b86bff,#ff4fd8);color:#120624;box-shadow:0 4px 0 #4d197d,0 8px 24px rgba(184,107,255,.42);cursor:pointer;flex-shrink:0}
+button.primary:active{transform:translateY(2px)}
+button.alt{font:inherit;font-weight:800;font-size:14px;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:9px 20px;background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
+.songs{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:348px}
+.song{background:rgba(255,255,255,.07);border:1.5px solid rgba(190,140,255,.2);border-radius:14px;padding:9px 9px 8px;text-align:left;color:#f5eeff;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:3px;transition:transform .08s,border-color .15s}
+.song.sel{background:linear-gradient(135deg,rgba(56,242,255,.2),rgba(184,107,255,.28),rgba(255,79,216,.22));border-color:#38f2ff;box-shadow:0 0 18px rgba(56,242,255,.24)}
+.song b{font-size:13.5px;line-height:1.2;display:block}
+.song small{font-size:11px;color:#b8a5de;display:block}
+.song .meta{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;margin-top:2px;color:#ffd447;font-weight:800}
+.stars-big{font-size:34px;letter-spacing:4px;margin:2px 0}
+.stats{display:flex;gap:14px;justify-content:center;color:#bfb0de;font-size:12px}
+.stats b{display:block;color:#fff;font-size:19px}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <div class="pill"><span id="sc">0</span><small id="mult"></small></div>
+  <button id="pause" aria-label="Tạm dừng">II</button>
+  <div class="pill" id="accHud">100%</div>
+</div>
+<div id="hpbar">
+  <span id="songBadge">🎵</span>
+  <div class="bar-wrap"><div id="hpFill"></div></div>
+  <div class="bar-wrap" style="max-width:86px"><div id="progFill"></div></div>
+</div>
+<div id="ui"></div>
+<script src="fx.js"></script>
+<script src="online.js"></script>
+<script>
+(()=>{"use strict";
+const $=id=>document.getElementById(id);
+const cv=$("c"),g=cv.getContext("2d"),ui=$("ui"),scEl=$("sc"),multEl=$("mult"),accHud=$("accHud"),hpFill=$("hpFill"),progFill=$("progFill"),songBadge=$("songBadge");
+const OL=window.ChoOnline;
+
+Fx.init({
+  pkg:"vn.chopp.nhaynhac",
+  accent:"#c87bff",
+  music:{bpm:116,root:60,scale:[0,2,4,7,9],wave:"triangle"},
+  ach:[
+    {id:"first_note",icon:"🎵",name:"Nốt Nhạc Đầu Tiên",desc:"Chạm trúng phím đàn đầu tiên"},
+    {id:"combo20",icon:"🔥",name:"Chế Độ Fever",desc:"Đạt chuỗi 20 combo kích hoạt Fever ×2"},
+    {id:"combo50",icon:"🌈",name:"Bùng Nổ Sân Khấu",desc:"Đạt chuỗi 50 combo (Super Fever ×4)"},
+    {id:"perfect30",icon:"✨",name:"Cảm Âm Tuyệt Đối",desc:"Đạt 30 lần HOÀN HẢO trong một bài"},
+    {id:"hold_master",icon:"🎗️",name:"Giữ Nhịp Chuẩn",desc:"Giữ trọn vẹn 8 phím dài trong một bài"},
+    {id:"clear_song",icon:"⭐",name:"Hoàn Thành Bản Nhạc",desc:"Hoàn thành trọn vẹn 1 bài hát"},
+    {id:"three_stars",icon:"🌟",name:"Nghệ Sĩ 3 Sao",desc:"Đạt 3 sao ở bất kỳ bản nhạc nào"},
+    {id:"crown",icon:"👑",name:"Vương Miện Vũ Điệu",desc:"Đạt danh hiệu Vương Miện trong Vô Tận Tăng Tốc"},
+    {id:"all_songs",icon:"🎼",name:"Kho Nhạc Vàng",desc:"Hoàn thành cả 6 bản nhạc"},
+    {id:"online",icon:"🌐",name:"Lên Bảng Vàng",desc:"Ghi điểm lên bảng xếp hạng online"}
+  ]
+});
+
+const store={
+  get(k,d){try{const v=localStorage.getItem("nhaynhac-"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem("nhaynhac-"+k,JSON.stringify(v))}catch(e){}}
+};
+
+/* ---------------- Real Playable Musical Charts ---------------- */
+// Helper: each step is [midi, beats, bassMidi(opt), forceLane(opt)]
+// If midi === 0 => rest. If Array => simultaneous 2-note chord!
+function buildChart(bpm, seq, startOffset){
+  const spb=60/bpm;
+  let beat=startOffset||1.8;
+  const out=[];
+  let prevMidi=69, prevLane=1;
+  // Find midi range to map pitches organically across lanes 0..3
+  const flat=[];
+  seq.forEach(s=>{if(Array.isArray(s[0]))s[0].forEach(m=>flat.push(m));else if(s[0]>0)flat.push(s[0])});
+  const minM=Math.min(...flat),maxM=Math.max(...flat),span=Math.max(6,maxM-minM);
+
+  function pickLane(midi, forced){
+    if(forced!=null)return forced;
+    let lane=Math.min(3,Math.max(0,Math.floor(((midi-minM)/span)*3.99)));
+    if(midi>prevMidi&&lane<=prevLane&&prevLane<3)lane=prevLane+1;
+    else if(midi<prevMidi&&lane>=prevLane&&prevLane>0)lane=prevLane-1;
+    else if(midi===prevMidi)lane=(prevLane+1+(Math.random()<0.35?1:0))%4;
+    prevMidi=midi;prevLane=lane;
+    return lane;
+  }
+
+  seq.forEach(item=>{
+    const m=item[0], beats=item[1], bass=item[2]||0, fLane=item[3];
+    const dur=beats*spb;
+    if(Array.isArray(m)){
+      const l1=Math.min(1,Math.max(0,Math.floor(((m[0]-minM)/span)*2)));
+      const l2=Math.min(3,Math.max(2,l1+2));
+      const isHold=beats>=1.5;
+      out.push({time:beat*spb,dur:isHold?dur*0.86:0,endTime:beat*spb+(isHold?dur*0.86:0),midi:m[0],bass,lane:l1,hold:isHold,hit:false,holding:false,done:false,missed:false,holdTick:0});
+      out.push({time:beat*spb,dur:isHold?dur*0.86:0,endTime:beat*spb+(isHold?dur*0.86:0),midi:m[1],bass:0,lane:l2,hold:isHold,hit:false,holding:false,done:false,missed:false,holdTick:0});
+    }else if(m>0){
+      const lane=pickLane(m,fLane);
+      const isHold=beats>=1.45;
+      out.push({time:beat*spb,dur:isHold?dur*0.86:0,endTime:beat*spb+(isHold?dur*0.86:0),midi:m,bass,lane,hold:isHold,hit:false,holding:false,done:false,missed:false,holdTick:0});
+    }
+    beat+=beats;
+  });
+  return {notes:out, duration:beat*spb};
+}
+
+const SONGS=[
+  {
+    id:"beodat",name:"Bèo Dạt Mây Trôi",sub:"Dân ca nhẹ nhàng",diff:1,bpm:90,speed:420,
+    seq:[
+      // Phrase 1: Bèo dạt mây trôi, chốn xa xôi...
+      [69,1,50],[72,1],[74,2,50],[72,1],[69,1,57],[67,1],[69,2,50],
+      // Em ơi anh vẫn đợi bèo dạt...
+      [74,1,50],[76,1],[74,1],[72,1,53],[69,2],[67,1,55],[69,1],[67,1],[65,1],[62,2,50],
+      // Mây trôi chim sa tang tính tình cá lội...
+      [69,1,57],[72,1],[69,1],[67,1,55],[65,1],[67,1],[69,1,50],[72,1],[74,2,50],
+      [72,1,53],[69,1],[67,1,55],[65,1],[62,2,50],
+      // Repeat lifted variation
+      [69,1,50],[72,0.5],[74,0.5],[76,2,57],[74,1],[72,1,53],[69,2,50],
+      [74,1,50],[72,0.5],[69,0.5],[67,1,55],[69,1],[72,1,53],[69,1],[67,1],[65,1],[62,2,50],
+      [69,1,57],[72,1],[74,1,50],[76,1],[74,1],[72,1,53],[69,1.5,57],[67,0.5],[62,2,50]
+    ]
+  },
+  {
+    id:"trongcom",name:"Trống Cơm",sub:"Dân ca vui tươi",diff:2,bpm:118,speed:470,
+    seq:[
+      // Tình bằng có cái trống cơm
+      [72,1,48],[74,0.5],[76,0.5],[76,1,55],[74,0.5],[72,0.5],[69,1,53],[67,0.5],[69,0.5],[72,2,48],
+      // Khen ai khéo vỗ ố mấy bông lại nên bông
+      [76,1,48],[79,1,55],[76,0.5],[74,0.5],[72,1,53],[74,0.5],[76,0.5],[74,1,55],[72,0.5],[69,0.5],[67,1],[69,1],[72,2,48],
+      // Một bầy tang tình con xít
+      [67,0.5,55],[69,0.5],[72,1,48],[72,0.5],[74,0.5],[76,1.5,55],[74,0.5],[72,1,48],[69,1,53],
+      [67,0.5,55],[69,0.5],[72,1,48],[74,0.5],[76,0.5],[79,1.5,55],[76,0.5],[74,1],[72,2,48],
+      // Ố mấy lội lội sông
+      [76,0.5,48],[79,0.5],[76,0.5],[74,0.5],[72,1,53],[74,1,55],[76,1,48],[72,1],[69,1,53],[67,1,55],
+      [72,0.5,48],[74,0.5],[76,1],[79,1,55],[76,0.5],[74,0.5],[72,1,48],[74,1,55],[72,2,48],
+      // Finale energetic refrain
+      [72,0.5,48],[74,0.5],[76,0.5],[79,0.5],[76,1,55],[74,1],[72,0.5,48],[69,0.5],[67,1,55],[69,1],[72,2,48]
+    ]
+  },
+  {
+    id:"furelise",name:"Für Elise",sub:"Beethoven",diff:3,bpm:128,speed:515,
+    seq:[
+      // Theme A1
+      [76,0.5],[75,0.5],[76,0.5,45],[75,0.5],[76,0.5],[71,0.5],[74,0.5],[72,0.5],[69,1.5,45],
+      [60,0.5],[64,0.5],[69,0.5],[71,1.5,52],[64,0.5],[68,0.5],[71,0.5],[72,1.5,45],
+      [64,0.5],[76,0.5],[75,0.5],[76,0.5,45],[75,0.5],[76,0.5],[71,0.5],[74,0.5],[72,0.5],[69,1.5,45],
+      [60,0.5],[64,0.5],[69,0.5],[71,1.5,52],[64,0.5],[72,0.5],[71,0.5],[69,2,45],
+      // Theme B (C major lift)
+      [71,0.5],[72,0.5],[74,0.5],[76,1.5,48],[67,0.5],[77,0.5],[76,0.5],[74,1.5,55],
+      [65,0.5],[76,0.5],[74,0.5],[72,1.5,45],[64,0.5],[74,0.5],[72,0.5],[71,1.5,52],
+      // Reprise Theme A2
+      [76,0.5],[75,0.5],[76,0.5,45],[75,0.5],[76,0.5],[71,0.5],[74,0.5],[72,0.5],[69,1.5,45],
+      [60,0.5],[64,0.5],[69,0.5],[71,1.5,52],[64,0.5],[68,0.5],[71,0.5],[72,1.5,45],
+      [64,0.5],[76,0.5],[75,0.5],[76,0.5,45],[75,0.5],[76,0.5],[71,0.5],[74,0.5],[72,0.5],[69,1.5,45],
+      [60,0.5],[64,0.5],[69,0.5],[71,1.5,52],[64,0.5],[72,0.5],[71,0.5],[[64,69],2,45]
+    ]
+  },
+  {
+    id:"canon",name:"Canon in D",sub:"Pachelbel",diff:3,bpm:106,speed:500,
+    seq:[
+      // Lyrical opening
+      [78,2,50],[76,2,45],[74,2,47],[73,2,42],[71,2,43],[69,2,50],[71,2,43],[73,2,45],
+      // Flowing quarters
+      [74,1,50],[78,1],[76,1,45],[73,1],[74,1,47],[71,1],[73,1,42],[69,1],
+      [71,1,43],[67,1],[69,1,50],[66,1],[67,1,43],[71,1],[73,1,45],[76,1],
+      // Iconic eighth-note variation!
+      [74,0.5,50],[73,0.5],[74,0.5],[62,0.5],[61,0.5,45],[69,0.5],[64,0.5],[66,0.5],
+      [62,0.5,47],[74,0.5],[73,0.5],[71,0.5],[73,0.5,42],[78,0.5],[81,0.5],[83,0.5],
+      [79,0.5,43],[78,0.5],[76,0.5],[79,0.5],[78,0.5,50],[76,0.5],[74,0.5],[73,0.5],
+      [71,0.5,43],[69,0.5],[67,0.5],[66,0.5],[64,0.5,45],[67,0.5],[66,0.5],[64,0.5],
+      // Soaring climax
+      [78,0.5,50],[79,0.5],[78,0.5],[76,0.5],[74,0.5,45],[76,0.5],[74,0.5],[73,0.5],
+      [71,0.5,47],[74,0.5],[73,0.5],[71,0.5],[69,0.5,42],[73,0.5],[76,0.5],[78,0.5],
+      [79,1,43],[78,1,50],[76,1,43],[73,1,45],[[74,78],2,50]
+    ]
+  },
+  {
+    id:"turkish",name:"Turkish March",sub:"Mozart · Nhanh",diff:4,bpm:138,speed:575,
+    seq:[
+      // B-A-G#-A-C
+      [71,0.5],[69,0.5],[68,0.5],[69,0.5],[72,1,45],[0,1],
+      [74,0.5],[72,0.5],[71,0.5],[72,0.5],[76,1,45],[0,1],
+      [77,0.5],[76,0.5],[75,0.5],[76,0.5],[83,0.5,52],[81,0.5],[80,0.5],[81,0.5],[83,0.5],[81,0.5],[80,0.5],[81,0.5],[84,1.5,45],[0,0.5],
+      [81,1,45],[84,1],[79,0.5,48],[81,0.5],[83,0.5],[81,0.5],[79,1,55],[81,0.5],[79,0.5],[78,0.5],[79,0.5],[76,2,52],
+      // Second sweep
+      [71,0.5],[69,0.5],[68,0.5],[69,0.5],[72,1,45],[74,0.5],[72,0.5],[71,0.5],[72,0.5],[76,1,45],
+      [77,0.5],[76,0.5],[75,0.5],[76,0.5],[83,0.5,52],[81,0.5],[80,0.5],[81,0.5],[84,1,45],[81,0.5],[76,0.5],[72,1,45],
+      // Bold A-Major march chords!
+      [69,0.5,45],[71,0.5],[[69,73],1,45],[[69,73],1],[74,0.5],[73,0.5],[71,0.5],[69,0.5],[68,1,52],[69,0.5],[71,0.5],
+      [[71,76],1,52],[[71,76],1],[76,0.5],[74,0.5],[73,0.5],[71,0.5],[73,1,45],[76,1],
+      [81,0.5,45],[79,0.5],[78,0.5],[76,0.5],[74,0.5,50],[73,0.5],[71,0.5],[69,0.5],[68,0.5,52],[69,0.5],[71,0.5],[76,0.5],[[69,81],2,45]
+    ]
+  },
+  {
+    id:"neon",name:"Vũ Điệu Neon",sub:"EDM tốc độ cao",diff:5,bpm:154,speed:645,
+    seq:[
+      // Driving synth arp intro
+      [65,0.5,41],[68,0.5],[72,0.5],[75,0.5],[77,0.5,41],[75,0.5],[72,0.5],[68,0.5],
+      [63,0.5,39],[67,0.5],[70,0.5],[75,0.5],[79,0.5,39],[75,0.5],[70,0.5],[67,0.5],
+      [61,0.5,37],[65,0.5],[68,0.5],[73,0.5],[77,0.5,37],[73,0.5],[68,0.5],[65,0.5],
+      [60,0.5,36],[67,0.5],[72,0.5],[75,0.5],[79,1.5,36],[0,0.5],
+      // Neon Drop! (double chords + rapid stairs + hold builds)
+      [[72,77],1,41],[75,0.5],[77,0.5],[80,1,41],[79,0.5],[77,0.5],
+      [[70,75],1,39],[77,0.5],[79,0.5],[82,1,39],[79,0.5],[75,0.5],
+      [[68,73],1,37],[75,0.5],[77,0.5],[80,0.5,37],[77,0.5],[75,0.5],[73,0.5],
+      [[72,79],1.5,36],[77,0.5],[75,0.5],[72,0.5],[75,1,36],
+      // Laser staircase build
+      [72,0.5,41],[75,0.5],[77,0.5],[80,0.5],[84,1,41],[80,0.5],[77,0.5],
+      [75,0.5,39],[79,0.5],[82,0.5],[84,0.5],[82,1,39],[79,0.5],[75,0.5],
+      [73,0.5,37],[77,0.5],[80,0.5],[84,0.5],[85,1,37],[84,0.5],[80,0.5],
+      [[72,79],1,36],[[75,82],1,36],[[77,84],2,41],
+      // Encore climax
+      [77,0.5,41],[80,0.5],[77,0.5],[75,0.5],[77,0.5,41],[80,0.5],[84,1],
+      [75,0.5,39],[79,0.5],[75,0.5],[72,0.5],[75,0.5,39],[79,0.5],[82,1],
+      [73,0.5,37],[77,0.5],[80,0.5],[82,0.5],[84,1,36],[79,1],[[77,84],2,41]
+    ]
+  }
+];
+
+let selSongId=store.get("song","beodat");
+if(!SONGS.some(s=>s.id===selSongId))selSongId="beodat";
+const getSongRec=id=>store.get("rec-"+id,{best:0,stars:0,crown:false,cleared:false});
+const saveSongRec=(id,r)=>store.set("rec-"+id,r);
+
+/* ---------------- Rich Piano Synth via Fx.tone ---------------- */
+function playPiano(midi, holdDur, bassMidi, feverLvl){
+  const f=440*Math.pow(2,(midi-69)/12);
+  const d=Math.max(0.28,Math.min(1.65,(holdDur||0.22)+0.22));
+  Fx.tone(f,d,{type:"triangle",vol:0.24,atk:0.004});
+  Fx.tone(f*2,d*0.58,{type:"sine",vol:feverLvl>=2?0.12:0.085,atk:0.003});
+  Fx.tone(f*3,Math.min(0.15,d*0.26),{type:"sine",vol:0.032,atk:0.002});
+  if(bassMidi){
+    const bf=440*Math.pow(2,(bassMidi-69)/12);
+    Fx.tone(bf,Math.min(0.95,d*1.15),{type:"sine",vol:0.13,atk:0.008});
+  }
+}
+
+/* ---------------- Layout & Visual State ---------------- */
+let W=360,H=780,DPR=1,laneLeft=0,laneW=86,hitY=610;
+const LANE_COLS=["#38f2ff","#b86bff","#ff4fd8","#ffd447"];
+const LANE_RGB=["56,242,255","184,107,255","255,79,216","255,212,71"];
+const KEYS=["D","F","J","K"];
+
+function fit(){
+  DPR=Math.min(2,window.devicePixelRatio||1);
+  W=window.innerWidth||360;H=window.innerHeight||780;
+  cv.width=Math.floor(W*DPR);cv.height=Math.floor(H*DPR);
+  g.setTransform(DPR,0,0,DPR,0,0);
+  const boardW=Math.min(W-10,430);
+  laneLeft=(W-boardW)/2;
+  laneW=boardW/4;
+  hitY=H*0.80;
+}
+
+/* ---------------- Gameplay State ---------------- */
+let alive=false,paused=false,song=SONGS[0],notes=[],songDur=30,songT=0,loopNum=1,speedMult=1;
+let score=0,combo=0,maxCombo=0,hp=100,perfects=0,greats=0,goods=0,misses=0,holdsDone=0,endlessHits=0,rival=null;
+let laneDown=[0,0,0,0],laneFlash=[0,0,0,0];
+let eqBars=new Array(16).fill(0.12);
+let parts=[],judges=[],rings=[],banner=null,shake=0,stagePulse=0,T=0;
+const activePointers=new Map();
+const activeKeys=new Set();
+
+function feverLevel(){return combo>=40?2:combo>=20?1:0}
+function scoreMult(){return combo>=40?4:combo>=20?2:1}
+function accuracy(){
+  const tot=perfects+greats+goods+misses;
+  if(!tot)return 100;
+  return Math.round(((perfects+greats*0.75+goods*0.45)/tot)*100);
+}
+
+function spikeEq(lane, power){
+  const center=lane*4+2;
+  for(let i=0;i<16;i++){
+    const d=Math.abs(i-center);
+    eqBars[i]=Math.min(1,eqBars[i]+power*Math.max(0.18,1-d*0.22));
+  }
+  stagePulse=Math.min(1,stagePulse+power*0.6);
+}
+
+function addParts(x,y,col,n,sp){
+  for(let i=0;i<n;i++){
+    if(parts.length>240)break;
+    const a=Math.random()*6.283,v=(sp||1)*(50+Math.random()*180);
+    parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-70,l:.42+Math.random()*.35,col,r:2+Math.random()*2.8});
+  }
+}
+function addJudge(txt,col,lane){
+  judges=[{txt,col,x:W/2,y:hitY-120,l:0.65,max:0.65}];
+  const lx=laneLeft+(lane+0.5)*laneW;
+  rings.push({x:lx,y:hitY,r:16,col:LANE_RGB[lane],l:1});
+}
+
+function updateHud(){
+  scEl.textContent=score.toLocaleString("vi-VN");
+  const m=scoreMult();
+  multEl.textContent=m>1?"FEVER ×"+m:(loopNum>1?"⚡×"+speedMult.toFixed(2):"");
+  accHud.textContent=accuracy()+"%";
+  hpFill.style.width=Math.max(0,Math.min(100,hp))+"%";
+  hpFill.style.background=hp<30?"linear-gradient(90deg,#ff3b5c,#ff8c42)":feverLevel()>=2?"linear-gradient(90deg,#ff4fd8,#ffd447,#38f2ff)":"linear-gradient(90deg,#ff4fd8,#38f2ff)";
+  const prog=Math.max(0,Math.min(1,songT/Math.max(1,songDur)));
+  progFill.style.width=(prog*100)+"%";
+  songBadge.textContent=(loopNum>1?"♾️ ×"+speedMult.toFixed(2):"🎵 "+song.name);
+}
+
+function triggerMiss(lane){
+  misses++;combo=0;
+  hp=Math.max(0,hp-14);
+  shake=0.35;
+  Fx.sfx("miss");Fx.vib(55);
+  addJudge("TRƯỢT","#ff5978",lane);
+  updateHud();
+  if(hp<=0)endGame(false);
+}
+
+function pressLane(lane){
+  laneDown[lane]++;
+  laneFlash[lane]=1;
+  if(!alive||paused)return;
+  // Find earliest unhit note in this lane within judgment window
+  let best=null,bestDiff=999;
+  for(const n of notes){
+    if(n.lane!==lane||n.hit||n.missed)continue;
+    const diff=Math.abs(n.time-songT);
+    if(diff<bestDiff){bestDiff=diff;best=n}
+    if(n.time-songT>0.25)break;
+  }
+  if(!best||bestDiff>0.205){
+    // Soft ghost tap feedback
+    Fx.tone(180+lane*35,.04,{type:"sine",vol:.04});
+    return;
+  }
+
+  best.hit=true;
+  const fLvl=feverLevel();
+  playPiano(best.midi,best.dur,best.bass,fLvl);
+  spikeEq(lane,bestDiff<=0.068?0.95:0.7);
+  Fx.vib(bestDiff<=0.068?10:6);
+
+  const mult=scoreMult();
+  let pts=0,txt="",col="";
+  if(bestDiff<=0.068){
+    perfects++;pts=100;txt="HOÀN HẢO!";col="#38f2ff";hp=Math.min(100,hp+2.8);
+    if(perfects>=30)Fx.unlock("perfect30");
+  }else if(bestDiff<=0.132){
+    greats++;pts=70;txt="TUYỆT!";col="#d680ff";hp=Math.min(100,hp+1.8);
+  }else{
+    goods++;pts=40;txt="KHÁ";col="#ffd447";hp=Math.min(100,hp+0.8);
+  }
+  combo++;if(combo>maxCombo)maxCombo=combo;
+  score+=pts*mult;
+  if(loopNum>1){
+    endlessHits++;
+    if(endlessHits>=15){
+      const rec=getSongRec(song.id);rec.crown=true;saveSongRec(song.id,rec);
+      Fx.unlock("crown");
+    }
+  }
+
+  // Achievements
+  Fx.unlock("first_note");
+  if(combo===20){Fx.unlock("combo20");Fx.sfx("power");banner={t:"🔥 FEVER ×2!",s:"Nhân đôi điểm số!",l:1.3}}
+  if(combo===40){Fx.sfx("level");banner={t:"🌈 SUPER FEVER ×4!",s:"Sân khấu rực sáng!",l:1.4}}
+  if(combo>=50)Fx.unlock("combo50");
+
+  const lx=laneLeft+(lane+0.5)*laneW;
+  addParts(lx,hitY,fLvl>=2?"#ffd447":LANE_COLS[lane],bestDiff<=0.068?18:11,1.1);
+  addJudge(txt,col,lane);
+
+  if(best.hold){
+    best.holding=true;best.holdTick=songT;
+  }else{
+    best.done=true;
+  }
+
+  if(rival&&score>rival.score){
+    Fx.toast("Đã vượt "+rival.display+"!","🎯","Bảng xếp hạng");
+    rival=OL.target(score);
+  }
+  updateHud();
+}
+
+function releaseLane(lane){
+  laneDown[lane]=Math.max(0,laneDown[lane]-1);
+  if(!alive||paused||laneDown[lane]>0)return;
+  for(const n of notes){
+    if(n.lane===lane&&n.holding&&!n.done){
+      n.holding=false;n.done=true;
+      const frac=(songT-n.time)/Math.max(0.05,n.dur);
+      if(frac>=0.65){
+        score+=50*scoreMult();
+        holdsDone++;
+        if(holdsDone>=8)Fx.unlock("hold_master");
+        addParts(laneLeft+(lane+0.5)*laneW,hitY,"#ffd447",14,1);
+      }
+      updateHud();
+    }
+  }
+}
+
+function startEndlessRamp(){
+  // Record song clear & star rating!
+  const acc=accuracy();
+  const stars=acc>=90?3:acc>=72?2:1;
+  const rec=getSongRec(song.id);
+  rec.cleared=true;
+  if(stars>rec.stars)rec.stars=stars;
+  if(acc>=95&&misses===0)rec.crown=true;
+  if(score>rec.best)rec.best=score;
+  saveSongRec(song.id,rec);
+
+  Fx.unlock("clear_song");
+  if(stars>=3)Fx.unlock("three_stars");
+  if(rec.crown)Fx.unlock("crown");
+  if(SONGS.every(s=>getSongRec(s.id).cleared))Fx.unlock("all_songs");
+
+  // Launch Endless Speed Ramp!
+  loopNum++;
+  speedMult=+(1+(loopNum-1)*0.16).toFixed(2);
+  Fx.sfx("win");
+  banner={t:"🌟 HOÀN THÀNH! VÔ TẬN ×"+speedMult.toFixed(2),s:"Nhịp nhanh hơn · Đạt 👑 Vương Miện!",l:2.2};
+  const ch=buildChart(song.bpm*speedMult,song.seq,1.8);
+  notes=ch.notes;
+  songDur=ch.duration;
+  songT=0;
+  hp=Math.min(100,hp+25);
+  updateHud();
+}
+
+function updateGame(dt){
+  songT+=dt;
+  // Active hold notes & missed notes
+  for(const n of notes){
+    if(n.done||n.missed)continue;
+    if(n.holding){
+      if(songT-n.holdTick>=0.085){
+        n.holdTick=songT;
+        score+=15*scoreMult();
+        spikeEq(n.lane,0.35);
+        addParts(laneLeft+(n.lane+0.5)*laneW,hitY,LANE_COLS[n.lane],3,0.7);
+      }
+      if(songT>=n.endTime-0.05){
+        n.holding=false;n.done=true;
+        combo++;if(combo>maxCombo)maxCombo=combo;
+        score+=60*scoreMult();
+        holdsDone++;
+        if(holdsDone>=8)Fx.unlock("hold_master");
+        addParts(laneLeft+(n.lane+0.5)*laneW,hitY,"#ffd447",16,1.2);
+        updateHud();
+      }
+    }else if(!n.hit&&songT-n.time>0.205){
+      n.missed=true;
+      triggerMiss(n.lane);
+      if(!alive)return;
+    }
+  }
+  updateHud();
+  if(songT>=songDur+0.55){
+    startEndlessRamp();
+  }
+}
+
+/* ---------------- Rendering ---------------- */
+function drawStage(t){
+  const fLvl=feverLevel();
+  const bg=g.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,fLvl>=2?"#1b0838":"#0a051d");
+  bg.addColorStop(0.55,fLvl>=1?"#220b45":"#14092e");
+  bg.addColorStop(1,"#090416");
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+
+  // Concert spotlights sweeping softly behind highway
+  for(let i=0;i<2;i++){
+    const sx=W*(i===0?0.18:0.82);
+    const sway=Math.sin(t*(1.1+i*0.3)+i*2)*W*0.18;
+    const gr=g.createLinearGradient(sx,0,sx+sway,H*0.85);
+    gr.addColorStop(0,fLvl>=2?`hsla(${(t*90+i*180)%360},95%,62%,.22)`:i===0?"rgba(56,242,255,.15)":"rgba(255,79,216,.15)");
+    gr.addColorStop(1,"rgba(0,0,0,0)");
+    g.fillStyle=gr;
+    g.beginPath();g.moveTo(sx-24,0);g.lineTo(sx+24,0);g.lineTo(sx+sway+110,H*0.9);g.lineTo(sx+sway-110,H*0.9);g.closePath();g.fill();
+  }
+
+  // Real-time pulsing 16-band concert equalizer background!
+  const eqBaseY=hitY-4;
+  const barW=W/16;
+  for(let i=0;i<16;i++){
+    const h=Math.max(18,eqBars[i]*(H*0.38));
+    const hue=fLvl>=2?(t*120+i*22)%360:(250+i*8);
+    g.fillStyle=`hsla(${hue},95%,64%,${0.22+eqBars[i]*0.34})`;
+    g.fillRect(i*barW+2,eqBaseY-h,barW-4,h);
+    // Glowing peak cap
+    g.fillStyle=`hsla(${hue},100%,82%,${0.45+eqBars[i]*0.5})`;
+    g.fillRect(i*barW+2,eqBaseY-h-3,barW-4,3);
+  }
+
+  // 4-Lane Glossy Concert Highway
+  const boardW=laneW*4;
+  g.fillStyle="rgba(10,5,28,.62)";
+  g.fillRect(laneLeft,0,boardW,H);
+
+  for(let i=0;i<4;i++){
+    const lx=laneLeft+i*laneW;
+    const col=fLvl>=2?`hsl(${(t*140+i*85)%360},100%,65%)`:LANE_COLS[i];
+    // Active beam flash when lane pressed
+    if(laneFlash[i]>0.01||laneDown[i]>0){
+      const a=Math.max(laneDown[i]>0?0.36:0,laneFlash[i]*0.42);
+      const beam=g.createLinearGradient(0,hitY,0,hitY-H*0.58);
+      beam.addColorStop(0,col);beam.addColorStop(1,"rgba(0,0,0,0)");
+      g.globalAlpha=a;g.fillStyle=beam;g.fillRect(lx+2,hitY-H*0.58,laneW-4,H*0.58);
+      g.globalAlpha=1;
+    }
+    // Vertical lane divider line
+    g.strokeStyle=fLvl>=2?`hsla(${(t*140+i*85)%360},100%,72%,.45)`:"rgba(195,155,255,.22)";
+    g.lineWidth=1.5;
+    g.beginPath();g.moveTo(lx,0);g.lineTo(lx,H);g.stroke();
+  }
+  // Right border
+  g.strokeStyle=fLvl>=2?"rgba(255,212,71,.55)":"rgba(195,155,255,.32)";g.lineWidth=2;
+  g.beginPath();g.moveTo(laneLeft,0);g.lineTo(laneLeft,H);g.moveTo(laneLeft+boardW,0);g.lineTo(laneLeft+boardW,H);g.stroke();
+}
+
+function drawNotes(t){
+  const fLvl=feverLevel();
+  const pxPerSec=song.speed*Math.min(1.45,0.92+speedMult*0.18)*(H/780);
+  const tileH=Math.max(46,Math.min(64,laneW*0.64));
+
+  for(const n of notes){
+    if(n.done)continue;
+    const dtHead=n.time-songT;
+    const yHead=hitY-dtHead*pxPerSec;
+    if(yHead<-120)continue;
+    const lx=laneLeft+n.lane*laneW;
+    const pad=5;
+    const col=fLvl>=2?`hsl(${(t*150+n.lane*80)%360},100%,64%)`:LANE_COLS[n.lane];
+
+    if(n.hold){
+      const dtTail=n.endTime-songT;
+      const yTail=hitY-dtTail*pxPerSec;
+      const bottomY=n.holding?hitY:Math.min(H+40,yHead);
+      if(yTail>H+40)continue;
+      const topY=Math.max(-40,yTail);
+      const ribH=Math.max(8,bottomY-topY);
+      // Glowing Hold Ribbon
+      g.save();
+      g.globalAlpha=n.missed?0.25:0.92;
+      const rw=laneW-pad*2-10;
+      const rx=lx+pad+5;
+      const rGrad=g.createLinearGradient(rx,0,rx+rw,0);
+      rGrad.addColorStop(0,col);rGrad.addColorStop(0.5,"#ffffff");rGrad.addColorStop(1,col);
+      g.fillStyle=rGrad;
+      g.beginPath();g.roundRect?g.roundRect(rx,topY,rw,ribH,12):g.rect(rx,topY,rw,ribH);g.fill();
+      // Hold start head cap
+      if(!n.holding){
+        g.fillStyle=col;
+        g.beginPath();g.roundRect?g.roundRect(lx+pad,yHead-tileH*0.5,laneW-pad*2,tileH*0.72,11):g.rect(lx+pad,yHead-tileH*0.5,laneW-pad*2,tileH*0.72);g.fill();
+        g.fillStyle="rgba(255,255,255,.55)";
+        g.fillRect(lx+pad+8,yHead-tileH*0.38,laneW-pad*2-16,5);
+      }
+      g.restore();
+    }else{
+      if(yHead>H+tileH)continue;
+      const tw=laneW-pad*2,ty=yHead-tileH*0.5;
+      g.save();
+      g.globalAlpha=n.missed?0.25:1;
+      // Soft glow behind tile
+      g.drawImage(Fx.glow(`rgba(${LANE_RGB[n.lane]},.85)`,laneW*0.65),lx+laneW*0.5-laneW*0.65,yHead-laneW*0.65);
+      // Glossy piano tile body
+      const tg=g.createLinearGradient(lx+pad,ty,lx+pad,ty+tileH);
+      tg.addColorStop(0,"#ffffff");tg.addColorStop(0.22,col);tg.addColorStop(1,"#1c0d3d");
+      g.fillStyle=tg;
+      g.beginPath();g.roundRect?g.roundRect(lx+pad,ty,tw,tileH,11):g.rect(lx+pad,ty,tw,tileH);g.fill();
+      g.strokeStyle="rgba(255,255,255,.85)";g.lineWidth=1.8;
+      g.stroke();
+      // Top glossy sheen
+      g.fillStyle="rgba(255,255,255,.45)";
+      g.beginPath();g.roundRect?g.roundRect(lx+pad+6,ty+5,tw-12,8,4):g.rect(lx+pad+6,ty+5,tw-12,8);g.fill();
+      g.restore();
+    }
+  }
+}
+
+function drawHitZoneAndKeys(t){
+  const fLvl=feverLevel(),boardW=laneW*4;
+  // Hit-Zone Laser Bar!
+  const laserCol=fLvl>=2?`hsl(${(t*180)%360},100%,68%)`:fLvl>=1?"#ffd447":"#38f2ff";
+  g.save();
+  g.fillStyle=laserCol;g.globalAlpha=0.25+stagePulse*0.3;
+  g.fillRect(laneLeft,hitY-10,boardW,20);
+  g.globalAlpha=1;
+  g.fillStyle="#ffffff";
+  g.fillRect(laneLeft,hitY-2.2,boardW,4.4);
+  g.restore();
+
+  // Tactile glossy piano key pads below hit-zone
+  const keyTop=hitY+8,keyH=Math.max(82,H-keyTop-10);
+  for(let i=0;i<4;i++){
+    const lx=laneLeft+i*laneW+3,kw=laneW-6;
+    const pressed=laneDown[i]>0||laneFlash[i]>0.25;
+    const col=fLvl>=2?`hsl(${(t*140+i*85)%360},100%,62%)`:LANE_COLS[i];
+    const kg=g.createLinearGradient(0,keyTop,0,keyTop+keyH);
+    if(pressed){kg.addColorStop(0,col);kg.addColorStop(1,"#2a1258")}
+    else{kg.addColorStop(0,"rgba(46,24,86,.88)");kg.addColorStop(1,"rgba(15,7,32,.95)")}
+    g.fillStyle=kg;
+    g.beginPath();g.roundRect?g.roundRect(lx,keyTop+(pressed?4:0),kw,keyH-(pressed?4:0),12):g.rect(lx,keyTop,kw,keyH);g.fill();
+    g.strokeStyle=pressed?"#ffffff":col;g.globalAlpha=pressed?1:0.55;g.lineWidth=pressed?2.5:1.5;g.stroke();
+    g.globalAlpha=1;
+
+    // Key ring receptor at hitY
+    g.strokeStyle=pressed?"#fff":col;g.lineWidth=2.5;
+    g.beginPath();g.arc(laneLeft+(i+0.5)*laneW,hitY,Math.min(20,laneW*0.24),0,6.283);g.stroke();
+
+    // Key label (D F J K)
+    g.font="900 16px system-ui";g.textAlign="center";g.textBaseline="middle";
+    g.fillStyle=pressed?"#fff":"rgba(230,210,255,.55)";
+    g.fillText(KEYS[i],laneLeft+(i+0.5)*laneW,keyTop+keyH*0.52+(pressed?3:0));
+  }
+}
+
+function drawComboAndEffects(t){
+  // Live Center Combo Counter
+  if(alive&&combo>=2){
+    const fLvl=feverLevel();
+    const bump=1+stagePulse*0.18;
+    g.save();
+    g.translate(W/2,H*0.27);g.scale(bump,bump);
+    g.textAlign="center";g.textBaseline="middle";
+    g.font="900 54px system-ui";
+    g.fillStyle=fLvl>=2?`hsl(${(t*180)%360},100%,68%)`:fLvl>=1?"#ffd447":"#ffffff";
+    g.shadowColor=fLvl>=1?"#ff4fd8":"#38f2ff";g.shadowBlur=18;
+    g.fillText(combo,0,0);
+    g.shadowBlur=0;
+    g.font="800 13px system-ui";g.fillStyle="#e6d4ff";
+    g.fillText(fLvl>=2?"SUPER FEVER ×4":fLvl>=1?"FEVER ×2":"COMBO",0,34);
+    g.restore();
+  }
+
+  // Hit rings & neon particles
+  rings.forEach(r=>{g.strokeStyle=`rgba(${r.col},${r.l})`;g.lineWidth=3;g.beginPath();g.arc(r.x,r.y,r.r,0,6.283);g.stroke()});
+  parts.forEach(p=>{g.globalAlpha=Math.max(0,p.l*1.8);g.fillStyle=p.col;g.beginPath();g.arc(p.x,p.y,p.r,0,6.283);g.fill()});
+  g.globalAlpha=1;
+
+  // Judgment feedback popups
+  g.textAlign="center";g.textBaseline="middle";
+  judges.forEach(j=>{
+    const p=1-j.l/j.max;
+    const sc=p<0.2?0.7+p*2.5:1.15-p*0.15;
+    g.save();g.translate(j.x,j.y-p*24);g.scale(sc,sc);
+    g.globalAlpha=Math.min(1,j.l*3);
+    g.font="900 26px system-ui";
+    g.strokeStyle="rgba(10,4,24,.8)";g.lineWidth=5;g.strokeText(j.txt,0,0);
+    g.fillStyle=j.col;g.fillText(j.txt,0,0);
+    g.restore();
+  });
+
+  if(banner){
+    const a=Math.min(1,banner.l*2,(2.2-banner.l)*4);
+    g.globalAlpha=Math.max(0,a);
+    g.fillStyle="rgba(12,4,32,.8)";g.fillRect(0,H*0.42-40,W,80);
+    g.font="900 24px system-ui";g.fillStyle="#ffd447";g.fillText(banner.t,W/2,H*0.42-10);
+    g.font="700 13.5px system-ui";g.fillStyle="#e2d2ff";g.fillText(banner.s,W/2,H*0.42+18);
+    g.globalAlpha=1;
+  }
+}
+
+function frame(dt,now){
+  T+=dt;
+  if(alive&&!paused)updateGame(dt);
+  else{
+    // Ambient concert equalizer wave on menu
+    for(let i=0;i<16;i++)eqBars[i]=0.14+0.12*Math.sin(T*2.8+i*0.55);
+  }
+  for(let i=0;i<16;i++)eqBars[i]=Math.max(0.08,eqBars[i]-dt*1.45);
+  for(let i=0;i<4;i++)laneFlash[i]=Math.max(0,laneFlash[i]-dt*4.2);
+  stagePulse=Math.max(0,stagePulse-dt*3.5);
+  shake=Math.max(0,shake-dt*3);
+  if(banner){banner.l-=dt;if(banner.l<=0)banner=null}
+  parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=420*dt;p.l-=dt});
+  parts=parts.filter(p=>p.l>0);
+  judges.forEach(j=>j.l-=dt);judges=judges.filter(j=>j.l>0);
+  rings.forEach(r=>{r.r+=dt*180;r.l-=dt*3});rings=rings.filter(r=>r.l>0);
+
+  g.save();
+  if(shake>0)g.translate((Math.random()-0.5)*12*shake,(Math.random()-0.5)*12*shake);
+  drawStage(now/1000);
+  if(alive||notes.length)drawNotes(now/1000);
+  drawHitZoneAndKeys(now/1000);
+  drawComboAndEffects(now/1000);
+  g.restore();
+}
+
+/* ---------------- Menus & Flow ---------------- */
+function starStr(rec){
+  const s="★".repeat(rec.stars)+"☆".repeat(3-rec.stars);
+  return rec.crown?s+" 👑":s;
+}
+
+function menu(){
+  alive=false;paused=false;Fx.music(false);
+  ui.classList.remove("center");
+  const cards=SONGS.map(s=>{
+    const r=getSongRec(s.id);
+    const diff="⚡".repeat(s.diff);
+    return `<button class="song${s.id===selSongId?" sel":""}" data-song="${s.id}">
+      <b>${s.name}</b><small>${s.sub} · ${diff}</small>
+      <div class="meta"><span>${starStr(r)}</span><span>${r.best?r.best.toLocaleString("vi-VN"):"Mới"}</span></div>
+    </button>`;
+  }).join("");
+  ui.innerHTML=`<h1>PHÍM ĐÀN<br>VŨ ĐIỆU</h1>
+    <p class="desc">Chạm 4 làn phím đúng vạch sáng (hỗ trợ 4 ngón & phím D F J K). Giữ phím dài, tạo chuỗi 20+ vào Fever ×2/×4!</p>
+    <div class="songs">${cards}</div>
+    <button id="go" class="primary">🎹 CHƠI NHẠC NGAY</button>
+    <div id="ol"></div>`;
+  ui.hidden=false;
+  Fx.bar(ui);
+  $("go").onclick=start;
+  ui.querySelectorAll("[data-song]").forEach(el=>el.onclick=()=>{
+    selSongId=el.dataset.song;store.set("song",selSongId);
+    // Preview first 2 notes of selected song!
+    const s=SONGS.find(x=>x.id===selSongId);
+    if(s&&s.seq[0]){
+      const m0=Array.isArray(s.seq[0][0])?s.seq[0][0][0]:s.seq[0][0];
+      if(m0>0)playPiano(m0,0.3,0,0);
+    }
+    menu();
+  });
+  if(OL)OL.panel($("ol"));
+}
+
+function start(){
+  song=SONGS.find(s=>s.id===selSongId)||SONGS[0];
+  Fx.music(false); // keep piano melody crystal clear!
+  score=0;combo=0;maxCombo=0;hp=100;perfects=0;greats=0;goods=0;misses=0;holdsDone=0;endlessHits=0;
+  loopNum=1;speedMult=1;rival=null;
+  laneDown=[0,0,0,0];laneFlash=[0,0,0,0];activePointers.clear();activeKeys.clear();
+  parts=[];judges=[];rings=[];
+  const ch=buildChart(song.bpm,song.seq,1.6);
+  notes=ch.notes;songDur=ch.duration;songT=0;
+  alive=true;paused=false;ui.hidden=true;
+  banner={t:"🎵 "+song.name,s:song.sub+" · Chuẩn bị!",l:1.5};
+  updateHud();
+  if(OL)OL.refresh().then(()=>{rival=OL.target(0)});
+}
+
+function endGame(won){
+  alive=false;paused=false;Fx.music(false);
+  Fx.sfx(won?"win":"lose");
+  const acc=accuracy();
+  const rec=getSongRec(song.id);
+  const earnedStars=loopNum>1?Math.max(rec.stars,acc>=90?3:acc>=72?2:1):(songT/songDur>=0.75?2:songT/songDur>=0.4?1:0);
+  const isNew=score>rec.best;
+  if(isNew)rec.best=score;
+  if(earnedStars>rec.stars)rec.stars=earnedStars;
+  saveSongRec(song.id,rec);
+  Fx.add("plays");
+
+  ui.classList.add("center");
+  ui.innerHTML=`<h1 class="${loopNum>1?"":"bad"}">${loopNum>1?"BUỔI DIỄN ĐỈNH CAO!":"HẾT NĂNG LƯỢNG"}</h1>
+    <div class="stars-big">${starStr({stars:earnedStars,crown:rec.crown})}</div>
+    <div class="big">${score.toLocaleString("vi-VN")}</div>
+    <p class="desc">${song.name}${loopNum>1?" · Tốc độ tối đa ×"+speedMult.toFixed(2):""}${isNew&&score?" · 🎉 Kỷ lục mới!":""}</p>
+    <div class="stats">
+      <span><b>${maxCombo}</b>combo max</span>
+      <span><b>${acc}%</b>chính xác</span>
+      <span><b>${perfects}</b>hoàn hảo</span>
+    </div>
+    <button id="go" class="primary">🎹 Chơi lại</button>
+    <button id="menuBtn" class="alt">Chọn bài hát khác</button>
+    <div id="ol"></div>`;
+  ui.hidden=false;
+  Fx.bar(ui);
+  $("go").onclick=start;
+  $("menuBtn").onclick=menu;
+  if(OL){OL.over(score,$("ol"));if(OL.user()&&score>0)Fx.unlock("online")}
+}
+
+function togglePause(){
+  if(!alive)return;
+  paused=!paused;Fx.sfx("click");
+  if(paused){
+    laneDown=[0,0,0,0];activePointers.clear();activeKeys.clear();
+    ui.classList.add("center");
+    ui.innerHTML=`<h1>TẠM DỪNG</h1>
+      <p class="desc">${song.name} · Điểm: ${score.toLocaleString("vi-VN")}</p>
+      <button id="go" class="primary">Chơi tiếp</button>
+      <button id="quitBtn" class="alt">Chọn bài khác</button>`;
+    ui.hidden=false;Fx.bar(ui);
+    $("go").onclick=togglePause;
+    $("quitBtn").onclick=menu;
+  }else{
+    ui.hidden=true;
+  }
+}
+
+/* ---------------- 4-Finger Multitouch + Mouse + D F J K ---------------- */
+function xToLane(x){
+  return Math.max(0,Math.min(3,Math.floor((x-laneLeft)/laneW)));
+}
+
+cv.addEventListener("pointerdown",e=>{
+  if(!alive||paused)return;
+  e.preventDefault();
+  const lane=xToLane(e.clientX);
+  activePointers.set(e.pointerId,lane);
+  pressLane(lane);
+  try{cv.setPointerCapture(e.pointerId)}catch(err){}
+});
+function endPtr(e){
+  if(!activePointers.has(e.pointerId))return;
+  const lane=activePointers.get(e.pointerId);
+  activePointers.delete(e.pointerId);
+  releaseLane(lane);
+}
+cv.addEventListener("pointerup",endPtr);
+cv.addEventListener("pointercancel",endPtr);
+
+const KEY_MAP={d:0,f:1,j:2,k:3,"1":0,"2":1,"3":2,"4":3,arrowleft:0,arrowdown:1,arrowup:2,arrowright:3};
+addEventListener("keydown",e=>{
+  const k=e.key.toLowerCase();
+  if(k in KEY_MAP){
+    if(e.repeat||activeKeys.has(k))return;
+    activeKeys.add(k);
+    if(alive&&!paused){e.preventDefault();pressLane(KEY_MAP[k])}
+    return;
+  }
+  if(k==="escape"||k==="p")togglePause();
+  if((k===" "||k==="enter")&&!alive&&!ui.hidden){e.preventDefault();start()}
+});
+addEventListener("keyup",e=>{
+  const k=e.key.toLowerCase();
+  if(k in KEY_MAP&&activeKeys.has(k)){
+    activeKeys.delete(k);
+    releaseLane(KEY_MAP[k]);
+  }
+});
+
+$("pause").onclick=togglePause;
+const pauseIfPlaying=()=>{if(alive&&!paused)togglePause()};
+addEventListener("apppause",pauseIfPlaying);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pauseIfPlaying()});
+addEventListener("resize",fit);
+
+fit();menu();Fx.loop(frame);
+})();
+</script></body></html>

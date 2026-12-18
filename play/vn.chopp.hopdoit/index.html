@@ -1,0 +1,3345 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>KRIN Hộp Đồ IT — Bộ Công Cụ Lập Trình & Hệ Thống Offline</title>
+<style>
+:root {
+  --bg: #0a0d14;
+  --bg-elev: #111622;
+  --card: #151c2c;
+  --card-hover: #1b2438;
+  --input: #0d121d;
+  --border: #232d42;
+  --border-focus: #38bdf8;
+  --text: #e6edf7;
+  --text-dim: #94a3b8;
+  --text-muted: #64748b;
+  --accent: #38bdf8;
+  --accent-2: #818cf8;
+  --accent-bg: rgba(56, 189, 248, 0.12);
+  --success: #22c55e;
+  --success-bg: rgba(34, 197, 94, 0.14);
+  --warn: #f59e0b;
+  --warn-bg: rgba(245, 158, 11, 0.14);
+  --danger: #ef4444;
+  --danger-bg: rgba(239, 68, 68, 0.14);
+  --radius: 10px;
+  --radius-sm: 7px;
+  --sidebar-w: 278px;
+  --header-h: 58px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Cascadia Code", "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 1.5; overflow: hidden; -webkit-font-smoothing: antialiased; }
+
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #263148; border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: #364564; }
+
+.app-shell { display: flex; height: 100vh; height: 100dvh; width: 100vw; overflow: hidden; }
+
+/* Sidebar */
+.sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  background: var(--bg-elev);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  z-index: 40;
+  transition: transform 0.24s cubic-bezier(.2,.8,.2,1);
+}
+.brand {
+  height: var(--header-h);
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.brand-logo {
+  width: 34px; height: 34px; border-radius: 9px;
+  background: linear-gradient(135deg, #38bdf8, #6366f1);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; color: #070b14; font-size: 15px; letter-spacing: -0.5px;
+  box-shadow: 0 4px 14px rgba(56, 189, 248, 0.28);
+  flex-shrink: 0;
+}
+.brand-text { min-width: 0; }
+.brand-title { font-weight: 700; font-size: 15px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-sub { font-size: 11px; color: var(--accent); letter-spacing: 0.3px; }
+
+.search-wrap { padding: 12px 12px 8px; flex-shrink: 0; }
+.search-box {
+  position: relative;
+  display: flex; align-items: center;
+}
+.search-box svg { position: absolute; left: 10px; width: 15px; height: 15px; color: var(--text-muted); pointer-events: none; }
+.search-box input {
+  width: 100%; height: 36px; padding: 0 36px 0 32px;
+  background: var(--input); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  color: var(--text); font-size: 13px; outline: none; transition: border-color .15s;
+}
+.search-box input:focus { border-color: var(--accent); }
+.search-kbd {
+  position: absolute; right: 8px; font-size: 10px; color: var(--text-muted);
+  background: var(--card); border: 1px solid var(--border); border-radius: 4px;
+  padding: 1px 5px; pointer-events: none; font-family: var(--font-mono);
+}
+
+.cat-pills {
+  display: flex; gap: 5px; padding: 0 12px 10px; overflow-x: auto; flex-shrink: 0;
+  scrollbar-width: none;
+}
+.cat-pills::-webkit-scrollbar { display: none; }
+.cat-pill {
+  flex-shrink: 0; padding: 4px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 500;
+  background: var(--card); border: 1px solid var(--border); color: var(--text-dim);
+  cursor: pointer; transition: all .15s;
+}
+.cat-pill:hover { color: var(--text); border-color: #364564; }
+.cat-pill.active { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+.nav-list { flex: 1; overflow-y: auto; padding: 4px 10px 18px; }
+.nav-section {
+  font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px;
+  color: var(--text-muted); padding: 10px 8px 5px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 9px; margin-bottom: 2px; border-radius: var(--radius-sm);
+  cursor: pointer; color: var(--text-dim); transition: all .14s; user-select: none;
+  border: 1px solid transparent;
+}
+.nav-item:hover { background: var(--card); color: var(--text); }
+.nav-item.active {
+  background: linear-gradient(90deg, rgba(56,189,248,.16), rgba(99,102,241,.08));
+  color: #fff; border-color: rgba(56,189,248,.35);
+}
+.nav-icon {
+  width: 26px; height: 26px; border-radius: 6px; background: rgba(255,255,255,0.04);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  font-size: 13px; color: var(--accent);
+}
+.nav-item.active .nav-icon { background: rgba(56,189,248,.22); color: #7dd3fc; }
+.nav-label { flex: 1; min-width: 0; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav-star {
+  background: none; border: none; color: var(--text-muted); cursor: pointer;
+  font-size: 13px; padding: 2px 4px; border-radius: 4px; opacity: 0.45; transition: all .15s;
+}
+.nav-star:hover, .nav-star.fav { opacity: 1; color: var(--warn); }
+
+.sidebar-footer {
+  padding: 10px 14px; border-top: 1px solid var(--border);
+  font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center;
+}
+.offline-dot { display: inline-flex; align-items: center; gap: 5px; color: var(--success); font-weight: 600; }
+.offline-dot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--success); box-shadow: 0 0 8px var(--success); }
+
+/* Main area */
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+.topbar {
+  height: var(--header-h); flex-shrink: 0;
+  background: var(--bg-elev); border-bottom: 1px solid var(--border);
+  padding: 0 18px; display: flex; align-items: center; gap: 12px;
+}
+.menu-btn {
+  display: none; width: 38px; height: 38px; border-radius: 8px;
+  background: var(--card); border: 1px solid var(--border); color: var(--text);
+  align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+}
+.topbar-info { flex: 1; min-width: 0; }
+.topbar-title { font-size: 16px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar-desc { font-size: 12px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+.workspace {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  padding: 18px 20px 36px;
+}
+.tool-container { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+
+/* Reusable UI Components */
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 15px; display: flex; flex-direction: column; gap: 11px;
+}
+.card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.card-title { font-size: 13px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 7px; }
+
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+label.field-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-dim); margin-bottom: 5px; }
+
+input[type="text"], input[type="number"], input[type="password"], input[type="datetime-local"], select, textarea {
+  width: 100%; background: var(--input); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  color: var(--text); font-family: var(--font-sans); font-size: 13.5px; padding: 9px 11px;
+  outline: none; transition: border-color .15s, box-shadow .15s;
+}
+textarea { resize: vertical; min-height: 110px; line-height: 1.5; }
+.mono, textarea.mono, input.mono { font-family: var(--font-mono); font-size: 12.8px; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.16); }
+select { cursor: pointer; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 7px 13px; min-height: 36px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--bg-elev); color: var(--text);
+  font-size: 13px; font-weight: 600; cursor: pointer; transition: all .14s; white-space: nowrap;
+}
+.btn:hover { background: var(--card-hover); border-color: #3a4a6b; }
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: linear-gradient(135deg, #0ea5e9, #6366f1); border-color: transparent; color: #fff; }
+.btn-primary:hover { filter: brightness(1.1); border-color: transparent; }
+.btn-success { background: rgba(34,197,94,.16); border-color: rgba(34,197,94,.4); color: #86efac; }
+.btn-danger { background: rgba(239,68,68,.15); border-color: rgba(239,68,68,.38); color: #fca5a5; }
+.btn-sm { padding: 4px 10px; min-height: 30px; font-size: 12px; }
+.btn-icon { width: 36px; height: 36px; padding: 0; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 99px;
+  font-size: 11.5px; font-weight: 600; background: var(--card-hover); color: var(--text-dim);
+  border: 1px solid var(--border);
+}
+.badge-ok { background: var(--success-bg); color: #86efac; border-color: rgba(34,197,94,.35); }
+.badge-err { background: var(--danger-bg); color: #fca5a5; border-color: rgba(239,68,68,.35); }
+.badge-warn { background: var(--warn-bg); color: #fde68a; border-color: rgba(245,158,11,.35); }
+.badge-info { background: var(--accent-bg); color: #7dd3fc; border-color: rgba(56,189,248,.35); }
+
+.stat-box {
+  background: var(--input); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 10px 12px; display: flex; flex-direction: column; gap: 2px;
+}
+.stat-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
+.stat-val { font-size: 16px; font-weight: 700; color: #fff; font-family: var(--font-mono); word-break: break-all; }
+
+.code-out {
+  background: var(--input); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 12px; font-family: var(--font-mono); font-size: 12.6px; line-height: 1.55;
+  overflow: auto; white-space: pre-wrap; word-break: break-word; max-height: 380px;
+}
+
+.check-label {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-dim);
+  cursor: pointer; user-select: none; padding: 4px 8px; border-radius: 6px; background: var(--input);
+  border: 1px solid var(--border);
+}
+.check-label input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
+
+.table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+table.data-tbl { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+table.data-tbl th, table.data-tbl td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+table.data-tbl th { background: #0f1522; color: var(--text-dim); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.3px; }
+table.data-tbl tr:last-child td { border-bottom: none; }
+table.data-tbl tr:hover td { background: rgba(255,255,255,0.02); }
+
+.dropzone {
+  border: 1.5px dashed #334262; border-radius: var(--radius); padding: 18px;
+  text-align: center; color: var(--text-dim); background: rgba(13,18,29,.6);
+  cursor: pointer; transition: all .15s;
+}
+.dropzone:hover, .dropzone.drag { border-color: var(--accent); background: var(--accent-bg); color: #fff; }
+
+/* Syntax & Diff highlights */
+.j-key { color: #7dd3fc; }
+.j-str { color: #86efac; }
+.j-num { color: #fbbf24; }
+.j-bool { color: #c084fc; }
+.j-null { color: #f87171; }
+
+.regex-hl { background: rgba(56,189,248,.32); border-bottom: 2px solid #38bdf8; border-radius: 3px; color: #fff; padding: 0 1px; }
+.regex-hl-alt { background: rgba(168,85,247,.34); border-bottom: 2px solid #c084fc; border-radius: 3px; color: #fff; padding: 0 1px; }
+
+.diff-line { display: flex; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.55; border-bottom: 1px solid rgba(255,255,255,0.03); }
+.diff-ln { width: 38px; flex-shrink: 0; text-align: right; padding: 1px 6px; color: var(--text-muted); user-select: none; border-right: 1px solid var(--border); }
+.diff-sign { width: 22px; flex-shrink: 0; text-align: center; font-weight: 700; user-select: none; }
+.diff-txt { flex: 1; padding: 1px 8px; white-space: pre-wrap; word-break: break-all; }
+.diff-add { background: rgba(34,197,94,.14); color: #bbf7d0; }
+.diff-add .diff-sign { color: #4ade80; }
+.diff-del { background: rgba(239,68,68,.15); color: #fecaca; }
+.diff-del .diff-sign { color: #f87171; }
+
+/* Color tool */
+.swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.swatch-item {
+  border-radius: 8px; overflow: hidden; border: 1px solid var(--border); cursor: pointer;
+  background: var(--input); transition: transform .12s;
+}
+.swatch-item:hover { transform: translateY(-2px); border-color: var(--accent); }
+.swatch-color { height: 42px; width: 100%; }
+.swatch-meta { padding: 5px 6px; font-family: var(--font-mono); font-size: 11px; text-align: center; color: var(--text-dim); }
+
+/* Markdown preview */
+.md-preview {
+  background: var(--input); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 16px; min-height: 260px; max-height: 460px; overflow-y: auto; line-height: 1.65;
+}
+.md-preview h1 { font-size: 1.6em; border-bottom: 1px solid var(--border); padding-bottom: 6px; margin: 0 0 12px; color: #fff; }
+.md-preview h2 { font-size: 1.32em; border-bottom: 1px solid var(--border); padding-bottom: 4px; margin: 16px 0 10px; color: #fff; }
+.md-preview h3 { font-size: 1.12em; margin: 14px 0 8px; color: #e2e8f0; }
+.md-preview p { margin: 0 0 10px; }
+.md-preview code { background: #1c2436; padding: 2px 6px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.9em; color: #7dd3fc; }
+.md-preview pre { background: #0a0e18; border: 1px solid var(--border); padding: 12px; border-radius: 8px; overflow-x: auto; margin: 10px 0; }
+.md-preview pre code { background: none; padding: 0; color: #e2e8f0; }
+.md-preview blockquote { border-left: 3px solid var(--accent); padding: 4px 12px; margin: 10px 0; color: var(--text-dim); background: rgba(56,189,248,.06); border-radius: 0 6px 6px 0; }
+.md-preview ul, .md-preview ol { margin: 8px 0 10px 22px; }
+.md-preview a { color: var(--accent); text-decoration: underline; }
+.md-preview table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+.md-preview th, .md-preview td { border: 1px solid var(--border); padding: 6px 10px; }
+.md-preview th { background: #141b2b; }
+.md-preview hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+
+/* CIDR bits */
+.bit-net { color: #38bdf8; font-weight: 700; }
+.bit-host { color: #fbbf24; }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 20px; right: 20px; z-index: 999;
+  background: #172033; color: #fff; border: 1px solid var(--accent);
+  padding: 10px 16px; border-radius: 9px; font-size: 13px; font-weight: 600;
+  box-shadow: 0 10px 30px rgba(0,0,0,.45);
+  opacity: 0; transform: translateY(12px); pointer-events: none; transition: all .2s;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* Mobile drawer overlay */
+.drawer-backdrop {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,.62); z-index: 35;
+  backdrop-filter: blur(2px);
+}
+.drawer-backdrop.open { display: block; }
+
+@media (max-width: 860px) {
+  .sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0;
+    transform: translateX(-102%);
+    box-shadow: 12px 0 40px rgba(0,0,0,.55);
+  }
+  .sidebar.open { transform: translateX(0); }
+  .menu-btn { display: inline-flex; }
+  .topbar { padding: 0 12px; gap: 10px; }
+  .topbar-desc { display: none; }
+  .workspace { padding: 12px 12px 28px; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: minmax(0, 1fr); }
+  .card { padding: 12px; }
+  .toast { left: 12px; right: 12px; bottom: 14px; text-align: center; }
+}
+@media (min-width: 480px) and (max-width: 860px) {
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo">IT</div>
+      <div class="brand-text">
+        <div class="brand-title">KRIN Hộp Đồ IT</div>
+        <div class="brand-sub">Chợ KRINVN • 20 Công Cụ</div>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="searchInput" placeholder="Tìm công cụ... (JSON, QR, IP)" autocomplete="off">
+        <span class="search-kbd">Ctrl+K</span>
+      </div>
+    </div>
+
+    <div class="cat-pills" id="catPills"></div>
+    <nav class="nav-list" id="navList"></nav>
+
+    <div class="sidebar-footer">
+      <span class="offline-dot">100% Offline</span>
+      <span>v2.0 Studio</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="Mở danh sách công cụ">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <div class="topbar-info">
+        <div class="topbar-title" id="topTitle">JSON Format & Validate</div>
+        <div class="topbar-desc" id="topDesc">Định dạng, rút gọn, sắp xếp khóa và kiểm tra lỗi cú pháp JSON</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-sm" id="favTopBtn" title="Thêm/bỏ yêu thích">★ Yêu thích</button>
+      </div>
+    </header>
+
+    <section class="workspace" id="workspace"></section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ==================== UTILITIES ==================== */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+function escHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+let toastTimer;
+function showToast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+}
+
+async function copyText(text, label = 'Đã sao chép vào bộ nhớ tạm!') {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      throw new Error('fallback');
+    }
+    showToast(label);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(label); } catch { showToast('Không thể tự động sao chép'); }
+    document.body.removeChild(ta);
+  }
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 300);
+}
+
+function bytesToHex(bytes) {
+  return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function utf8ToBytes(str) {
+  return new TextEncoder().encode(str);
+}
+
+function bytesToUtf8(bytes) {
+  return new TextDecoder().decode(bytes);
+}
+
+function bytesToBase64(bytes) {
+  let bin = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+
+function base64ToBytes(b64) {
+  let clean = b64.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+  while (clean.length % 4) clean += '=';
+  const bin = atob(clean);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function formatVNDate(date) {
+  const tzDate = new Date(date.getTime() + 7 * 3600 * 1000);
+  const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+  const d = tzDate.getUTCDate().toString().padStart(2, '0');
+  const m = (tzDate.getUTCMonth() + 1).toString().padStart(2, '0');
+  const y = tzDate.getUTCFullYear();
+  const hh = tzDate.getUTCHours().toString().padStart(2, '0');
+  const mm = tzDate.getUTCMinutes().toString().padStart(2, '0');
+  const ss = tzDate.getUTCSeconds().toString().padStart(2, '0');
+  return `${days[tzDate.getUTCDay()]}, ${d}/${m}/${y} ${hh}:${mm}:${ss} (UTC+7)`;
+}
+
+function relativeTimeVN(targetMs, nowMs = Date.now()) {
+  const diff = Math.round((targetMs - nowMs) / 1000);
+  const abs = Math.abs(diff);
+  const suffix = diff >= 0 ? 'nữa' : 'trước';
+  if (abs < 5) return 'vừa xong';
+  if (abs < 60) return `${abs} giây ${suffix}`;
+  if (abs < 3600) return `${Math.floor(abs / 60)} phút ${suffix}`;
+  if (abs < 86400) return `${Math.floor(abs / 3600)} giờ ${Math.floor((abs % 3600) / 60)} phút ${suffix}`;
+  if (abs < 2592000) return `${Math.floor(abs / 86400)} ngày ${suffix}`;
+  if (abs < 31536000) return `${Math.floor(abs / 2592000)} tháng ${suffix}`;
+  return `${(abs / 31536000).toFixed(1)} năm ${suffix}`;
+}
+
+/* ==================== PURE-JS HASHING (CRC32, MD5, SHA-1, SHA-256, SHA-384, SHA-512) ==================== */
+const CRC32_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32Hex(bytes) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) c = CRC32_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return ((c ^ 0xFFFFFFFF) >>> 0).toString(16).padStart(8, '0');
+}
+
+function md5Bytes(data) {
+  const s = [
+    7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,
+    5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,
+    4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,
+    6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21
+  ];
+  const K = new Uint32Array(64);
+  for (let i = 0; i < 64; i++) K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 0x100000000) >>> 0;
+
+  const origLen = data.length;
+  const padLen = ((56 - ((origLen + 1) % 64)) + 64) % 64;
+  const msg = new Uint8Array(origLen + 1 + padLen + 8);
+  msg.set(data);
+  msg[origLen] = 0x80;
+  const dv = new DataView(msg.buffer);
+  const bitLenLo = (origLen * 8) >>> 0;
+  const bitLenHi = Math.floor((origLen * 8) / 0x100000000) >>> 0;
+  dv.setUint32(msg.length - 8, bitLenLo, true);
+  dv.setUint32(msg.length - 4, bitLenHi, true);
+
+  let a0 = 0x67452301, b0 = 0xEFCDAB89, c0 = 0x98BADCFE, d0 = 0x10325476;
+  const M = new Uint32Array(16);
+  for (let offset = 0; offset < msg.length; offset += 64) {
+    for (let i = 0; i < 16; i++) M[i] = dv.getUint32(offset + i * 4, true);
+    let A = a0, B = b0, C = c0, D = d0;
+    for (let i = 0; i < 64; i++) {
+      let F, g;
+      if (i < 16) { F = (B & C) | (~B & D); g = i; }
+      else if (i < 32) { F = (D & B) | (~D & C); g = (5 * i + 1) % 16; }
+      else if (i < 48) { F = B ^ C ^ D; g = (3 * i + 5) % 16; }
+      else { F = C ^ (B | ~D); g = (7 * i) % 16; }
+      F = (F + A + K[i] + M[g]) >>> 0;
+      A = D; D = C; C = B;
+      B = (B + ((F << s[i]) | (F >>> (32 - s[i])))) >>> 0;
+    }
+    a0 = (a0 + A) >>> 0; b0 = (b0 + B) >>> 0; c0 = (c0 + C) >>> 0; d0 = (d0 + D) >>> 0;
+  }
+  const out = new Uint8Array(16);
+  const odv = new DataView(out.buffer);
+  odv.setUint32(0, a0, true); odv.setUint32(4, b0, true);
+  odv.setUint32(8, c0, true); odv.setUint32(12, d0, true);
+  return out;
+}
+
+function sha1Pure(data) {
+  const len = data.length;
+  const padLen = ((56 - ((len + 1) % 64)) + 64) % 64;
+  const msg = new Uint8Array(len + 1 + padLen + 8);
+  msg.set(data); msg[len] = 0x80;
+  const dv = new DataView(msg.buffer);
+  dv.setUint32(msg.length - 8, Math.floor((len * 8) / 0x100000000) >>> 0, false);
+  dv.setUint32(msg.length - 4, (len * 8) >>> 0, false);
+
+  let h0 = 0x67452301, h1 = 0xEFCDAB89, h2 = 0x98BADCFE, h3 = 0x10325476, h4 = 0xC3D2E1F0;
+  const W = new Uint32Array(80);
+  const rotl = (v, n) => ((v << n) | (v >>> (32 - n))) >>> 0;
+  for (let off = 0; off < msg.length; off += 64) {
+    for (let i = 0; i < 16; i++) W[i] = dv.getUint32(off + i * 4, false);
+    for (let i = 16; i < 80; i++) W[i] = rotl(W[i - 3] ^ W[i - 8] ^ W[i - 14] ^ W[i - 16], 1);
+    let a = h0, b = h1, c = h2, d = h3, e = h4;
+    for (let i = 0; i < 80; i++) {
+      let f, k;
+      if (i < 20) { f = (b & c) | (~b & d); k = 0x5A827999; }
+      else if (i < 40) { f = b ^ c ^ d; k = 0x6ED9EBA1; }
+      else if (i < 60) { f = (b & c) | (b & d) | (c & d); k = 0x8F1BBCDC; }
+      else { f = b ^ c ^ d; k = 0xCA62C1D6; }
+      const temp = (rotl(a, 5) + f + e + k + W[i]) >>> 0;
+      e = d; d = c; c = rotl(b, 30); b = a; a = temp;
+    }
+    h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0; h4 = (h4 + e) >>> 0;
+  }
+  const out = new Uint8Array(20);
+  const odv = new DataView(out.buffer);
+  [h0, h1, h2, h3, h4].forEach((h, i) => odv.setUint32(i * 4, h, false));
+  return out;
+}
+
+const SHA256_K = new Uint32Array([
+  0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+  0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+  0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+  0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+  0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+  0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+  0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+  0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+]);
+
+function sha256Pure(data) {
+  const len = data.length;
+  const padLen = ((56 - ((len + 1) % 64)) + 64) % 64;
+  const msg = new Uint8Array(len + 1 + padLen + 8);
+  msg.set(data); msg[len] = 0x80;
+  const dv = new DataView(msg.buffer);
+  dv.setUint32(msg.length - 8, Math.floor((len * 8) / 0x100000000) >>> 0, false);
+  dv.setUint32(msg.length - 4, (len * 8) >>> 0, false);
+
+  let H = new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+  const W = new Uint32Array(64);
+  const rotr = (v, n) => ((v >>> n) | (v << (32 - n))) >>> 0;
+  for (let off = 0; off < msg.length; off += 64) {
+    for (let i = 0; i < 16; i++) W[i] = dv.getUint32(off + i * 4, false);
+    for (let i = 16; i < 64; i++) {
+      const s0 = rotr(W[i - 15], 7) ^ rotr(W[i - 15], 18) ^ (W[i - 15] >>> 3);
+      const s1 = rotr(W[i - 2], 17) ^ rotr(W[i - 2], 19) ^ (W[i - 2] >>> 10);
+      W[i] = (W[i - 16] + s0 + W[i - 7] + s1) >>> 0;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + SHA256_K[i] + W[i]) >>> 0;
+      const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0;
+      d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    H[0]=(H[0]+a)>>>0; H[1]=(H[1]+b)>>>0; H[2]=(H[2]+c)>>>0; H[3]=(H[3]+d)>>>0;
+    H[4]=(H[4]+e)>>>0; H[5]=(H[5]+f)>>>0; H[6]=(H[6]+g)>>>0; H[7]=(H[7]+h)>>>0;
+  }
+  const out = new Uint8Array(32);
+  const odv = new DataView(out.buffer);
+  for (let i = 0; i < 8; i++) odv.setUint32(i * 4, H[i], false);
+  return out;
+}
+
+const SHA512_K = [
+  0x428a2f98d728ae22n,0x7137449123ef65cdn,0xb5c0fbcfec4d3b2fn,0xe9b5dba58189dbbcn,
+  0x3956c25bf348b538n,0x59f111f1b605d019n,0x923f82a4af194f9bn,0xab1c5ed5da6d8118n,
+  0xd807aa98a3030242n,0x12835b0145706fben,0x243185be4ee4b28cn,0x550c7dc3d5ffb4e2n,
+  0x72be5d74f27b896fn,0x80deb1fe3b1696b1n,0x9bdc06a725c71235n,0xc19bf174cf692694n,
+  0xe49b69c19ef14ad2n,0xefbe4786384f25e3n,0x0fc19dc68b8cd5b5n,0x240ca1cc77ac9c65n,
+  0x2de92c6f592b0275n,0x4a7484aa6ea6e483n,0x5cb0a9dcbd41fbd4n,0x76f988da831153b5n,
+  0x983e5152ee66dfabn,0xa831c66d2db43210n,0xb00327c898fb213fn,0xbf597fc7beef0ee4n,
+  0xc6e00bf33da88fc2n,0xd5a79147930aa725n,0x06ca6351e003826fn,0x142929670a0e6e70n,
+  0x27b70a8546d22ffcn,0x2e1b21385c26c926n,0x4d2c6dfc5ac42aedn,0x53380d139d95b3dfn,
+  0x650a73548baf63den,0x766a0abb3c77b2a8n,0x81c2c92e47edaee6n,0x92722c851482353bn,
+  0xa2bfe8a14cf10364n,0xa81a664bbc423001n,0xc24b8b70d0f89791n,0xc76c51a30654be30n,
+  0xd192e819d6ef5218n,0xd69906245565a910n,0xf40e35855771202an,0x106aa07032bbd1b8n,
+  0x19a4c116b8d2d0c8n,0x1e376c085141ab53n,0x2748774cdf8eeb99n,0x34b0bcb5e19b48a8n,
+  0x391c0cb3c5c95a63n,0x4ed8aa4ae3418acbn,0x5b9cca4f7763e373n,0x682e6ff3d6b2b8a3n,
+  0x748f82ee5defb2fcn,0x78a5636f43172f60n,0x84c87814a1f0ab72n,0x8cc702081a6439ecn,
+  0x90befffa23631e28n,0xa4506cebde82bde9n,0xbef9a3f7b2c67915n,0xc67178f2e372532bn,
+  0xca273eceea26619cn,0xd186b8c721c0c207n,0xeada7dd6cde0eb1en,0xf57d4f7fee6ed178n,
+  0x06f067aa72176fban,0x0a637dc5a2c898a6n,0x113f9804bef90daen,0x1b710b35131c471bn,
+  0x28db77f523047d84n,0x32caab7b40c72493n,0x3c9ebe0a15c9bebcn,0x431d67c49c100d4cn,
+  0x4cc5d4becb3e42b6n,0x597f299cfc657e2an,0x5fcb6fab3ad6faecn,0x6c44198c4a475817n
+];
+
+function sha512Pure(data, is384 = false) {
+  const M64 = 0xFFFFFFFFFFFFFFFFn;
+  const rotr = (x, n) => ((x >> n) | (x << (64n - n))) & M64;
+  const len = data.length;
+  const padLen = ((112 - ((len + 1) % 128)) + 128) % 128;
+  const msg = new Uint8Array(len + 1 + padLen + 16);
+  msg.set(data); msg[len] = 0x80;
+  const bitLen = BigInt(len) * 8n;
+  for (let i = 0; i < 16; i++) msg[msg.length - 1 - i] = Number((bitLen >> BigInt(i * 8)) & 0xFFn);
+
+  const H = is384
+    ? [0xcbbb9d5dc1059ed8n,0x629a292a367cd507n,0x9159015a3070dd17n,0x152fecd8f70e5939n,0x67332667ffc00b31n,0x8eb44a8768581511n,0xdb0c2e0d64f98fa7n,0x47b5481dbefa4fa4n]
+    : [0x6a09e667f3bcc908n,0xbb67ae8584caa73bn,0x3c6ef372fe94f82bn,0xa54ff53a5f1d36f1n,0x510e527fade682d1n,0x9b05688c2b3e6c1fn,0x1f83d9abfb41bd6bn,0x5be0cd19137e2179n];
+
+  const W = new Array(80).fill(0n);
+  for (let off = 0; off < msg.length; off += 128) {
+    for (let i = 0; i < 16; i++) {
+      let v = 0n;
+      for (let b = 0; b < 8; b++) v = (v << 8n) | BigInt(msg[off + i * 8 + b]);
+      W[i] = v;
+    }
+    for (let i = 16; i < 80; i++) {
+      const s0 = rotr(W[i - 15], 1n) ^ rotr(W[i - 15], 8n) ^ (W[i - 15] >> 7n);
+      const s1 = rotr(W[i - 2], 19n) ^ rotr(W[i - 2], 61n) ^ (W[i - 2] >> 6n);
+      W[i] = (W[i - 16] + s0 + W[i - 7] + s1) & M64;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 80; i++) {
+      const S1 = rotr(e, 14n) ^ rotr(e, 18n) ^ rotr(e, 41n);
+      const ch = (e & f) ^ ((~e & M64) & g);
+      const t1 = (h + S1 + ch + SHA512_K[i] + W[i]) & M64;
+      const S0 = rotr(a, 28n) ^ rotr(a, 34n) ^ rotr(a, 39n);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) & M64;
+      h = g; g = f; f = e; e = (d + t1) & M64;
+      d = c; c = b; b = a; a = (t1 + t2) & M64;
+    }
+    H[0]=(H[0]+a)&M64; H[1]=(H[1]+b)&M64; H[2]=(H[2]+c)&M64; H[3]=(H[3]+d)&M64;
+    H[4]=(H[4]+e)&M64; H[5]=(H[5]+f)&M64; H[6]=(H[6]+g)&M64; H[7]=(H[7]+h)&M64;
+  }
+  const words = is384 ? 6 : 8;
+  const out = new Uint8Array(words * 8);
+  for (let i = 0; i < words; i++) {
+    for (let b = 0; b < 8; b++) out[i * 8 + (7 - b)] = Number((H[i] >> BigInt(b * 8)) & 0xFFn);
+  }
+  return out;
+}
+
+async function computeDigest(algo, bytes) {
+  if (algo === 'CRC32') return crc32Hex(bytes);
+  if (algo === 'MD5') return bytesToHex(md5Bytes(bytes));
+  if (window.crypto && window.crypto.subtle) {
+    try {
+      const buf = await crypto.subtle.digest(algo, bytes);
+      return bytesToHex(new Uint8Array(buf));
+    } catch {}
+  }
+  if (algo === 'SHA-1') return bytesToHex(sha1Pure(bytes));
+  if (algo === 'SHA-256') return bytesToHex(sha256Pure(bytes));
+  if (algo === 'SHA-384') return bytesToHex(sha512Pure(bytes, true));
+  if (algo === 'SHA-512') return bytesToHex(sha512Pure(bytes, false));
+  return '';
+}
+
+/* ==================== PURE-JS AES-256-GCM FALLBACK + WEB CRYPTO ==================== */
+const PureAES = (() => {
+  const SBOX = new Uint8Array([
+    99,124,119,123,242,107,111,197,48,1,103,43,254,215,171,118,202,130,201,125,250,89,71,240,173,212,162,175,156,164,114,192,
+    183,253,147,38,54,63,247,204,52,165,229,241,113,216,49,21,4,199,35,195,24,150,5,154,7,18,128,226,235,39,178,117,
+    9,131,44,26,27,110,90,160,82,59,214,179,41,227,47,132,83,209,0,237,32,252,177,91,106,203,190,57,74,76,88,207,
+    208,239,170,251,67,77,51,133,69,249,2,127,80,60,159,168,81,163,64,143,146,157,56,245,188,182,218,33,16,255,243,210,
+    205,12,19,236,95,151,68,23,196,167,126,61,100,93,25,115,96,129,79,220,34,42,144,136,70,238,184,20,222,94,11,219,
+    224,50,58,10,73,6,36,92,194,211,172,98,145,149,228,121,231,200,55,109,141,213,78,169,108,86,244,234,101,122,174,8,
+    186,120,37,46,28,166,180,198,232,221,116,31,75,189,139,138,112,62,181,102,72,3,246,14,97,53,87,185,134,193,29,158,
+    225,248,152,17,105,217,142,148,155,30,135,233,206,85,40,223,140,161,137,13,191,230,66,104,65,153,45,15,176,84,187,22
+  ]);
+  const RCON = [0x01,0x02,0x04,0x08,0x10,0x20,0x40,0x80,0x1b,0x36];
+  function xtime(a) { return ((a << 1) ^ ((a & 0x80) ? 0x1b : 0)) & 0xff; }
+  function expandKey256(key) {
+    const w = new Uint8Array(240);
+    w.set(key);
+    let rconIdx = 0;
+    for (let i = 32; i < 240; i += 4) {
+      let t0 = w[i - 4], t1 = w[i - 3], t2 = w[i - 2], t3 = w[i - 1];
+      if (i % 32 === 0) {
+        const tmp = t0;
+        t0 = SBOX[t1] ^ RCON[rconIdx++];
+        t1 = SBOX[t2]; t2 = SBOX[t3]; t3 = SBOX[tmp];
+      } else if (i % 32 === 16) {
+        t0 = SBOX[t0]; t1 = SBOX[t1]; t2 = SBOX[t2]; t3 = SBOX[t3];
+      }
+      w[i] = w[i - 32] ^ t0; w[i + 1] = w[i - 31] ^ t1;
+      w[i + 2] = w[i - 30] ^ t2; w[i + 3] = w[i - 29] ^ t3;
+    }
+    return w;
+  }
+  function encryptBlock(inp, rk) {
+    const s = new Uint8Array(inp);
+    for (let i = 0; i < 16; i++) s[i] ^= rk[i];
+    for (let r = 1; r <= 14; r++) {
+      for (let i = 0; i < 16; i++) s[i] = SBOX[s[i]];
+      let t = s[1]; s[1]=s[5]; s[5]=s[9]; s[9]=s[13]; s[13]=t;
+      t = s[2]; s[2]=s[10]; s[10]=t; t = s[6]; s[6]=s[14]; s[14]=t;
+      t = s[15]; s[15]=s[11]; s[11]=s[7]; s[7]=s[3]; s[3]=t;
+      if (r < 14) {
+        for (let c = 0; c < 16; c += 4) {
+          const a0 = s[c], a1 = s[c+1], a2 = s[c+2], a3 = s[c+3];
+          const x = a0 ^ a1 ^ a2 ^ a3;
+          s[c]   ^= x ^ xtime(a0 ^ a1);
+          s[c+1] ^= x ^ xtime(a1 ^ a2);
+          s[c+2] ^= x ^ xtime(a2 ^ a3);
+          s[c+3] ^= x ^ xtime(a3 ^ a0);
+        }
+      }
+      const off = r * 16;
+      for (let i = 0; i < 16; i++) s[i] ^= rk[off + i];
+    }
+    return s;
+  }
+  function gmul(X, Y) {
+    const Z = new Uint8Array(16), V = new Uint8Array(Y);
+    for (let i = 0; i < 128; i++) {
+      if ((X[i >> 3] >>> (7 - (i & 7))) & 1) {
+        for (let j = 0; j < 16; j++) Z[j] ^= V[j];
+      }
+      const lsb = V[15] & 1;
+      for (let j = 15; j > 0; j--) V[j] = (V[j] >>> 1) | ((V[j - 1] & 1) << 7);
+      V[0] >>>= 1;
+      if (lsb) V[0] ^= 0xe1;
+    }
+    return Z;
+  }
+  function ghash(H, ct) {
+    let Y = new Uint8Array(16);
+    const padLen = Math.ceil(ct.length / 16) * 16;
+    const buf = new Uint8Array(padLen + 16);
+    buf.set(ct);
+    const dv = new DataView(buf.buffer);
+    dv.setUint32(padLen + 8, Math.floor((ct.length * 8) / 0x100000000) >>> 0, false);
+    dv.setUint32(padLen + 12, (ct.length * 8) >>> 0, false);
+    for (let off = 0; off < buf.length; off += 16) {
+      for (let i = 0; i < 16; i++) Y[i] ^= buf[off + i];
+      Y = gmul(Y, H);
+    }
+    return Y;
+  }
+  function hmacSha256(key, msg) {
+    let k = key.length > 64 ? sha256Pure(key) : key;
+    const ipad = new Uint8Array(64 + msg.length), opad = new Uint8Array(64 + 32);
+    for (let i = 0; i < 64; i++) {
+      const kb = i < k.length ? k[i] : 0;
+      ipad[i] = kb ^ 0x36; opad[i] = kb ^ 0x5c;
+    }
+    ipad.set(msg, 64);
+    opad.set(sha256Pure(ipad), 64);
+    return sha256Pure(opad);
+  }
+  function pbkdf2Sha256(passBytes, salt, iterations) {
+    const sb = new Uint8Array(salt.length + 4);
+    sb.set(salt); sb[salt.length + 3] = 1;
+    let u = hmacSha256(passBytes, sb);
+    const out = new Uint8Array(u);
+    for (let i = 1; i < iterations; i++) {
+      u = hmacSha256(passBytes, u);
+      for (let j = 0; j < 32; j++) out[j] ^= u[j];
+    }
+    return out;
+  }
+  function gcmCtr(rk, j0, data) {
+    const out = new Uint8Array(data.length);
+    const cb = new Uint8Array(j0);
+    const dv = new DataView(cb.buffer);
+    for (let off = 0; off < data.length; off += 16) {
+      dv.setUint32(12, (dv.getUint32(12, false) + 1) >>> 0, false);
+      const ks = encryptBlock(cb, rk);
+      const end = Math.min(16, data.length - off);
+      for (let i = 0; i < end; i++) out[off + i] = data[off + i] ^ ks[i];
+    }
+    return out;
+  }
+  function encrypt(pass, plainBytes, salt, iv, iter) {
+    const key = pbkdf2Sha256(utf8ToBytes(pass), salt, iter);
+    const rk = expandKey256(key);
+    const H = encryptBlock(new Uint8Array(16), rk);
+    const j0 = new Uint8Array(16); j0.set(iv); j0[15] = 1;
+    const ct = gcmCtr(rk, j0, plainBytes);
+    const s = ghash(H, ct);
+    const e0 = encryptBlock(j0, rk);
+    const tag = new Uint8Array(16);
+    for (let i = 0; i < 16; i++) tag[i] = s[i] ^ e0[i];
+    const res = new Uint8Array(ct.length + 16);
+    res.set(ct); res.set(tag, ct.length);
+    return res;
+  }
+  function decrypt(pass, ctWithTag, salt, iv, iter) {
+    if (ctWithTag.length < 16) throw new Error('Dữ liệu mã hóa không hợp lệ');
+    const ct = ctWithTag.subarray(0, ctWithTag.length - 16);
+    const tag = ctWithTag.subarray(ctWithTag.length - 16);
+    const key = pbkdf2Sha256(utf8ToBytes(pass), salt, iter);
+    const rk = expandKey256(key);
+    const H = encryptBlock(new Uint8Array(16), rk);
+    const j0 = new Uint8Array(16); j0.set(iv); j0[15] = 1;
+    const s = ghash(H, ct);
+    const e0 = encryptBlock(j0, rk);
+    let diff = 0;
+    for (let i = 0; i < 16; i++) diff |= (s[i] ^ e0[i]) ^ tag[i];
+    if (diff !== 0) throw new Error('Sai mật khẩu hoặc dữ liệu đã bị thay đổi!');
+    return gcmCtr(rk, j0, ct);
+  }
+  return { encrypt, decrypt };
+})();
+
+async function aesGcmEncrypt(plaintext, passphrase) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const plainBytes = utf8ToBytes(plaintext);
+  let ctBytes;
+  const iter = (window.crypto && window.crypto.subtle) ? 100000 : 12000;
+  if (window.crypto && window.crypto.subtle) {
+    const km = await crypto.subtle.importKey('raw', utf8ToBytes(passphrase), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+    const enc = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plainBytes);
+    ctBytes = new Uint8Array(enc);
+  } else {
+    ctBytes = PureAES.encrypt(passphrase, plainBytes, salt, iv, iter);
+  }
+  const payload = { v: 1, alg: 'AES-256-GCM', kdf: 'PBKDF2-SHA256', iter, salt: bytesToBase64(salt), iv: bytesToBase64(iv), ct: bytesToBase64(ctBytes) };
+  return 'KRIN-AES1:' + bytesToBase64(utf8ToBytes(JSON.stringify(payload)));
+}
+
+async function aesGcmDecrypt(cipherText, passphrase) {
+  const raw = cipherText.trim().replace(/^KRIN-AES1:/, '');
+  const obj = JSON.parse(bytesToUtf8(base64ToBytes(raw)));
+  const salt = base64ToBytes(obj.salt);
+  const iv = base64ToBytes(obj.iv);
+  const ct = base64ToBytes(obj.ct);
+  const iter = obj.iter || 100000;
+  if (window.crypto && window.crypto.subtle) {
+    const km = await crypto.subtle.importKey('raw', utf8ToBytes(passphrase), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const dec = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+    return bytesToUtf8(new Uint8Array(dec));
+  }
+  return bytesToUtf8(PureAES.decrypt(passphrase, ct, salt, iv, iter));
+}
+
+/* ==================== PURE-JS QR CODE ENCODER (VERSIONS 1-10, L/M/Q/H) ==================== */
+const QRGen = (() => {
+  // GF(256) with poly 0x11d
+  const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+  let x = 1;
+  for (let i = 0; i < 255; i++) {
+    EXP[i] = x; LOG[x] = i;
+    x <<= 1; if (x & 0x100) x ^= 0x11d;
+  }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+
+  function rsGenPoly(ecLen) {
+    let p = [1];
+    for (let i = 0; i < ecLen; i++) {
+      const next = new Array(p.length + 1).fill(0);
+      for (let j = 0; j < p.length; j++) {
+        next[j] ^= p[j];
+        next[j + 1] ^= gfMul(p[j], EXP[i]);
+      }
+      p = next;
+    }
+    return p;
+  }
+  function rsEncode(data, ecLen) {
+    const gen = rsGenPoly(ecLen);
+    const rem = new Uint8Array(ecLen);
+    for (let i = 0; i < data.length; i++) {
+      const factor = data[i] ^ rem[0];
+      for (let j = 0; j < ecLen - 1; j++) rem[j] = rem[j + 1] ^ gfMul(gen[j + 1], factor);
+      rem[ecLen - 1] = gfMul(gen[ecLen], factor);
+    }
+    return rem;
+  }
+
+  // [ecPerBlock, g1Blocks, g1Data, g2Blocks, g2Data] for versions 1..10
+  const EC_TABLE = {
+    L: [null, [7,1,19,0,0],[10,1,34,0,0],[15,1,55,0,0],[20,1,80,0,0],[26,1,108,0,0],[18,2,68,0,0],[20,2,78,0,0],[24,2,97,0,0],[30,2,116,0,0],[18,2,68,2,69]],
+    M: [null, [10,1,16,0,0],[16,1,28,0,0],[26,1,44,0,0],[18,2,32,0,0],[24,2,43,0,0],[16,4,27,0,0],[18,4,31,0,0],[22,2,38,2,39],[22,3,36,2,37],[26,4,43,1,44]],
+    Q: [null, [13,1,13,0,0],[22,1,22,0,0],[18,2,17,0,0],[26,2,24,0,0],[18,2,15,2,16],[24,4,19,0,0],[18,2,14,4,15],[22,4,18,2,19],[20,4,16,4,17],[24,6,19,2,20]],
+    H: [null, [17,1,9,0,0],[28,1,16,0,0],[22,2,13,0,0],[16,4,9,0,0],[22,2,11,2,12],[28,4,15,0,0],[26,4,13,1,14],[26,4,14,2,15],[24,4,12,4,13],[28,6,15,2,16]]
+  };
+  const ALIGN = [null, [], [6,18], [6,22], [6,26], [6,30], [6,34], [6,22,38], [6,24,42], [6,26,46], [6,28,50]];
+  const EC_FMT = { L: 1, M: 0, Q: 3, H: 2 };
+
+  function bchFormat(data5) {
+    let d = data5 << 10;
+    for (let i = 4; i >= 0; i--) if (d & (1 << (i + 10))) d ^= (0x537 << i);
+    return ((data5 << 10) | d) ^ 0x5412;
+  }
+  function bchVersion(ver) {
+    let d = ver << 12;
+    for (let i = 5; i >= 0; i--) if (d & (1 << (i + 12))) d ^= (0x1f25 << i);
+    return (ver << 12) | d;
+  }
+
+  function encode(text, ecLevel = 'M') {
+    const bytes = utf8ToBytes(text);
+    const tbl = EC_TABLE[ecLevel] || EC_TABLE.M;
+    let ver = 0, spec = null;
+    for (let v = 1; v <= 10; v++) {
+      const s = tbl[v];
+      const cap = s[1] * s[2] + s[3] * s[4];
+      const hdrBytes = (v <= 9 ? 12 : 20); // 4 mode + 8/16 len bits
+      if (Math.ceil((hdrBytes + bytes.length * 8) / 8) <= cap) { ver = v; spec = s; break; }
+    }
+    if (!ver) throw new Error('Nội dung quá dài cho QR v1–10 (tối đa ~270 byte mức L). Hãy rút gọn hoặc chọn mức L.');
+
+    const [ecPerBlock, g1B, g1D, g2B, g2D] = spec;
+    const totalData = g1B * g1D + g2B * g2D;
+
+    // Bit stream: Byte mode (0100) + length (8 bits for v1..9, 16 bits for v10)
+    const bits = [];
+    const pushBits = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    pushBits(0b0100, 4);
+    pushBits(bytes.length, ver <= 9 ? 8 : 16);
+    for (const b of bytes) pushBits(b, 8);
+    const capBits = totalData * 8;
+    for (let i = 0; i < 4 && bits.length < capBits; i++) bits.push(0);
+    while (bits.length % 8) bits.push(0);
+    const dataCW = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      let b = 0;
+      for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+      dataCW.push(b);
+    }
+    let padToggle = true;
+    while (dataCW.length < totalData) { dataCW.push(padToggle ? 0xEC : 0x11); padToggle = !padToggle; }
+
+    // Split into blocks & compute RS
+    const dBlocks = [], eBlocks = [];
+    let pos = 0;
+    for (let i = 0; i < g1B; i++) { const blk = dataCW.slice(pos, pos + g1D); pos += g1D; dBlocks.push(blk); eBlocks.push(rsEncode(blk, ecPerBlock)); }
+    for (let i = 0; i < g2B; i++) { const blk = dataCW.slice(pos, pos + g2D); pos += g2D; dBlocks.push(blk); eBlocks.push(rsEncode(blk, ecPerBlock)); }
+
+    const finalCW = [];
+    const maxD = Math.max(g1D, g2D);
+    for (let i = 0; i < maxD; i++) for (const b of dBlocks) if (i < b.length) finalCW.push(b[i]);
+    for (let i = 0; i < ecPerBlock; i++) for (const b of eBlocks) finalCW.push(b[i]);
+
+    const size = ver * 4 + 17;
+    const mat = Array.from({ length: size }, () => new Int8Array(size));
+    const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+    const setMod = (r, c, v) => { if (r >= 0 && r < size && c >= 0 && c < size) { mat[r][c] = v ? 1 : 0; isFunc[r][c] = 1; } };
+
+    // Finder patterns + separators
+    const drawFinder = (r0, c0) => {
+      for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
+        const inside = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+        const dark = inside && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+        setMod(r0 + dr, c0 + dc, dark ? 1 : 0);
+      }
+    };
+    drawFinder(0, 0); drawFinder(0, size - 7); drawFinder(size - 7, 0);
+
+    // Alignment patterns
+    const al = ALIGN[ver];
+    for (const r of al) for (const c of al) {
+      if ((r === 6 && c === 6) || (r === 6 && c === size - 7) || (r === size - 7 && c === 6)) continue;
+      for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+        setMod(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1 ? 1 : 0);
+      }
+    }
+
+    // Timing patterns
+    for (let i = 8; i < size - 8; i++) {
+      if (!isFunc[6][i]) setMod(6, i, i % 2 === 0 ? 1 : 0);
+      if (!isFunc[i][6]) setMod(i, 6, i % 2 === 0 ? 1 : 0);
+    }
+
+    // Dark module & reserve format areas
+    setMod(size - 8, 8, 1);
+    for (let i = 0; i < 9; i++) {
+      if (!isFunc[8][i]) isFunc[8][i] = 1;
+      if (!isFunc[i][8]) isFunc[i][8] = 1;
+    }
+    for (let i = 0; i < 8; i++) {
+      if (!isFunc[8][size - 1 - i]) isFunc[8][size - 1 - i] = 1;
+      if (!isFunc[size - 1 - i][8]) isFunc[size - 1 - i][8] = 1;
+    }
+
+    // Version info (>= 7)
+    if (ver >= 7) {
+      const vbits = bchVersion(ver);
+      for (let i = 0; i < 18; i++) {
+        const bit = (vbits >>> i) & 1;
+        const a = Math.floor(i / 3), b = size - 11 + (i % 3);
+        setMod(a, b, bit); setMod(b, a, bit);
+      }
+    }
+
+    // Place data bits zigzag
+    let bitIdx = 0;
+    const totalBits = finalCW.length * 8;
+    for (let right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      const upward = ((right + 1) & 2) === 0;
+      for (let vert = 0; vert < size; vert++) {
+        const r = upward ? (size - 1 - vert) : vert;
+        for (let j = 0; j < 2; j++) {
+          const c = right - j;
+          if (!isFunc[r][c]) {
+            let bit = 0;
+            if (bitIdx < totalBits) bit = (finalCW[bitIdx >> 3] >>> (7 - (bitIdx & 7))) & 1;
+            mat[r][c] = bit;
+            bitIdx++;
+          }
+        }
+      }
+    }
+
+    // Evaluate 8 masks
+    const maskFn = [
+      (r, c) => (r + c) % 2 === 0,
+      (r, c) => r % 2 === 0,
+      (r, c) => c % 3 === 0,
+      (r, c) => (r + c) % 3 === 0,
+      (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+      (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+      (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0,
+      (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0
+    ];
+
+    function applyFormat(m, maskId) {
+      const fmt = bchFormat((EC_FMT[ecLevel] << 3) | maskId);
+      for (let i = 0; i <= 5; i++) m[8][i] = (fmt >>> (14 - i)) & 1;
+      m[8][7] = (fmt >>> 8) & 1; m[8][8] = (fmt >>> 7) & 1; m[7][8] = (fmt >>> 6) & 1;
+      for (let i = 9; i < 15; i++) m[14 - i][8] = (fmt >>> (14 - i)) & 1;
+      for (let i = 0; i < 8; i++) m[8][size - 1 - i] = (fmt >>> i) & 1;
+      for (let i = 0; i < 7; i++) m[size - 7 + i][8] = (fmt >>> (14 - i)) & 1;
+    }
+
+    function penalty(m) {
+      let score = 0;
+      for (let r = 0; r < size; r++) {
+        let runR = 1, runC = 1;
+        for (let c = 1; c < size; c++) {
+          if (m[r][c] === m[r][c - 1]) runR++; else { if (runR >= 5) score += runR - 2; runR = 1; }
+          if (m[c][r] === m[c - 1][r]) runC++; else { if (runC >= 5) score += runC - 2; runC = 1; }
+        }
+        if (runR >= 5) score += runR - 2;
+        if (runC >= 5) score += runC - 2;
+      }
+      for (let r = 0; r < size - 1; r++) for (let c = 0; c < size - 1; c++) {
+        const v = m[r][c];
+        if (v === m[r][c+1] && v === m[r+1][c] && v === m[r+1][c+1]) score += 3;
+      }
+      let dark = 0;
+      for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (m[r][c]) dark++;
+      score += Math.floor(Math.abs(dark * 100 / (size * size) - 50) / 5) * 10;
+      return score;
+    }
+
+    let bestMat = null, bestScore = Infinity, bestMask = 0;
+    for (let mk = 0; mk < 8; mk++) {
+      const cand = mat.map(row => new Int8Array(row));
+      const fn = maskFn[mk];
+      for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
+        if (!isFunc[r][c] && fn(r, c)) cand[r][c] ^= 1;
+      }
+      applyFormat(cand, mk);
+      const sc = penalty(cand);
+      if (sc < bestScore) { bestScore = sc; bestMat = cand; bestMask = mk; }
+    }
+    return { size, version: ver, mask: bestMask, modules: bestMat };
+  }
+  return { encode };
+})();
+
+/* ==================== TOOL REGISTRY ==================== */
+const CATEGORIES = [
+  { id: 'all', name: 'Tất cả (20)' },
+  { id: 'fav', name: '★ Yêu thích' },
+  { id: 'data', name: 'Dữ liệu' },
+  { id: 'crypto', name: 'Bảo mật' },
+  { id: 'net', name: 'Mạng & Web' },
+  { id: 'text', name: 'Văn bản' },
+  { id: 'util', name: 'Tiện ích' }
+];
+
+const TOOLS = [
+  { id: 'json', name: 'JSON Format & Validate', cat: 'data', icon: '{}', desc: 'Định dạng 2/4 space, rút gọn, sắp xếp khóa, tìm lỗi dòng/cột & thống kê cây', keys: 'json format minify validate lint tree' },
+  { id: 'jwt', name: 'JWT Decoder', cat: 'crypto', icon: '🔑', desc: 'Giải mã Header & Payload Base64URL, kiểm tra hạn dùng theo giờ Việt Nam', keys: 'jwt token decode auth bearer' },
+  { id: 'base64', name: 'Base64 Encoder/Decoder', cat: 'data', icon: '64', desc: 'Mã hóa/Giải mã UTF-8 an toàn + kéo thả tệp thành Data URL', keys: 'base64 encode decode file dataurl' },
+  { id: 'hash', name: 'Hash Generator', cat: 'crypto', icon: '#', desc: 'Tạo băm SHA-1, SHA-256, SHA-384, SHA-512, MD5 & CRC32 cho chuỗi hoặc tệp', keys: 'hash sha256 sha512 md5 crc32 checksum' },
+  { id: 'aes', name: 'Mã hóa AES-256-GCM', cat: 'crypto', icon: '🔒', desc: 'Mã hóa & giải mã văn bản chuẩn AES-256-GCM bằng mật khẩu với PBKDF2', keys: 'aes encrypt decrypt crypto gcm security' },
+  { id: 'qr', name: 'Tạo Mã QR', cat: 'util', icon: '▦', desc: 'Tạo mã QR chuẩn xác 100% offline, tùy chỉnh màu/kích thước, tải PNG & SVG', keys: 'qr qrcode barcode png svg' },
+  { id: 'regex', name: 'Regex Tester', cat: 'text', icon: '.*', desc: 'Kiểm thử biểu thức chính quy trực tiếp, tô sáng khớp, bảng Capture Group & mẫu VN', keys: 'regex regexp pattern match sdt email cccd' },
+  { id: 'color', name: 'Màu sắc & Tương phản', cat: 'util', icon: '🎨', desc: 'Chuyển đổi HEX/RGB/HSL/CMYK, bảng màu hài hòa & kiểm tra tương phản WCAG AA/AAA', keys: 'color hex rgb hsl cmyk wcag contrast palette' },
+  { id: 'diff', name: 'So sánh Văn bản (Diff)', cat: 'text', icon: '±', desc: 'So sánh từng dòng thêm/xóa/giữ nguyên với thuật toán LCS trực quan', keys: 'diff compare text merge lines' },
+  { id: 'timestamp', name: 'Timestamp & Ngày giờ', cat: 'util', icon: '⏱', desc: 'Đồng hồ trực tiếp, đổi Unix s/ms ↔ ISO ↔ Giờ Việt Nam UTC+7 & thời gian tương đối', keys: 'timestamp unix epoch date time utc vietnam' },
+  { id: 'cidr', name: 'Tính Mạng IP / Subnet CIDR', cat: 'net', icon: '🌐', desc: 'Tính Network, Broadcast, Netmask, Wildcard, Host đầu/cuối, tổng Host & nhị phân', keys: 'ip ipv4 subnet cidr mask network broadcast' },
+  { id: 'uuid', name: 'Tạo UUID v4 & NanoID', cat: 'crypto', icon: 'ID', desc: 'Tạo hàng loạt 1–50 mã định danh UUID v4 & NanoID an toàn mật mã', keys: 'uuid guid nanoid id random generator' },
+  { id: 'escape', name: 'URL & HTML Escape', cat: 'net', icon: '%', desc: 'Mã hóa URL, phân tích bảng tham số Query String & thoát ký tự HTML Entity', keys: 'url encode decode query html entity escape' },
+  { id: 'csvjson', name: 'CSV ↔ JSON Converter', cat: 'data', icon: '⇄', desc: 'Chuyển đổi hai chiều CSV và JSON kèm chọn dấu phân cách & xem trước dạng bảng', keys: 'csv json table excel convert delimiter' },
+  { id: 'text', name: 'Đếm Chữ & Đổi Kiểu Chữ', cat: 'text', icon: 'Aa', desc: 'Thống kê ký tự/từ/dòng/thời gian đọc, đổi camel/snake/kebab & bỏ dấu tiếng Việt', keys: 'word count case camel snake kebab slug bo dau' },
+  { id: 'password', name: 'Tạo Mật khẩu Mạnh', cat: 'crypto', icon: '***', desc: 'Tạo mật khẩu ngẫu nhiên an toàn, tính Entropy bit & tạo hàng loạt', keys: 'password generator strong entropy random' },
+  { id: 'base', name: 'Chuyển đổi Hệ cơ số', cat: 'data', icon: '0x', desc: 'Đồng bộ Nhị phân, Bát phân, Thập phân, Thập lục phân hỗ trợ số nguyên cực lớn BigInt', keys: 'binary octal decimal hex base number bigint' },
+  { id: 'cron', name: 'Giải thích Cron Expression', cat: 'util', icon: '⏰', desc: 'Diễn giải biểu thức Cron 5 trường bằng tiếng Việt tự nhiên + 5 lần chạy tiếp theo', keys: 'cron schedule job timer linux next run' },
+  { id: 'units', name: 'Đổi Đơn vị Dữ liệu & Mạng', cat: 'net', icon: '⇅', desc: 'Quy đổi Bit/Byte/KB/MB/GB/TB & ước tính thời gian tải file theo Mbps ↔ MB/s', keys: 'unit byte mb gb tb mbps speed download bandwidth' },
+  { id: 'markdown', name: 'Xem trước Markdown', cat: 'text', icon: 'M↓', desc: 'Soạn thảo Markdown chia đôi màn hình, xem trước HTML trực tiếp & sao chép mã HTML', keys: 'markdown md html preview editor' }
+];
+
+/* ==================== STATE & STORAGE ==================== */
+let favorites = ['json', 'qr', 'cidr', 'hash'];
+let activeToolId = 'json';
+let activeCat = 'all';
+let searchQuery = '';
+let activeCleanup = null;
+
+try {
+  const savedFav = JSON.parse(localStorage.getItem('krin_it_favs'));
+  if (Array.isArray(savedFav)) favorites = savedFav;
+  const savedTool = localStorage.getItem('krin_it_last');
+  if (savedTool && TOOLS.some(t => t.id === savedTool)) activeToolId = savedTool;
+} catch {}
+
+function saveState() {
+  try {
+    localStorage.setItem('krin_it_favs', JSON.stringify(favorites));
+    localStorage.setItem('krin_it_last', activeToolId);
+  } catch {}
+}
+
+function toggleFavorite(id) {
+  const idx = favorites.indexOf(id);
+  if (idx >= 0) favorites.splice(idx, 1);
+  else favorites.push(id);
+  saveState();
+  renderSidebar();
+  updateFavTopBtn();
+}
+
+function updateFavTopBtn() {
+  const btn = $('#favTopBtn');
+  const isFav = favorites.includes(activeToolId);
+  btn.textContent = isFav ? '★ Đã thích' : '☆ Yêu thích';
+  btn.style.color = isFav ? 'var(--warn)' : '';
+  btn.style.borderColor = isFav ? 'rgba(245,158,11,.45)' : '';
+}
+
+function closeDrawer() {
+  $('#sidebar').classList.remove('open');
+  $('#drawerBackdrop').classList.remove('open');
+}
+
+function openDrawer() {
+  $('#sidebar').classList.add('open');
+  $('#drawerBackdrop').classList.add('open');
+}
+
+function renderCatPills() {
+  const el = $('#catPills');
+  el.innerHTML = CATEGORIES.map(c =>
+    `<button class="cat-pill ${activeCat === c.id ? 'active' : ''}" data-cat="${c.id}">${c.name}</button>`
+  ).join('');
+  $$('.cat-pill', el).forEach(b => b.addEventListener('click', () => {
+    activeCat = b.dataset.cat;
+    renderCatPills();
+    renderSidebar();
+  }));
+}
+
+function removeVNMarks(str) {
+  return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
+}
+
+function renderSidebar() {
+  const list = $('#navList');
+  const q = removeVNMarks(searchQuery.trim().toLowerCase());
+  const filtered = TOOLS.filter(t => {
+    if (activeCat === 'fav' && !favorites.includes(t.id)) return false;
+    if (activeCat !== 'all' && activeCat !== 'fav' && t.cat !== activeCat) return false;
+    if (!q) return true;
+    const hay = removeVNMarks((t.name + ' ' + t.desc + ' ' + t.keys).toLowerCase());
+    return hay.includes(q);
+  });
+
+  if (!filtered.length) {
+    list.innerHTML = `<div style="padding:20px;text-align:center;color:var(--text-muted);font-size:13px;">Không tìm thấy công cụ phù hợp</div>`;
+    return;
+  }
+
+  let html = '';
+  const showFavGroup = activeCat === 'all' && !q && favorites.length > 0;
+  const renderItem = t => `
+    <div class="nav-item ${t.id === activeToolId ? 'active' : ''}" data-tool="${t.id}">
+      <div class="nav-icon">${t.icon}</div>
+      <span class="nav-label">${escHtml(t.name)}</span>
+      <button class="nav-star ${favorites.includes(t.id) ? 'fav' : ''}" data-fav="${t.id}" title="Yêu thích">★</button>
+    </div>`;
+
+  if (showFavGroup) {
+    const favTools = TOOLS.filter(t => favorites.includes(t.id));
+    if (favTools.length) {
+      html += `<div class="nav-section">★ Yêu thích (${favTools.length})</div>`;
+      html += favTools.map(renderItem).join('');
+    }
+    html += `<div class="nav-section">Tất cả công cụ (${filtered.length})</div>`;
+  }
+  html += filtered.map(renderItem).join('');
+  list.innerHTML = html;
+
+  $$('.nav-item', list).forEach(el => {
+    el.addEventListener('click', e => {
+      if (e.target.closest('.nav-star')) return;
+      selectTool(el.dataset.tool);
+      closeDrawer();
+    });
+  });
+  $$('.nav-star', list).forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      toggleFavorite(btn.dataset.fav);
+    });
+  });
+}
+
+function selectTool(id) {
+  const tool = TOOLS.find(t => t.id === id) || TOOLS[0];
+  activeToolId = tool.id;
+  saveState();
+  if (activeCleanup) { try { activeCleanup(); } catch {} activeCleanup = null; }
+  $('#topTitle').textContent = tool.name;
+  $('#topDesc').textContent = tool.desc;
+  updateFavTopBtn();
+  renderSidebar();
+  const ws = $('#workspace');
+  ws.scrollTop = 0;
+  ws.innerHTML = `<div class="tool-container" id="toolRoot"></div>`;
+  const mount = TOOL_VIEWS[tool.id];
+  if (mount) activeCleanup = mount($('#toolRoot')) || null;
+}
+
+/* ==================== 20 TOOL IMPLEMENTATIONS ==================== */
+const TOOL_VIEWS = {};
+
+/* 1. JSON FORMAT & VALIDATE */
+TOOL_VIEWS.json = root => {
+  const sample = JSON.stringify({
+    heThong: "KRIN Hộp Đồ IT",
+    phienBan: 2.0,
+    offline: true,
+    nhaPhatTrien: { ten: "Chợ KRINVN", khuVuc: "Việt Nam", muiGio: "UTC+7" },
+    congCu: ["JSON", "JWT", "AES-256-GCM", "QR Code", "Subnet CIDR"],
+    thongKe: { soLuong: 20, mienPhi: true, loi: null }
+  }, null, 2);
+
+  root.innerHTML = `
+    <div class="card">
+      <div class="row-between">
+        <div class="row">
+          <button class="btn btn-primary btn-sm" id="jFmt2">Format 2 spaces</button>
+          <button class="btn btn-sm" id="jFmt4">Format 4 spaces</button>
+          <button class="btn btn-sm" id="jMin">Minify</button>
+          <button class="btn btn-sm" id="jSort">Sắp xếp khóa (A→Z)</button>
+          <button class="btn btn-sm" id="jCopy">Sao chép kết quả</button>
+          <button class="btn btn-sm" id="jDl">Tải .json</button>
+        </div>
+        <span class="badge" id="jStatus">Chờ kiểm tra</span>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="field-label">Dữ liệu JSON đầu vào</label>
+          <textarea id="jIn" class="mono" rows="14" spellcheck="false">${escHtml(sample)}</textarea>
+        </div>
+        <div>
+          <label class="field-label">Kết quả định dạng & tô sáng cú pháp</label>
+          <pre id="jOut" class="code-out" style="min-height:294px;"></pre>
+        </div>
+      </div>
+      <div class="grid-4" id="jStats"></div>
+    </div>`;
+
+  let lastFormatted = '';
+
+  function sortDeep(val) {
+    if (Array.isArray(val)) return val.map(sortDeep);
+    if (val && typeof val === 'object') {
+      const out = {};
+      Object.keys(val).sort((a, b) => a.localeCompare(b)).forEach(k => out[k] = sortDeep(val[k]));
+      return out;
+    }
+    return val;
+  }
+
+  function highlightJson(str) {
+    return escHtml(str).replace(/(&quot;(?:\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\&]|&(?!quot;))*&quot;(\s*:)?|\b(?:true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+-]?\d+)?)/g, m => {
+      if (m.startsWith('&quot;')) return m.endsWith(':') ? `<span class="j-key">${m}</span>` : `<span class="j-str">${m}</span>`;
+      if (m === 'true' || m === 'false') return `<span class="j-bool">${m}</span>`;
+      if (m === 'null') return `<span class="j-null">${m}</span>`;
+      return `<span class="j-num">${m}</span>`;
+    });
+  }
+
+  function analyzeTree(val) {
+    let keys = 0, arrays = 0, primitives = 0, maxDepth = 0;
+    function walk(v, d) {
+      if (d > maxDepth) maxDepth = d;
+      if (Array.isArray(v)) { arrays += v.length; v.forEach(x => walk(x, d + 1)); }
+      else if (v && typeof v === 'object') {
+        const ks = Object.keys(v); keys += ks.length;
+        ks.forEach(k => walk(v[k], d + 1));
+      } else primitives++;
+    }
+    walk(val, 1);
+    return { keys, arrays, primitives, maxDepth };
+  }
+
+  function getErrPos(src, err) {
+    const msg = err.message || String(err);
+    const mLine = msg.match(/line\s+(\d+)\s+column\s+(\d+)/i);
+    if (mLine) return `Dòng ${mLine[1]}, Cột ${mLine[2]}: ${msg}`;
+    const mPos = msg.match(/position\s+(\d+)/i);
+    if (mPos) {
+      const idx = parseInt(mPos[1], 10);
+      const before = src.slice(0, idx);
+      const lines = before.split('\n');
+      return `Dòng ${lines.length}, Cột ${lines[lines.length - 1].length + 1}: ${msg}`;
+    }
+    return msg;
+  }
+
+  function run(indent = 2, doSort = false) {
+    const raw = $('#jIn').value;
+    const st = $('#jStatus');
+    const out = $('#jOut');
+    const stats = $('#jStats');
+    try {
+      let parsed = JSON.parse(raw);
+      if (doSort) parsed = sortDeep(parsed);
+      lastFormatted = indent === 0 ? JSON.stringify(parsed) : JSON.stringify(parsed, null, indent);
+      st.className = 'badge badge-ok';
+      st.textContent = '✓ JSON hợp lệ';
+      out.innerHTML = highlightJson(lastFormatted);
+      const info = analyzeTree(parsed);
+      const byteLen = utf8ToBytes(lastFormatted).length;
+      stats.innerHTML = `
+        <div class="stat-box"><span class="stat-label">Khóa Object</span><span class="stat-val">${info.keys}</span></div>
+        <div class="stat-box"><span class="stat-label">Phần tử Mảng</span><span class="stat-val">${info.arrays}</span></div>
+        <div class="stat-box"><span class="stat-label">Độ sâu tối đa</span><span class="stat-val">${info.maxDepth}</span></div>
+        <div class="stat-box"><span class="stat-label">Kích thước</span><span class="stat-val">${byteLen} B</span></div>`;
+      if (doSort || indent === 0) $('#jIn').value = lastFormatted;
+    } catch (e) {
+      lastFormatted = '';
+      st.className = 'badge badge-err';
+      st.textContent = '✕ Lỗi cú pháp JSON';
+      out.innerHTML = `<span style="color:#fca5a5;">${escHtml(getErrPos(raw, e))}</span>`;
+      stats.innerHTML = '';
+    }
+  }
+
+  $('#jIn').addEventListener('input', () => run(2, false));
+  $('#jFmt2').addEventListener('click', () => { run(2, false); if (lastFormatted) $('#jIn').value = lastFormatted; });
+  $('#jFmt4').addEventListener('click', () => { run(4, false); if (lastFormatted) $('#jIn').value = lastFormatted; });
+  $('#jMin').addEventListener('click', () => run(0, false));
+  $('#jSort').addEventListener('click', () => run(2, true));
+  $('#jCopy').addEventListener('click', () => lastFormatted ? copyText(lastFormatted) : showToast('Chưa có JSON hợp lệ để sao chép'));
+  $('#jDl').addEventListener('click', () => lastFormatted && downloadBlob(new Blob([lastFormatted], { type: 'application/json' }), 'formatted.json'));
+  run(2, false);
+};
+
+/* 2. JWT DECODER */
+TOOL_VIEWS.jwt = root => {
+  const nowSec = Math.floor(Date.now() / 1000);
+  const b64u = obj => bytesToBase64(utf8ToBytes(JSON.stringify(obj))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const sampleJwt = `${b64u({ alg: 'HS256', typ: 'JWT' })}.${b64u({ sub: 'krin_dev_01', name: 'Nguyễn Minh Quân', role: 'admin', iss: 'cho.krinvn.local', iat: nowSec - 1800, exp: nowSec + 7200 })}.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c`;
+
+  root.innerHTML = `
+    <div class="card">
+      <div class="row-between">
+        <label class="field-label" style="margin:0;">Chuỗi JWT Token (Header.Payload.Signature)</label>
+        <div class="row">
+          <span class="badge" id="jwtStatus">Đang phân tích</span>
+          <button class="btn btn-sm" id="jwtClear">Xóa</button>
+        </div>
+      </div>
+      <textarea id="jwtIn" class="mono" rows="4" spellcheck="false">${sampleJwt}</textarea>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Header (Tiêu đề)</span>
+          <button class="btn btn-sm" id="jwtCopyH">Sao chép</button>
+        </div>
+        <pre id="jwtHead" class="code-out"></pre>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Payload (Dữ liệu)</span>
+          <button class="btn btn-sm" id="jwtCopyP">Sao chép</button>
+        </div>
+        <pre id="jwtPay" class="code-out"></pre>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Thông tin Thời hạn & Claims (Giờ Việt Nam UTC+7)</div>
+      <div id="jwtClaims" class="grid-3"></div>
+      <div id="jwtSig" style="font-family:var(--font-mono);font-size:12px;color:var(--text-dim);word-break:break-all;"></div>
+    </div>`;
+
+  let hText = '', pText = '';
+  function decode() {
+    const val = $('#jwtIn').value.trim();
+    const st = $('#jwtStatus');
+    const parts = val.split('.');
+    if (parts.length < 2) {
+      st.className = 'badge badge-err'; st.textContent = '✕ Không đúng định dạng JWT';
+      $('#jwtHead').textContent = ''; $('#jwtPay').textContent = ''; $('#jwtClaims').innerHTML = ''; $('#jwtSig').textContent = '';
+      return;
+    }
+    try {
+      const hObj = JSON.parse(bytesToUtf8(base64ToBytes(parts[0])));
+      const pObj = JSON.parse(bytesToUtf8(base64ToBytes(parts[1])));
+      hText = JSON.stringify(hObj, null, 2);
+      pText = JSON.stringify(pObj, null, 2);
+      $('#jwtHead').textContent = hText;
+      $('#jwtPay').textContent = pText;
+
+      const claimsHtml = [];
+      if (hObj.alg) claimsHtml.push(`<div class="stat-box"><span class="stat-label">Thuật toán (alg)</span><span class="stat-val" style="font-size:14px;">${escHtml(hObj.alg)}</span></div>`);
+      const now = Date.now();
+      let expBadge = { cls: 'badge-info', txt: '✓ Giải mã thành công (Không có exp)' };
+      if (typeof pObj.iat === 'number') {
+        const d = new Date(pObj.iat * 1000);
+        claimsHtml.push(`<div class="stat-box"><span class="stat-label">Cấp lúc (iat)</span><span class="stat-val" style="font-size:12.5px;">${formatVNDate(d)}</span><span style="font-size:11px;color:var(--text-dim);">${relativeTimeVN(d.getTime(), now)}</span></div>`);
+      }
+      if (typeof pObj.exp === 'number') {
+        const d = new Date(pObj.exp * 1000);
+        const expired = d.getTime() < now;
+        expBadge = expired
+          ? { cls: 'badge-err', txt: `✕ Đã hết hạn (${relativeTimeVN(d.getTime(), now)})` }
+          : { cls: 'badge-ok', txt: `✓ Còn hạn (${relativeTimeVN(d.getTime(), now)})` };
+        claimsHtml.push(`<div class="stat-box"><span class="stat-label">Hết hạn (exp)</span><span class="stat-val" style="font-size:12.5px;color:${expired ? '#fca5a5' : '#86efac'};">${formatVNDate(d)}</span><span style="font-size:11px;color:var(--text-dim);">${expired ? 'Đã hết hạn' : 'Đang có hiệu lực'}</span></div>`);
+      }
+      if (typeof pObj.nbf === 'number') {
+        const d = new Date(pObj.nbf * 1000);
+        claimsHtml.push(`<div class="stat-box"><span class="stat-label">Hiệu lực từ (nbf)</span><span class="stat-val" style="font-size:12.5px;">${formatVNDate(d)}</span></div>`);
+      }
+      if (pObj.sub) claimsHtml.push(`<div class="stat-box"><span class="stat-label">Chủ thể (sub)</span><span class="stat-val" style="font-size:13px;">${escHtml(pObj.sub)}</span></div>`);
+      if (pObj.iss) claimsHtml.push(`<div class="stat-box"><span class="stat-label">Bên cấp (iss)</span><span class="stat-val" style="font-size:13px;">${escHtml(pObj.iss)}</span></div>`);
+
+      st.className = 'badge ' + expBadge.cls;
+      st.textContent = expBadge.txt;
+      $('#jwtClaims').innerHTML = claimsHtml.join('');
+      $('#jwtSig').textContent = parts[2] ? `Chữ ký (Signature Base64URL): ${parts[2]}` : 'Chú ý: Token không có phần chữ ký.';
+    } catch (e) {
+      st.className = 'badge badge-err'; st.textContent = '✕ Lỗi giải mã: ' + e.message;
+    }
+  }
+  $('#jwtIn').addEventListener('input', decode);
+  $('#jwtClear').addEventListener('click', () => { $('#jwtIn').value = ''; decode(); });
+  $('#jwtCopyH').addEventListener('click', () => copyText(hText));
+  $('#jwtCopyP').addEventListener('click', () => copyText(pText));
+  decode();
+};
+
+/* 3. BASE64 ENCODER / DECODER */
+TOOL_VIEWS.base64 = root => {
+  root.innerHTML = `
+    <div class="card">
+      <div class="row-between">
+        <span class="card-title">Chuyển đổi Văn bản UTF-8 ↔ Base64</span>
+        <label class="check-label"><input type="checkbox" id="b64UrlSafe"> URL-Safe (- / _ , bỏ =)</label>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div class="row-between" style="margin-bottom:5px;">
+            <label class="field-label" style="margin:0;">Văn bản gốc (UTF-8)</label>
+            <button class="btn btn-sm" id="b64CopyTxt">Sao chép</button>
+          </div>
+          <textarea id="b64Txt" rows="7" placeholder="Nhập văn bản tiếng Việt...">Xin chào Chợ KRINVN! 🚀 Bộ công cụ IT 100% Offline.</textarea>
+        </div>
+        <div>
+          <div class="row-between" style="margin-bottom:5px;">
+            <label class="field-label" style="margin:0;">Chuỗi Base64</label>
+            <button class="btn btn-sm" id="b64CopyEnc">Sao chép</button>
+          </div>
+          <textarea id="b64Enc" class="mono" rows="7" placeholder="Nhập chuỗi Base64 để giải mã..."></textarea>
+        </div>
+      </div>
+      <div id="b64Err" style="font-size:12.5px;color:#fca5a5;"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Kéo thả Tệp → Data URL / Base64</div>
+      <div class="dropzone" id="b64Drop">
+        Nhấn để chọn tệp hoặc kéo thả tệp bất kỳ (ảnh, PDF, font, JSON...) vào đây
+        <input type="file" id="b64File" style="display:none;">
+      </div>
+      <div id="b64FileOut" style="display:none;flex-direction:column;gap:10px;">
+        <div class="row-between">
+          <span class="badge badge-info" id="b64FileMeta"></span>
+          <div class="row">
+            <button class="btn btn-sm btn-primary" id="b64CopyDataUrl">Sao chép Data URL</button>
+            <button class="btn btn-sm" id="b64CopyRawB64">Sao chép Base64 thuần</button>
+          </div>
+        </div>
+        <div id="b64ImgPrev"></div>
+        <textarea id="b64FileResult" class="mono" rows="5" readonly></textarea>
+      </div>
+    </div>`;
+
+  function encodeTxt() {
+    $('#b64Err').textContent = '';
+    let enc = bytesToBase64(utf8ToBytes($('#b64Txt').value));
+    if ($('#b64UrlSafe').checked) enc = enc.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    $('#b64Enc').value = enc;
+  }
+  function decodeEnc() {
+    $('#b64Err').textContent = '';
+    const v = $('#b64Enc').value.trim();
+    if (!v) { $('#b64Txt').value = ''; return; }
+    try {
+      $('#b64Txt').value = bytesToUtf8(base64ToBytes(v));
+    } catch {
+      $('#b64Err').textContent = '✕ Chuỗi Base64 không hợp lệ.';
+    }
+  }
+  $('#b64Txt').addEventListener('input', encodeTxt);
+  $('#b64UrlSafe').addEventListener('change', encodeTxt);
+  $('#b64Enc').addEventListener('input', decodeEnc);
+  $('#b64CopyTxt').addEventListener('click', () => copyText($('#b64Txt').value));
+  $('#b64CopyEnc').addEventListener('click', () => copyText($('#b64Enc').value));
+
+  let lastRawB64 = '';
+  function handleFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || '');
+      lastRawB64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
+      $('#b64FileOut').style.display = 'flex';
+      $('#b64FileMeta').textContent = `${file.name} • ${(file.size / 1024).toFixed(2)} KB • ${file.type || 'application/octet-stream'}`;
+      $('#b64FileResult').value = dataUrl;
+      $('#b64ImgPrev').innerHTML = file.type.startsWith('image/')
+        ? `<img src="${dataUrl}" alt="preview" style="max-height:140px;max-width:100%;border-radius:8px;border:1px solid var(--border);background:#090c12;">` : '';
+    };
+    reader.readAsDataURL(file);
+  }
+  const dz = $('#b64Drop');
+  dz.addEventListener('click', () => $('#b64File').click());
+  $('#b64File').addEventListener('change', e => handleFile(e.target.files[0]));
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+  dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drag'); handleFile(e.dataTransfer.files[0]); });
+  $('#b64CopyDataUrl').addEventListener('click', () => copyText($('#b64FileResult').value));
+  $('#b64CopyRawB64').addEventListener('click', () => copyText(lastRawB64));
+  encodeTxt();
+};
+
+/* 4. HASH GENERATOR */
+TOOL_VIEWS.hash = root => {
+  const algos = ['CRC32', 'MD5', 'SHA-1', 'SHA-256', 'SHA-384', 'SHA-512'];
+  root.innerHTML = `
+    <div class="card">
+      <div class="row-between">
+        <label class="field-label" style="margin:0;">Nội dung cần băm (văn bản hoặc thả tệp)</label>
+        <div class="row">
+          <label class="check-label"><input type="checkbox" id="hashUpper"> Chữ HOA</label>
+          <button class="btn btn-sm" id="hashPickFile">Chọn tệp</button>
+          <input type="file" id="hashFileIn" style="display:none;">
+        </div>
+      </div>
+      <textarea id="hashIn" rows="4" placeholder="Nhập văn bản để tính mã băm...">KRIN Hộp Đồ IT - Chợ KRINVN</textarea>
+      <div id="hashFileBadge" style="display:none;" class="row-between">
+        <span class="badge badge-info" id="hashFileLabel"></span>
+        <button class="btn btn-sm" id="hashUseText">Quay lại nhập chữ</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Kết quả mã băm (Nhấn nút để sao chép)</div>
+      <div id="hashResults" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+    <div class="card">
+      <div class="row-between">
+        <label class="field-label" style="margin:0;">Kiểm tra đối chiếu Checksum</label>
+        <span class="badge" id="hashCompareBadge">Nhập mã băm để so sánh</span>
+      </div>
+      <input type="text" id="hashCompare" class="mono" placeholder="Dán mã MD5 / SHA-256 / CRC32 cần đối chiếu...">
+    </div>`;
+
+  let fileBytes = null;
+  let lastHashes = {};
+
+  async function update() {
+    const data = fileBytes || utf8ToBytes($('#hashIn').value);
+    const upper = $('#hashUpper').checked;
+    const rows = [];
+    lastHashes = {};
+    for (const alg of algos) {
+      let h = await computeDigest(alg, data);
+      if (upper) h = h.toUpperCase();
+      lastHashes[alg] = h;
+      rows.push(`
+        <div style="display:flex;align-items:center;gap:8px;background:var(--input);border:1px solid var(--border);border-radius:7px;padding:8px 10px;">
+          <span class="badge badge-info" style="min-width:74px;justify-content:center;">${alg}</span>
+          <code class="mono" style="flex:1;word-break:break-all;font-size:12.5px;color:#e2e8f0;">${h}</code>
+          <button class="btn btn-sm" data-copy-alg="${alg}">Chép</button>
+        </div>`);
+    }
+    $('#hashResults').innerHTML = rows.join('');
+    $$('[data-copy-alg]', root).forEach(b => b.addEventListener('click', () => copyText(lastHashes[b.dataset.copyAlg], `Đã sao chép ${b.dataset.copyAlg}!`)));
+    checkCompare();
+  }
+
+  function checkCompare() {
+    const target = $('#hashCompare').value.trim().toLowerCase();
+    const b = $('#hashCompareBadge');
+    if (!target) { b.className = 'badge'; b.textContent = 'Nhập mã băm để so sánh'; return; }
+    const hit = Object.entries(lastHashes).find(([, v]) => v.toLowerCase() === target);
+    if (hit) { b.className = 'badge badge-ok'; b.textContent = `✓ Trùng khớp ${hit[0]}!`; }
+    else { b.className = 'badge badge-err'; b.textContent = '✕ Không trùng khớp'; }
+  }
+
+  $('#hashIn').addEventListener('input', () => { fileBytes = null; $('#hashFileBadge').style.display = 'none'; update(); });
+  $('#hashUpper').addEventListener('change', update);
+  $('#hashCompare').addEventListener('input', checkCompare);
+  $('#hashPickFile').addEventListener('click', () => $('#hashFileIn').click());
+  $('#hashFileIn').addEventListener('change', async e => {
+    const f = e.target.files[0]; if (!f) return;
+    fileBytes = new Uint8Array(await f.arrayBuffer());
+    $('#hashFileBadge').style.display = 'flex';
+    $('#hashFileLabel').textContent = `Đang băm tệp: ${f.name} (${(f.size / 1024).toFixed(1)} KB)`;
+    update();
+  });
+  $('#hashUseText').addEventListener('click', () => { fileBytes = null; $('#hashFileBadge').style.display = 'none'; update(); });
+  update();
+};
+
+/* 5. AES-256-GCM */
+TOOL_VIEWS.aes = root => {
+  root.innerHTML = `
+    <div class="card">
+      <div class="row-between">
+        <span class="card-title">Mật khẩu mã hóa (Passphrase — dẫn xuất khóa PBKDF2-SHA256)</span>
+        <span class="badge badge-info">AES-256-GCM • Salt 128-bit • IV 96-bit</span>
+      </div>
+      <div class="row">
+        <input type="password" id="aesPass" value="KrinSecret@2026" style="flex:1;" placeholder="Nhập mật khẩu bí mật...">
+        <button class="btn btn-sm" id="aesTogglePass">Hiện</button>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Văn bản rõ (Plaintext)</span>
+          <button class="btn btn-primary btn-sm" id="aesEncBtn">🔒 Mã hóa →</button>
+        </div>
+        <textarea id="aesPlain" rows="8" placeholder="Nhập dữ liệu bí mật cần mã hóa...">Tài liệu nội bộ Chợ KRINVN — Mã hóa AES-256-GCM an toàn 100% offline!</textarea>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Bản mã (Ciphertext)</span>
+          <div class="row">
+            <button class="btn btn-success btn-sm" id="aesDecBtn">← 🔓 Giải mã</button>
+            <button class="btn btn-sm" id="aesCopyCt">Sao chép</button>
+          </div>
+        </div>
+        <textarea id="aesCipher" class="mono" rows="8" placeholder="Bản mã KRIN-AES1:... sẽ hiển thị ở đây"></textarea>
+      </div>
+    </div>
+    <div id="aesMsg" class="badge" style="align-self:flex-start;">Sẵn sàng mã hóa / giải mã</div>`;
+
+  $('#aesTogglePass').addEventListener('click', () => {
+    const inp = $('#aesPass');
+    const isP = inp.type === 'password';
+    inp.type = isP ? 'text' : 'password';
+    $('#aesTogglePass').textContent = isP ? 'Ẩn' : 'Hiện';
+  });
+
+  async function doEncrypt() {
+    const pass = $('#aesPass').value;
+    if (!pass) { showToast('Vui lòng nhập mật khẩu!'); return; }
+    const msg = $('#aesMsg');
+    try {
+      const ct = await aesGcmEncrypt($('#aesPlain').value, pass);
+      $('#aesCipher').value = ct;
+      msg.className = 'badge badge-ok';
+      msg.textContent = '✓ Đã mã hóa thành công bằng AES-256-GCM (mỗi lần tạo Salt & IV ngẫu nhiên mới)';
+    } catch (e) {
+      msg.className = 'badge badge-err'; msg.textContent = '✕ Lỗi mã hóa: ' + e.message;
+    }
+  }
+
+  async function doDecrypt() {
+    const pass = $('#aesPass').value;
+    const ct = $('#aesCipher').value.trim();
+    const msg = $('#aesMsg');
+    if (!pass || !ct) { showToast('Cần nhập bản mã và mật khẩu!'); return; }
+    try {
+      const pt = await aesGcmDecrypt(ct, pass);
+      $('#aesPlain').value = pt;
+      msg.className = 'badge badge-ok';
+      msg.textContent = '✓ Giải mã thành công & đã xác thực toàn vẹn GCM Tag!';
+    } catch {
+      msg.className = 'badge badge-err';
+      msg.textContent = '✕ Giải mã thất bại: sai mật khẩu hoặc bản mã bị hỏng.';
+    }
+  }
+
+  $('#aesEncBtn').addEventListener('click', doEncrypt);
+  $('#aesDecBtn').addEventListener('click', doDecrypt);
+  $('#aesCopyCt').addEventListener('click', () => copyText($('#aesCipher').value));
+  doEncrypt();
+};
+
+/* 6. QR CODE GENERATOR */
+TOOL_VIEWS.qr = root => {
+  root.innerHTML = `
+    <div class="grid-2">
+      <div class="card">
+        <label class="field-label">Nội dung mã QR (URL, văn bản, Wi-Fi, SĐT...)</label>
+        <textarea id="qrText" rows="5" placeholder="Nhập nội dung...">https://krinvn.local/hopdoit</textarea>
+        <div class="grid-2">
+          <div>
+            <label class="field-label">Mức sửa lỗi (ECC)</label>
+            <select id="qrEcc">
+              <option value="L">L — Thấp (7%)</option>
+              <option value="M" selected>M — Trung bình (15%)</option>
+              <option value="Q">Q — Khá cao (25%)</option>
+              <option value="H">H — Cao nhất (30%)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Kích thước: <span id="qrSizeLbl">280</span>px</label>
+            <input type="range" id="qrSize" min="160" max="512" step="16" value="280" style="padding:8px 0;">
+          </div>
+        </div>
+        <div class="grid-3">
+          <div>
+            <label class="field-label">Màu mã QR</label>
+            <input type="color" id="qrFg" value="#0f172a" style="height:38px;padding:3px;">
+          </div>
+          <div>
+            <label class="field-label">Màu nền</label>
+            <input type="color" id="qrBg" value="#ffffff" style="height:38px;padding:3px;">
+          </div>
+          <div>
+            <label class="field-label">Viền trắng (Quiet)</label>
+            <input type="number" id="qrMargin" min="1" max="8" value="4">
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn btn-sm" data-qr-pre="https://krinvn.local">Mẫu URL</button>
+          <button class="btn btn-sm" data-qr-pre="WIFI:T:WPA;S:KRIN_Studio_5G;P:MatKhau123;;">Mẫu Wi-Fi</button>
+          <button class="btn btn-sm" data-qr-pre="tel:+84912345678">Mẫu SĐT</button>
+        </div>
+      </div>
+
+      <div class="card" style="align-items:center;justify-content:center;">
+        <div id="qrMeta" class="badge badge-info">QR Version 2</div>
+        <div style="padding:14px;background:#0a0e17;border-radius:12px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;">
+          <canvas id="qrCanvas" width="280" height="280" style="max-width:100%;height:auto;border-radius:6px;"></canvas>
+        </div>
+        <div id="qrErr" style="color:#fca5a5;font-size:12.5px;"></div>
+        <div class="row">
+          <button class="btn btn-primary btn-sm" id="qrDlPng">Tải PNG</button>
+          <button class="btn btn-sm" id="qrDlSvg">Tải SVG</button>
+          <button class="btn btn-sm" id="qrCopySvg">Sao chép SVG</button>
+        </div>
+      </div>
+    </div>`;
+
+  let lastSvg = '';
+  function renderQR() {
+    const txt = $('#qrText').value || ' ';
+    const ecc = $('#qrEcc').value;
+    const size = parseInt($('#qrSize').value, 10);
+    const fg = $('#qrFg').value;
+    const bg = $('#qrBg').value;
+    const margin = Math.max(0, Math.min(10, parseInt($('#qrMargin').value, 10) || 4));
+    $('#qrSizeLbl').textContent = size;
+    $('#qrErr').textContent = '';
+
+    try {
+      const qr = QRGen.encode(txt, ecc);
+      const count = qr.size;
+      const total = count + margin * 2;
+      const cv = $('#qrCanvas');
+      cv.width = size; cv.height = size;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, size, size);
+      const cell = size / total;
+      ctx.fillStyle = fg;
+      const paths = [];
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (qr.modules[r][c]) {
+            const x = Math.floor((c + margin) * cell);
+            const y = Math.floor((r + margin) * cell);
+            const w = Math.ceil((c + margin + 1) * cell) - x;
+            const h = Math.ceil((r + margin + 1) * cell) - y;
+            ctx.fillRect(x, y, w, h);
+            paths.push(`M${c + margin},${r + margin}h1v1h-1z`);
+          }
+        }
+      }
+      lastSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="${size}" height="${size}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="${bg}"/><path d="${paths.join('')}" fill="${fg}"/></svg>`;
+      $('#qrMeta').textContent = `QR Version ${qr.version} (${count}×${count}) • ECC ${ecc} • Mask ${qr.mask}`;
+    } catch (e) {
+      $('#qrErr').textContent = e.message;
+      lastSvg = '';
+    }
+  }
+
+  ['qrText', 'qrEcc', 'qrSize', 'qrFg', 'qrBg', 'qrMargin'].forEach(id => $('#' + id).addEventListener('input', renderQR));
+  $$('[data-qr-pre]', root).forEach(b => b.addEventListener('click', () => { $('#qrText').value = b.dataset.qrPre; renderQR(); }));
+  $('#qrDlPng').addEventListener('click', () => {
+    $('#qrCanvas').toBlob(blob => blob && downloadBlob(blob, 'krin-qrcode.png'));
+  });
+  $('#qrDlSvg').addEventListener('click', () => lastSvg && downloadBlob(new Blob([lastSvg], { type: 'image/svg+xml' }), 'krin-qrcode.svg'));
+  $('#qrCopySvg').addEventListener('click', () => lastSvg && copyText(lastSvg, 'Đã sao chép mã SVG!'));
+  renderQR();
+};
+
+/* 7. REGEX TESTER */
+TOOL_VIEWS.regex = root => {
+  const presets = [
+    { name: 'SĐT Việt Nam', pat: '(?:\\+84|0)(3|5|7|8|9)\\d{8}\\b', flags: 'g', sample: 'Liên hệ: 0912345678, +84987654321, máy bàn 02438251234, số sai 0123456789, Zalo 0368999111.' },
+    { name: 'Email', pat: '([\\w.+-]+)@([\\w-]+\\.[\\w.-]+)', flags: 'gi', sample: 'Gửi về support@krinvn.com hoặc dev.team+vn@studio.edu.vn (bỏ qua test@bad).' },
+    { name: 'URL', pat: 'https?:\\/\\/([\\w.-]+)(:\\d+)?(\\/[^\\s]*)?', flags: 'gi', sample: 'Trang chủ https://krinvn.local:8080/tools?id=7 và http://example.org/docs' },
+    { name: 'IPv4', pat: '\\b(?:(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\b', flags: 'g', sample: 'Gateway 192.168.1.1, DNS 8.8.8.8, Local 127.0.0.1, sai 999.10.0.1' },
+    { name: 'CCCD (12 số)', pat: '\\b(0\\d{2})([0-9])(\\d{2})(\\d{6})\\b', flags: 'g', sample: 'CCCD hợp lệ: 079201004567, 001095123456; sai: 123456789012, 07912345' }
+  ];
+
+  root.innerHTML = `
+    <div class="card">
+      <div class="row">
+        <span style="font-size:12px;color:var(--text-dim);font-weight:600;">Mẫu VN nhanh:</span>
+        ${presets.map((p, i) => `<button class="btn btn-sm" data-rxp="${i}">${p.name}</button>`).join('')}
+      </div>
+      <div class="row">
+        <div style="flex:1;min-width:200px;position:relative;display:flex;align-items:center;">
+          <span style="position:absolute;left:10px;color:var(--accent);font-family:var(--font-mono);font-weight:700;">/</span>
+          <input type="text" id="rxPat" class="mono" style="padding-left:22px;padding-right:22px;" value="${escHtml(presets[0].pat)}">
+          <span style="position:absolute;right:10px;color:var(--accent);font-family:var(--font-mono);font-weight:700;">/</span>
+        </div>
+        <div class="row">
+          ${['g','i','m','s','u'].map(f => `<label class="check-label"><input type="checkbox" class="rxFlag" value="${f}" ${f === 'g' ? 'checked' : ''}><code>${f}</code></label>`).join('')}
+        </div>
+        <span class="badge" id="rxCount">0 khớp</span>
+      </div>
+      <div id="rxErr" style="color:#fca5a5;font-size:12.5px;"></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <label class="field-label">Chuỗi kiểm thử</label>
+        <textarea id="rxText" class="mono" rows="7">${escHtml(presets[0].sample)}</textarea>
+      </div>
+      <div class="card">
+        <label class="field-label">Kết quả tô sáng trực tiếp</label>
+        <div id="rxHighlight" class="code-out" style="min-height:152px;"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Bảng kết quả khớp & Capture Groups</div>
+      <div class="table-wrap">
+        <table class="data-tbl">
+          <thead><tr><th>#</th><th>Vị trí</th><th>Chuỗi khớp (Match)</th><th>Nhóm (Groups)</th></tr></thead>
+          <tbody id="rxTable"></tbody>
+        </table>
+      </div>
+    </div>`;
+
+  function runRegex() {
+    const pat = $('#rxPat').value;
+    const text = $('#rxText').value;
+    const flags = $$('.rxFlag', root).filter(c => c.checked).map(c => c.value).join('');
+    $('#rxErr').textContent = '';
+    if (!pat) {
+      $('#rxHighlight').textContent = text;
+      $('#rxTable').innerHTML = '';
+      $('#rxCount').textContent = '0 khớp';
+      return;
+    }
+    let rx;
+    try { rx = new RegExp(pat, flags); }
+    catch (e) {
+      $('#rxErr').textContent = '✕ Lỗi Regex: ' + e.message;
+      $('#rxCount').className = 'badge badge-err'; $('#rxCount').textContent = 'Lỗi cú pháp';
+      return;
+    }
+
+    const matches = [];
+    if (flags.includes('g')) {
+      let m;
+      let guard = 0;
+      while ((m = rx.exec(text)) !== null && guard++ < 500) {
+        matches.push({ index: m.index, text: m[0], groups: m.slice(1) });
+        if (m[0].length === 0) rx.lastIndex++;
+      }
+    } else {
+      const m = rx.exec(text);
+      if (m) matches.push({ index: m.index, text: m[0], groups: m.slice(1) });
+    }
+
+    $('#rxCount').className = matches.length ? 'badge badge-ok' : 'badge';
+    $('#rxCount').textContent = `${matches.length} khớp`;
+
+    let html = '', last = 0;
+    matches.forEach((m, idx) => {
+      html += escHtml(text.slice(last, m.index));
+      const cls = idx % 2 === 0 ? 'regex-hl' : 'regex-hl-alt';
+      html += `<mark class="${cls}">${escHtml(m.text || '∅')}</mark>`;
+      last = m.index + m.text.length;
+    });
+    html += escHtml(text.slice(last));
+    $('#rxHighlight').innerHTML = html;
+
+    $('#rxTable').innerHTML = matches.length
+      ? matches.map((m, i) => `<tr><td>${i + 1}</td><td class="mono">${m.index}–${m.index + m.text.length}</td><td class="mono" style="color:#7dd3fc;">${escHtml(m.text)}</td><td class="mono">${m.groups.length ? m.groups.map((g, gi) => `$${gi + 1}: ${escHtml(g ?? 'undefined')}`).join(' | ') : '<span style="color:var(--text-muted)">—</span>'}</td></tr>`).join('')
+      : `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">Không có chuỗi nào khớp</td></tr>`;
+  }
+
+  $('#rxPat').addEventListener('input', runRegex);
+  $('#rxText').addEventListener('input', runRegex);
+  $$('.rxFlag', root).forEach(c => c.addEventListener('change', runRegex));
+  $$('[data-rxp]', root).forEach(b => b.addEventListener('click', () => {
+    const p = presets[parseInt(b.dataset.rxp, 10)];
+    $('#rxPat').value = p.pat;
+    $('#rxText').value = p.sample;
+    $$('.rxFlag', root).forEach(c => c.checked = p.flags.includes(c.value));
+    runRegex();
+  }));
+  runRegex();
+};
+
+/* 8. COLOR & WCAG CONTRAST */
+TOOL_VIEWS.color = root => {
+  root.innerHTML = `
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Bộ chuyển đổi màu trực tiếp</div>
+        <div class="row">
+          <input type="color" id="colPick" value="#38bdf8" style="width:68px;height:46px;padding:3px;flex-shrink:0;">
+          <div style="flex:1;">
+            <label class="field-label">Mã HEX</label>
+            <input type="text" id="colHex" class="mono" value="#38bdf8">
+          </div>
+          <button class="btn btn-sm" id="colRand" style="align-self:flex-end;">Ngẫu nhiên</button>
+        </div>
+        <div class="grid-3">
+          <div><label class="field-label">RGB</label><input type="text" id="colRgb" class="mono" readonly></div>
+          <div><label class="field-label">HSL</label><input type="text" id="colHsl" class="mono" readonly></div>
+          <div><label class="field-label">CMYK</label><input type="text" id="colCmyk" class="mono" readonly></div>
+        </div>
+        <div class="card-title" style="margin-top:4px;">Bảng màu hài hòa (Nhấn để sao chép HEX)</div>
+        <div class="swatch-grid" id="colPalette"></div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <span class="card-title">Kiểm tra tương phản WCAG 2.1</span>
+          <button class="btn btn-sm" id="wcagSwap">⇄ Đảo màu</button>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label class="field-label">Màu chữ (Foreground)</label>
+            <div class="row">
+              <input type="color" id="wcagFgPick" value="#e6edf7" style="width:44px;height:36px;padding:2px;">
+              <input type="text" id="wcagFg" class="mono" value="#e6edf7" style="flex:1;">
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Màu nền (Background)</label>
+            <div class="row">
+              <input type="color" id="wcagBgPick" value="#0f172a" style="width:44px;height:36px;padding:2px;">
+              <input type="text" id="wcagBg" class="mono" value="#0f172a" style="flex:1;">
+            </div>
+          </div>
+        </div>
+        <div id="wcagPreview" style="padding:18px;border-radius:9px;border:1px solid var(--border);transition:all .15s;">
+          <div style="font-size:20px;font-weight:700;margin-bottom:4px;">Tiêu đề lớn 20px — Chợ KRINVN</div>
+          <div style="font-size:14px;">Văn bản thường 14px: Kiểm tra độ dễ đọc giữa màu chữ và màu nền theo tiêu chuẩn quốc tế WCAG AA/AAA.</div>
+        </div>
+        <div class="row-between">
+          <div class="stat-box" style="flex:1;"><span class="stat-label">Tỉ lệ tương phản</span><span class="stat-val" id="wcagRatio">15.2:1</span></div>
+          <div id="wcagBadges" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1.4;"></div>
+        </div>
+      </div>
+    </div>`;
+
+  function hexToRgb(hex) {
+    let h = hex.replace('#', '').trim();
+    if (h.length === 3) h = h.split('').map(c => c + c).join('');
+    if (!/^[0-9a-fA-F]{6}$/.test(h)) return null;
+    return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+  }
+  const rgbToHex = (r, g, b) => '#' + [r, g, b].map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join('');
+  function rgbToHsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    let h = 0, s = 0, l = (max + min) / 2;
+    if (max !== min) {
+      const d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+      else if (max === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h /= 6;
+    }
+    return [Math.round(h * 360), Math.round(s * 100), Math.round(l * 100)];
+  }
+  function hslToHex(h, s, l) {
+    h = ((h % 360) + 360) % 360; s /= 100; l /= 100;
+    const k = n => (n + h / 30) % 12;
+    const a = s * Math.min(l, 1 - l);
+    const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+    return rgbToHex(f(0) * 255, f(8) * 255, f(4) * 255);
+  }
+  function rgbToCmyk(r, g, b) {
+    if (r === 0 && g === 0 && b === 0) return [0, 0, 0, 100];
+    const c = 1 - r / 255, m = 1 - g / 255, y = 1 - b / 255;
+    const k = Math.min(c, m, y);
+    return [Math.round((c - k) / (1 - k) * 100), Math.round((m - k) / (1 - k) * 100), Math.round((y - k) / (1 - k) * 100), Math.round(k * 100)];
+  }
+  function relLum(r, g, b) {
+    const f = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  }
+
+  function updateColor(hex) {
+    const rgb = hexToRgb(hex); if (!rgb) return;
+    const norm = rgbToHex(...rgb);
+    $('#colPick').value = norm;
+    $('#colHex').value = norm;
+    const [h, s, l] = rgbToHsl(...rgb);
+    const cmyk = rgbToCmyk(...rgb);
+    $('#colRgb').value = `rgb(${rgb.join(', ')})`;
+    $('#colHsl').value = `hsl(${h}, ${s}%, ${l}%)`;
+    $('#colCmyk').value = `${cmyk[0]}%, ${cmyk[1]}%, ${cmyk[2]}%, ${cmyk[3]}%`;
+
+    const swatches = [
+      { lbl: 'Bổ túc', c: hslToHex(h + 180, s, l) },
+      { lbl: 'Tương đồng -', c: hslToHex(h - 30, s, l) },
+      { lbl: 'Tương đồng +', c: hslToHex(h + 30, s, l) },
+      { lbl: 'Bộ ba 1', c: hslToHex(h + 120, s, l) },
+      { lbl: 'Bộ ba 2', c: hslToHex(h + 240, s, l) },
+      { lbl: 'Sáng hơn', c: hslToHex(h, s, Math.min(92, l + 22)) },
+      { lbl: 'Tối hơn', c: hslToHex(h, s, Math.max(12, l - 22)) },
+      { lbl: 'Nhạt pastel', c: hslToHex(h, Math.max(25, s - 25), Math.min(86, l + 26)) }
+    ];
+    $('#colPalette').innerHTML = swatches.map(sw => `
+      <div class="swatch-item" data-sw="${sw.c}">
+        <div class="swatch-color" style="background:${sw.c};"></div>
+        <div class="swatch-meta"><div>${sw.lbl}</div><strong style="color:#fff;">${sw.c}</strong></div>
+      </div>`).join('');
+    $$('[data-sw]', root).forEach(el => el.addEventListener('click', () => copyText(el.dataset.sw, `Đã chép màu ${el.dataset.sw}`)));
+  }
+
+  function updateWcag() {
+    const fg = hexToRgb($('#wcagFg').value), bg = hexToRgb($('#wcagBg').value);
+    if (!fg || !bg) return;
+    const fgH = rgbToHex(...fg), bgH = rgbToHex(...bg);
+    $('#wcagFgPick').value = fgH; $('#wcagBgPick').value = bgH;
+    $('#wcagPreview').style.color = fgH; $('#wcagPreview').style.background = bgH;
+    const l1 = relLum(...fg), l2 = relLum(...bg);
+    const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    $('#wcagRatio').textContent = ratio.toFixed(2) + ' : 1';
+    const checks = [
+      ['AA Chữ thường', ratio >= 4.5],
+      ['AA Chữ lớn', ratio >= 3.0],
+      ['AAA Chữ thường', ratio >= 7.0],
+      ['AAA Chữ lớn', ratio >= 4.5]
+    ];
+    $('#wcagBadges').innerHTML = checks.map(([lbl, ok]) =>
+      `<span class="badge ${ok ? 'badge-ok' : 'badge-err'}" style="justify-content:center;">${ok ? '✓' : '✕'} ${lbl}</span>`
+    ).join('');
+  }
+
+  $('#colPick').addEventListener('input', e => updateColor(e.target.value));
+  $('#colHex').addEventListener('input', e => updateColor(e.target.value));
+  $('#colRand').addEventListener('click', () => updateColor('#' + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0')));
+  $('#wcagFgPick').addEventListener('input', e => { $('#wcagFg').value = e.target.value; updateWcag(); });
+  $('#wcagBgPick').addEventListener('input', e => { $('#wcagBg').value = e.target.value; updateWcag(); });
+  $('#wcagFg').addEventListener('input', updateWcag);
+  $('#wcagBg').addEventListener('input', updateWcag);
+  $('#wcagSwap').addEventListener('click', () => {
+    const t = $('#wcagFg').value; $('#wcagFg').value = $('#wcagBg').value; $('#wcagBg').value = t; updateWcag();
+  });
+  updateColor('#38bdf8');
+  updateWcag();
+};
+
+/* 9. TEXT DIFF */
+TOOL_VIEWS.diff = root => {
+  const aSample = `server {\n  listen 80;\n  server_name krinvn.local;\n  root /var/www/app;\n  gzip off;\n}`;
+  const bSample = `server {\n  listen 443 ssl http2;\n  server_name krinvn.local;\n  root /var/www/krin-suite;\n  gzip on;\n  add_header X-Frame-Options SAMEORIGIN;\n}`;
+
+  root.innerHTML = `
+    <div class="card">
+      <div class="row-between">
+        <div class="row">
+          <label class="check-label"><input type="checkbox" id="diffIgnSpace"> Bỏ qua khoảng trắng</label>
+          <label class="check-label"><input type="checkbox" id="diffIgnCase"> Không phân biệt hoa/thường</label>
+          <button class="btn btn-sm" id="diffSwap">⇄ Đổi vị trí</button>
+          <button class="btn btn-sm" id="diffCopy">Chép Unified Diff</button>
+        </div>
+        <div class="row" id="diffStats"></div>
+      </div>
+      <div class="grid-2">
+        <div><label class="field-label">Văn bản gốc (A)</label><textarea id="diffA" class="mono" rows="7">${escHtml(aSample)}</textarea></div>
+        <div><label class="field-label">Văn bản mới (B)</label><textarea id="diffB" class="mono" rows="7">${escHtml(bSample)}</textarea></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Kết quả so sánh từng dòng</div>
+      <div id="diffView" style="background:var(--input);border:1px solid var(--border);border-radius:7px;overflow:auto;max-height:360px;"></div>
+    </div>`;
+
+  let unifiedText = '';
+  function computeDiff() {
+    const aLines = $('#diffA').value.split('\n');
+    const bLines = $('#diffB').value.split('\n');
+    const ignS = $('#diffIgnSpace').checked;
+    const ignC = $('#diffIgnCase').checked;
+    const norm = s => { let r = ignS ? s.trim().replace(/\s+/g, ' ') : s; return ignC ? r.toLowerCase() : r; };
+
+    const n = aLines.length, m = bLines.length;
+    const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+    for (let i = n - 1; i >= 0; i--) {
+      for (let j = m - 1; j >= 0; j--) {
+        dp[i][j] = norm(aLines[i]) === norm(bLines[j]) ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+      }
+    }
+    const ops = [];
+    let i = 0, j = 0, added = 0, removed = 0, same = 0;
+    while (i < n || j < m) {
+      if (i < n && j < m && norm(aLines[i]) === norm(bLines[j])) {
+        ops.push({ t: 'eq', a: i + 1, b: j + 1, txt: bLines[j] }); same++; i++; j++;
+      } else if (j < m && (i === n || dp[i][j + 1] >= dp[i + 1][j])) {
+        ops.push({ t: 'add', a: '', b: j + 1, txt: bLines[j] }); added++; j++;
+      } else {
+        ops.push({ t: 'del', a: i + 1, b: '', txt: aLines[i] }); removed++; i++;
+      }
+    }
+
+    $('#diffStats').innerHTML = `
+      <span class="badge badge-ok">+${added} thêm</span>
+      <span class="badge badge-err">-${removed} xóa</span>
+      <span class="badge">${same} giữ nguyên</span>`;
+
+    unifiedText = ops.map(o => (o.t === 'add' ? '+ ' : o.t === 'del' ? '- ' : '  ') + o.txt).join('\n');
+    $('#diffView').innerHTML = ops.map(o => {
+      const cls = o.t === 'add' ? 'diff-add' : o.t === 'del' ? 'diff-del' : '';
+      const sign = o.t === 'add' ? '+' : o.t === 'del' ? '-' : ' ';
+      return `<div class="diff-line ${cls}"><span class="diff-ln">${o.a}</span><span class="diff-ln">${o.b}</span><span class="diff-sign">${sign}</span><span class="diff-txt">${escHtml(o.txt)}</span></div>`;
+    }).join('');
+  }
+
+  ['diffA', 'diffB', 'diffIgnSpace', 'diffIgnCase'].forEach(id => $('#' + id).addEventListener('input', computeDiff));
+  $('#diffSwap').addEventListener('click', () => { const t = $('#diffA').value; $('#diffA').value = $('#diffB').value; $('#diffB').value = t; computeDiff(); });
+  $('#diffCopy').addEventListener('click', () => copyText(unifiedText));
+  computeDiff();
+};
+
+/* 10. TIMESTAMP & DATE */
+TOOL_VIEWS.timestamp = root => {
+  root.innerHTML = `
+    <div class="card">
+      <div class="row-between">
+        <span class="card-title">Đồng hồ hệ thống trực tiếp</span>
+        <button class="btn btn-primary btn-sm" id="tsNowBtn">Lấy thời điểm hiện tại</button>
+      </div>
+      <div class="grid-3">
+        <div class="stat-box"><span class="stat-label">Unix (giây)</span><span class="stat-val" id="liveSec">—</span></div>
+        <div class="stat-box"><span class="stat-label">Unix (mili-giây)</span><span class="stat-val" id="liveMs">—</span></div>
+        <div class="stat-box"><span class="stat-label">Giờ Việt Nam (UTC+7)</span><span class="stat-val" id="liveVn" style="font-size:13px;">—</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Chuyển đổi Timestamp ↔ ISO ↔ Giờ Việt Nam</div>
+      <div class="grid-2">
+        <div>
+          <label class="field-label">Nhập Unix (s hoặc ms) hoặc chuỗi ISO 8601</label>
+          <input type="text" id="tsIn" class="mono" placeholder="VD: 1735689600 hoặc 2026-01-01T00:00:00Z">
+        </div>
+        <div>
+          <label class="field-label">Hoặc chọn Ngày & Giờ (UTC+7)</label>
+          <input type="datetime-local" id="tsPick" step="1">
+        </div>
+      </div>
+      <div class="grid-2" id="tsResults"></div>
+    </div>`;
+
+  function tick() {
+    const now = new Date();
+    const s = $('#liveSec'); if (!s) return;
+    s.textContent = Math.floor(now.getTime() / 1000);
+    $('#liveMs').textContent = now.getTime();
+    $('#liveVn').textContent = formatVNDate(now);
+  }
+
+  function renderDate(d) {
+    if (!d || isNaN(d.getTime())) {
+      $('#tsResults').innerHTML = `<div class="badge badge-err">✕ Định dạng thời gian không hợp lệ</div>`;
+      return;
+    }
+    const sec = Math.floor(d.getTime() / 1000);
+    const ms = d.getTime();
+    const iso = d.toISOString();
+    const vn = formatVNDate(d);
+    const rel = relativeTimeVN(ms);
+    const items = [
+      ['Giờ Việt Nam (UTC+7)', vn],
+      ['ISO 8601 (UTC)', iso],
+      ['Unix Timestamp (giây)', String(sec)],
+      ['Unix Timestamp (mili-giây)', String(ms)],
+      ['Khoảng cách tương đối', rel],
+      ['UTC String (RFC 2822)', d.toUTCString()]
+    ];
+    $('#tsResults').innerHTML = items.map(([k, v]) => `
+      <div class="stat-box" style="cursor:pointer;" data-cp="${escHtml(v)}" title="Nhấn để sao chép">
+        <span class="stat-label">${k}</span>
+        <span class="stat-val" style="font-size:13.5px;">${escHtml(v)}</span>
+      </div>`).join('');
+    $$('[data-cp]', $('#tsResults')).forEach(el => el.addEventListener('click', () => copyText(el.dataset.cp)));
+  }
+
+  function parseInput() {
+    const v = $('#tsIn').value.trim();
+    if (!v) return;
+    let d;
+    if (/^-?\d+$/.test(v)) {
+      const n = Number(v);
+      d = new Date(Math.abs(n) < 1e12 ? n * 1000 : n);
+    } else {
+      d = new Date(v);
+    }
+    if (!isNaN(d.getTime())) {
+      const vnIso = new Date(d.getTime() + 7 * 3600000).toISOString().slice(0, 19);
+      $('#tsPick').value = vnIso;
+    }
+    renderDate(d);
+  }
+
+  $('#tsIn').addEventListener('input', parseInput);
+  $('#tsPick').addEventListener('input', () => {
+    const v = $('#tsPick').value; if (!v) return;
+    const d = new Date(v + '+07:00');
+    $('#tsIn').value = Math.floor(d.getTime() / 1000);
+    renderDate(d);
+  });
+  $('#tsNowBtn').addEventListener('click', () => {
+    $('#tsIn').value = Math.floor(Date.now() / 1000);
+    parseInput();
+  });
+
+  $('#tsIn').value = Math.floor(Date.now() / 1000);
+  parseInput();
+  tick();
+  const iv = setInterval(tick, 1000);
+  return () => clearInterval(iv);
+};
+
+/* 11. IP / SUBNET CIDR CALCULATOR */
+TOOL_VIEWS.cidr = root => {
+  root.innerHTML = `
+    <div class="card">
+      <div class="row-between">
+        <span class="card-title">Nhập địa chỉ IPv4 & Prefix CIDR</span>
+        <div class="row">
+          ${['192.168.1.45/24', '10.0.15.200/16', '172.16.5.10/26', '192.168.10.5/30'].map(p => `<button class="btn btn-sm" data-cpre="${p}">${p}</button>`).join('')}
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="field-label">Địa chỉ IPv4 / CIDR</label>
+          <input type="text" id="cidrIn" class="mono" value="192.168.1.45/24" placeholder="VD: 192.168.1.1/24">
+        </div>
+        <div>
+          <label class="field-label">Prefix Length: /<span id="cidrPrefLbl">24</span></label>
+          <input type="range" id="cidrSlider" min="0" max="32" value="24" style="padding:8px 0;">
+        </div>
+      </div>
+      <div id="cidrErr" style="color:#fca5a5;font-size:12.5px;"></div>
+    </div>
+    <div class="grid-3" id="cidrStats"></div>
+    <div class="card">
+      <div class="card-title">Biểu diễn Nhị phân 32-bit (<span class="bit-net">Xanh = Phần mạng</span> • <span class="bit-host">Vàng = Phần Host</span>)</div>
+      <div id="cidrBin" class="code-out"></div>
+    </div>`;
+
+  const toIp = n => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.');
+  const toBinColored = (n, pfx) => {
+    const b = (n >>> 0).toString(2).padStart(32, '0');
+    let out = '';
+    for (let i = 0; i < 32; i++) {
+      if (i > 0 && i % 8 === 0) out += '.';
+      out += `<span class="${i < pfx ? 'bit-net' : 'bit-host'}">${b[i]}</span>`;
+    }
+    return out;
+  };
+  function ipScope(a, b) {
+    if (a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)) return 'Mạng nội bộ (Private RFC 1918)';
+    if (a === 127) return 'Loopback (Localhost)';
+    if (a === 169 && b === 254) return 'Link-Local (APIPA)';
+    if (a >= 224 && a <= 239) return 'Multicast (Lớp D)';
+    return 'IP Công cộng (Public)';
+  }
+
+  function calc() {
+    const raw = $('#cidrIn').value.trim();
+    $('#cidrErr').textContent = '';
+    const m = raw.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?:\/(\d{1,2}))?$/);
+    if (!m) { $('#cidrErr').textContent = '✕ Vui lòng nhập đúng định dạng IPv4/CIDR (VD: 192.168.1.45/24)'; return; }
+    const oct = [1,2,3,4].map(i => parseInt(m[i], 10));
+    const pfx = m[5] !== undefined ? parseInt(m[5], 10) : parseInt($('#cidrSlider').value, 10);
+    if (oct.some(o => o > 255) || pfx > 32) { $('#cidrErr').textContent = '✕ Giá trị Octet (0–255) hoặc Prefix (0–32) không hợp lệ'; return; }
+
+    $('#cidrSlider').value = pfx;
+    $('#cidrPrefLbl').textContent = pfx;
+
+    const ip = (((oct[0] << 24) | (oct[1] << 16) | (oct[2] << 8) | oct[3]) >>> 0);
+    const mask = pfx === 0 ? 0 : ((0xFFFFFFFF << (32 - pfx)) >>> 0);
+    const wild = (~mask) >>> 0;
+    const net = (ip & mask) >>> 0;
+    const bcast = (net | wild) >>> 0;
+    const total = Math.pow(2, 32 - pfx);
+    const usable = pfx === 32 ? 1 : pfx === 31 ? 2 : Math.max(0, total - 2);
+    const first = pfx >= 31 ? net : (net + 1) >>> 0;
+    const last = pfx >= 31 ? bcast : (bcast - 1) >>> 0;
+    const ipClass = oct[0] < 128 ? 'Lớp A' : oct[0] < 192 ? 'Lớp B' : oct[0] < 224 ? 'Lớp C' : oct[0] < 240 ? 'Lớp D' : 'Lớp E';
+
+    const rows = [
+      ['Địa chỉ Mạng (Network)', `${toIp(net)}/${pfx}`],
+      ['Địa chỉ Broadcast', toIp(bcast)],
+      ['Subnet Mask', toIp(mask)],
+      ['Wildcard Mask', toIp(wild)],
+      ['Host đầu tiên', toIp(first)],
+      ['Host cuối cùng', toIp(last)],
+      ['Host khả dụng', usable.toLocaleString('vi-VN')],
+      ['Tổng địa chỉ IP', total.toLocaleString('vi-VN')],
+      ['Phân loại', `${ipClass} • ${ipScope(oct[0], oct[1])}`]
+    ];
+    $('#cidrStats').innerHTML = rows.map(([k, v]) => `
+      <div class="stat-box" style="cursor:pointer;" data-cc="${escHtml(v)}">
+        <span class="stat-label">${k}</span>
+        <span class="stat-val" style="font-size:14px;">${escHtml(v)}</span>
+      </div>`).join('');
+    $$('[data-cc]', $('#cidrStats')).forEach(el => el.addEventListener('click', () => copyText(el.dataset.cc)));
+
+    $('#cidrBin').innerHTML = [
+      `IP Address : ${toBinColored(ip, pfx)}  (${toIp(ip)})`,
+      `Netmask    : ${toBinColored(mask, pfx)}  (${toIp(mask)})`,
+      `Network    : ${toBinColored(net, pfx)}  (${toIp(net)})`,
+      `Broadcast  : ${toBinColored(bcast, pfx)}  (${toIp(bcast)})`
+    ].join('\n');
+  }
+
+  $('#cidrIn').addEventListener('input', calc);
+  $('#cidrSlider').addEventListener('input', () => {
+    const pfx = $('#cidrSlider').value;
+    const base = $('#cidrIn').value.split('/')[0] || '192.168.1.1';
+    $('#cidrIn').value = `${base}/${pfx}`;
+    calc();
+  });
+  $$('[data-cpre]', root).forEach(b => b.addEventListener('click', () => { $('#cidrIn').value = b.dataset.cpre; calc(); }));
+  calc();
+};
+
+/* 12. UUID v4 & NANOID */
+TOOL_VIEWS.uuid = root => {
+  root.innerHTML = `
+    <div class="card">
+      <div class="grid-3">
+        <div>
+          <label class="field-label">Loại mã định danh</label>
+          <select id="idType">
+            <option value="uuid">UUID v4 (Chuẩn RFC 4122)</option>
+            <option value="nanoid">NanoID (URL-safe 21 ký tự)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Số lượng (1–50): <span id="idCntLbl">10</span></label>
+          <input type="range" id="idCnt" min="1" max="50" value="10" style="padding:8px 0;">
+        </div>
+        <div id="nanoLenWrap" style="display:none;">
+          <label class="field-label">Độ dài NanoID (6–64)</label>
+          <input type="number" id="nanoLen" min="6" max="64" value="21">
+        </div>
+      </div>
+      <div class="row-between">
+        <div class="row">
+          <label class="check-label"><input type="checkbox" id="idUpper"> Chữ HOA</label>
+          <label class="check-label"><input type="checkbox" id="idNoDash"> Bỏ dấu gạch ngang (-)</label>
+        </div>
+        <div class="row">
+          <button class="btn btn-primary btn-sm" id="idGenBtn">↻ Tạo mới</button>
+          <button class="btn btn-sm" id="idCopyAll">Sao chép tất cả</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Danh sách mã đã tạo (Nhấn vào từng dòng để sao chép lẻ)</div>
+      <div id="idList" style="display:flex;flex-direction:column;gap:5px;"></div>
+    </div>`;
+
+  const NANO_ALPHA = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz-';
+  let currentIds = [];
+
+  function genUuidV4() {
+    const b = crypto.getRandomValues(new Uint8Array(16));
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    const h = bytesToHex(b);
+    return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`;
+  }
+  function genNanoId(len) {
+    const b = crypto.getRandomValues(new Uint8Array(len));
+    let out = '';
+    for (let i = 0; i < len; i++) out += NANO_ALPHA[b[i] & 63];
+    return out;
+  }
+
+  function generate() {
+    const type = $('#idType').value;
+    const cnt = parseInt($('#idCnt').value, 10);
+    const upper = $('#idUpper').checked;
+    const noDash = $('#idNoDash').checked;
+    const nLen = Math.max(6, Math.min(64, parseInt($('#nanoLen').value, 10) || 21));
+    $('#idCntLbl').textContent = cnt;
+    $('#nanoLenWrap').style.display = type === 'nanoid' ? 'block' : 'none';
+
+    currentIds = [];
+    for (let i = 0; i < cnt; i++) {
+      let id = type === 'uuid' ? genUuidV4() : genNanoId(nLen);
+      if (noDash) id = id.replace(/-/g, '');
+      if (upper) id = id.toUpperCase();
+      currentIds.push(id);
+    }
+    $('#idList').innerHTML = currentIds.map((id, i) => `
+      <div style="display:flex;align-items:center;gap:10px;padding:7px 10px;background:var(--input);border:1px solid var(--border);border-radius:6px;cursor:pointer;" data-idval="${id}">
+        <span style="color:var(--text-muted);font-size:11.5px;min-width:22px;">${i + 1}.</span>
+        <code class="mono" style="flex:1;color:#7dd3fc;">${id}</code>
+        <span style="font-size:11px;color:var(--text-muted);">Chép</span>
+      </div>`).join('');
+    $$('[data-idval]', root).forEach(el => el.addEventListener('click', () => copyText(el.dataset.idval)));
+  }
+
+  ['idType', 'idCnt', 'idUpper', 'idNoDash', 'nanoLen'].forEach(id => $('#' + id).addEventListener('input', generate));
+  $('#idGenBtn').addEventListener('click', generate);
+  $('#idCopyAll').addEventListener('click', () => copyText(currentIds.join('\n'), `Đã sao chép ${currentIds.length} mã!`));
+  generate();
+};
+
+/* 13. URL & HTML ESCAPE */
+TOOL_VIEWS.escape = root => {
+  root.innerHTML = `
+    <div class="card">
+      <div class="row-between">
+        <span class="card-title">URL Encoder / Decoder & Phân tích Query String</span>
+        <div class="row">
+          <button class="btn btn-primary btn-sm" id="uEnc">encodeURIComponent</button>
+          <button class="btn btn-sm" id="uDec">decodeURIComponent</button>
+          <button class="btn btn-sm" id="uCopy">Sao chép kết quả</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div><label class="field-label">URL / Chuỗi đầu vào</label><textarea id="uIn" class="mono" rows="4">https://cho.krinvn.local:8443/tim-kiem?tu_khoa=Hộp%20Đồ%20IT&danh_muc=dev&offline=true#top</textarea></div>
+        <div><label class="field-label">Kết quả mã hóa / giải mã</label><textarea id="uOut" class="mono" rows="4" readonly></textarea></div>
+      </div>
+      <div id="uMeta" class="grid-4"></div>
+      <div class="table-wrap">
+        <table class="data-tbl">
+          <thead><tr><th>Tham số (Key)</th><th>Giá trị đã giải mã (Value)</th></tr></thead>
+          <tbody id="uQueryTbl"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row-between">
+        <span class="card-title">HTML Entities Escape / Unescape</span>
+        <div class="row">
+          <button class="btn btn-primary btn-sm" id="hEsc">Escape HTML →</button>
+          <button class="btn btn-sm" id="hUnesc">← Unescape HTML</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div><label class="field-label">HTML gốc</label><textarea id="hRaw" class="mono" rows="4"><div class="card" data-title="KRIN &amp; Friends">Xin chào &lt;Dev&gt;!</div></textarea></div>
+        <div><label class="field-label">HTML đã thoát ký tự (Escaped)</label><textarea id="hOut" class="mono" rows="4"></textarea></div>
+      </div>
+    </div>`;
+
+  function parseUrlInfo() {
+    const raw = $('#uIn').value.trim();
+    try {
+      const u = new URL(raw);
+      $('#uMeta').innerHTML = [
+        ['Giao thức', u.protocol], ['Tên miền', u.hostname + (u.port ? ':' + u.port : '')],
+        ['Đường dẫn', u.pathname], ['Hash', u.hash || '—']
+      ].map(([k, v]) => `<div class="stat-box"><span class="stat-label">${k}</span><span class="stat-val" style="font-size:12.5px;">${escHtml(v)}</span></div>`).join('');
+      const params = Array.from(u.searchParams.entries());
+      $('#uQueryTbl').innerHTML = params.length
+        ? params.map(([k, v]) => `<tr><td class="mono" style="color:#7dd3fc;">${escHtml(k)}</td><td class="mono">${escHtml(v)}</td></tr>`).join('')
+        : `<tr><td colspan="2" style="color:var(--text-muted);text-align:center;">Không có tham số Query String</td></tr>`;
+    } catch {
+      $('#uMeta').innerHTML = '';
+      $('#uQueryTbl').innerHTML = `<tr><td colspan="2" style="color:var(--text-muted);text-align:center;">Nhập URL đầy đủ (có http:// hoặc https://) để phân tích bảng Query</td></tr>`;
+    }
+  }
+
+  $('#uEnc').addEventListener('click', () => { $('#uOut').value = encodeURIComponent($('#uIn').value); });
+  $('#uDec').addEventListener('click', () => { try { $('#uOut').value = decodeURIComponent($('#uIn').value); } catch { $('#uOut').value = '✕ Chuỗi URL encoding không hợp lệ'; } });
+  $('#uCopy').addEventListener('click', () => copyText($('#uOut').value));
+  $('#uIn').addEventListener('input', () => { parseUrlInfo(); $('#uOut').value = encodeURIComponent($('#uIn').value); });
+
+  const doHtmlEsc = () => { $('#hOut').value = escHtml($('#hRaw').value); };
+  const doHtmlUnesc = () => {
+    const tmp = document.createElement('textarea');
+    tmp.innerHTML = $('#hOut').value;
+    $('#hRaw').value = tmp.value;
+  };
+  $('#hEsc').addEventListener('click', doHtmlEsc);
+  $('#hUnesc').addEventListener('click', doHtmlUnesc);
+  $('#hRaw').addEventListener('input', doHtmlEsc);
+  parseUrlInfo();
+  $('#uOut').value = encodeURIComponent($('#uIn').value);
+  doHtmlEsc();
+};
+
+/* 14. CSV <-> JSON CONVERTER */
+TOOL_VIEWS.csvjson = root => {
+  const sampleCsv = `id,ten_san_pham,danh_muc,gia_vnd,trang_thai\n1,"KRIN Hộp Đồ IT","Tiện ích",0,"Miễn phí"\n2,"KRIN Pixel Studio","Đồ họa",0,"Miễn phí"\n3,"Gói Theme ""Cyber Dark""",Giao diện,49000,"Phổ biến"`;
+
+  root.innerHTML = `
+    <div class="card">
+      <div class="row-between">
+        <div class="row">
+          <label class="field-label" style="margin:0;">Dấu phân cách:</label>
+          <select id="cjDelim" style="width:auto;">
+            <option value=",">Phẩy (,)</option>
+            <option value=";">Chấm phẩy (;)</option>
+            <option value="\t">Tab (\\t)</option>
+            <option value="|">Gạch đứng (|)</option>
+          </select>
+          <label class="check-label"><input type="checkbox" id="cjHeader" checked> Dòng đầu là tiêu đề</label>
+        </div>
+        <div class="row">
+          <button class="btn btn-primary btn-sm" id="cjToJson">CSV → JSON</button>
+          <button class="btn btn-success btn-sm" id="cjToCsv">← JSON → CSV</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div class="row-between" style="margin-bottom:5px;"><label class="field-label" style="margin:0;">CSV</label><button class="btn btn-sm" id="cjCopyCsv">Sao chép</button></div>
+          <textarea id="cjCsv" class="mono" rows="8">${escHtml(sampleCsv)}</textarea>
+        </div>
+        <div>
+          <div class="row-between" style="margin-bottom:5px;"><label class="field-label" style="margin:0;">JSON</label><button class="btn btn-sm" id="cjCopyJson">Sao chép</button></div>
+          <textarea id="cjJson" class="mono" rows="8"></textarea>
+        </div>
+      </div>
+      <div id="cjErr" style="color:#fca5a5;font-size:12.5px;"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Xem trước dạng bảng</div>
+      <div class="table-wrap" id="cjPreview"></div>
+    </div>`;
+
+  function parseCSV(text, delim) {
+    const rows = [];
+    let row = [], field = '', inQ = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inQ) {
+        if (ch === '"' && text[i + 1] === '"') { field += '"'; i++; }
+        else if (ch === '"') inQ = false;
+        else field += ch;
+      } else {
+        if (ch === '"') inQ = true;
+        else if (ch === delim) { row.push(field); field = ''; }
+        else if (ch === '\r' && text[i + 1] === '\n') { row.push(field); rows.push(row); row = []; field = ''; i++; }
+        else if (ch === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
+        else field += ch;
+      }
+    }
+    if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
+    return rows.filter(r => !(r.length === 1 && r[0] === ''));
+  }
+
+  function renderPreview(headers, dataRows) {
+    if (!dataRows.length) { $('#cjPreview').innerHTML = '<div style="padding:12px;color:var(--text-muted);">Chưa có dữ liệu</div>'; return; }
+    const th = headers.map(h => `<th>${escHtml(h)}</th>`).join('');
+    const tb = dataRows.slice(0, 100).map(r => `<tr>${headers.map((_, i) => `<td>${escHtml(r[i] ?? '')}</td>`).join('')}</tr>`).join('');
+    $('#cjPreview').innerHTML = `<table class="data-tbl"><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table>`;
+  }
+
+  function csvToJson() {
+    $('#cjErr').textContent = '';
+    const delim = $('#cjDelim').value;
+    const hasH = $('#cjHeader').checked;
+    const rows = parseCSV($('#cjCsv').value, delim);
+    if (!rows.length) { $('#cjJson').value = '[]'; renderPreview([], []); return; }
+    if (hasH) {
+      const headers = rows[0];
+      const objs = rows.slice(1).map(r => {
+        const o = {};
+        headers.forEach((h, i) => {
+          const v = r[i] ?? '';
+          o[h] = /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : v === 'true' ? true : v === 'false' ? false : v;
+        });
+        return o;
+      });
+      $('#cjJson').value = JSON.stringify(objs, null, 2);
+      renderPreview(headers, rows.slice(1));
+    } else {
+      $('#cjJson').value = JSON.stringify(rows, null, 2);
+      renderPreview(rows[0].map((_, i) => `Cột ${i + 1}`), rows);
+    }
+  }
+
+  function jsonToCsv() {
+    $('#cjErr').textContent = '';
+    const delim = $('#cjDelim').value;
+    const escCell = v => {
+      const s = v === null || v === undefined ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v);
+      return (s.includes(delim) || s.includes('"') || s.includes('\n')) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    try {
+      const data = JSON.parse($('#cjJson').value);
+      if (!Array.isArray(data) || !data.length) throw new Error('JSON phải là một mảng không rỗng');
+      if (typeof data[0] === 'object' && !Array.isArray(data[0])) {
+        const keys = Array.from(new Set(data.flatMap(o => Object.keys(o || {}))));
+        const lines = [keys.map(escCell).join(delim)];
+        const tableRows = [];
+        data.forEach(o => {
+          const r = keys.map(k => o?.[k] ?? '');
+          tableRows.push(r);
+          lines.push(r.map(escCell).join(delim));
+        });
+        $('#cjCsv').value = lines.join('\n');
+        renderPreview(keys, tableRows);
+      } else {
+        $('#cjCsv').value = data.map(r => (Array.isArray(r) ? r : [r]).map(escCell).join(delim)).join('\n');
+        renderPreview((data[0] || []).map((_, i) => `Cột ${i + 1}`), data);
+      }
+    } catch (e) { $('#cjErr').textContent = '✕ Lỗi JSON: ' + e.message; }
+  }
+
+  $('#cjToJson').addEventListener('click', csvToJson);
+  $('#cjToCsv').addEventListener('click', jsonToCsv);
+  $('#cjDelim').addEventListener('change', csvToJson);
+  $('#cjHeader').addEventListener('change', csvToJson);
+  $('#cjCopyCsv').addEventListener('click', () => copyText($('#cjCsv').value));
+  $('#cjCopyJson').addEventListener('click', () => copyText($('#cjJson').value));
+  csvToJson();
+};
+
+/* 15. WORD COUNTER & CASE CONVERTER */
+TOOL_VIEWS.text = root => {
+  root.innerHTML = `
+    <div class="grid-4" id="txtStats"></div>
+    <div class="card">
+      <div class="row-between">
+        <label class="field-label" style="margin:0;">Văn bản xử lý</label>
+        <div class="row">
+          <button class="btn btn-sm" id="txtCopy">Sao chép</button>
+          <button class="btn btn-sm" id="txtClear">Xóa</button>
+        </div>
+      </div>
+      <textarea id="txtIn" rows="8">Xin chào cộng đồng Chợ KRINVN!
+Đây là công cụ đếm từ, chuyển đổi kiểu chữ và bỏ dấu tiếng Việt cực nhanh.
+Bạn có thể biến đổi tiêu đề thành camelCase, snake_case hoặc URL slug chỉ bằng một cú nhấn.</textarea>
+      <div class="row">
+        <button class="btn btn-sm" data-tx="upper">IN HOA</button>
+        <button class="btn btn-sm" data-tx="lower">in thường</button>
+        <button class="btn btn-sm" data-tx="title">Title Case</button>
+        <button class="btn btn-sm" data-tx="camel">camelCase</button>
+        <button class="btn btn-sm" data-tx="pascal">PascalCase</button>
+        <button class="btn btn-sm" data-tx="snake">snake_case</button>
+        <button class="btn btn-sm" data-tx="kebab">kebab-case</button>
+        <button class="btn btn-primary btn-sm" data-tx="nodau">Bỏ dấu Tiếng Việt</button>
+        <button class="btn btn-sm" data-tx="slug">Tạo URL Slug</button>
+        <button class="btn btn-sm" data-tx="dedup">Xóa dòng trùng</button>
+        <button class="btn btn-sm" data-tx="trim">Xóa dòng trống</button>
+      </div>
+    </div>`;
+
+  function updateStats() {
+    const s = $('#txtIn').value;
+    const chars = s.length;
+    const noSpace = s.replace(/\s/g, '').length;
+    const words = s.trim() ? s.trim().split(/\s+/).length : 0;
+    const lines = s ? s.split('\n').length : 0;
+    const bytes = utf8ToBytes(s).length;
+    const readSec = Math.ceil((words / 200) * 60);
+    const readStr = readSec < 60 ? `${readSec} giây` : `${Math.floor(readSec / 60)}p ${readSec % 60}s`;
+    $('#txtStats').innerHTML = [
+      ['Ký tự (Không khoảng trắng)', `${chars} (${noSpace})`],
+      ['Số từ', String(words)],
+      ['Số dòng', String(lines)],
+      ['Đọc ước tính / Bytes', `${readStr} • ${bytes}B`]
+    ].map(([k, v]) => `<div class="stat-box"><span class="stat-label">${k}</span><span class="stat-val" style="font-size:15px;">${v}</span></div>`).join('');
+  }
+
+  function tokenize(s) {
+    return removeVNMarks(s).replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[^a-zA-Z0-9]+/g, ' ').trim().split(/\s+/).filter(Boolean);
+  }
+
+  $$('[data-tx]', root).forEach(b => b.addEventListener('click', () => {
+    const el = $('#txtIn');
+    const v = el.value;
+    const op = b.dataset.tx;
+    if (op === 'upper') el.value = v.toUpperCase();
+    else if (op === 'lower') el.value = v.toLowerCase();
+    else if (op === 'title') el.value = v.replace(/(^|[\s\n])(\S)/g, (_, sp, ch) => sp + ch.toUpperCase());
+    else if (op === 'nodau') el.value = removeVNMarks(v);
+    else if (op === 'slug') el.value = tokenize(v).map(w => w.toLowerCase()).join('-');
+    else if (op === 'camel') el.value = v.split('\n').map(l => { const w = tokenize(l); return w.map((x, i) => i ? x[0].toUpperCase() + x.slice(1).toLowerCase() : x.toLowerCase()).join(''); }).join('\n');
+    else if (op === 'pascal') el.value = v.split('\n').map(l => tokenize(l).map(x => x[0].toUpperCase() + x.slice(1).toLowerCase()).join('')).join('\n');
+    else if (op === 'snake') el.value = v.split('\n').map(l => tokenize(l).map(x => x.toLowerCase()).join('_')).join('\n');
+    else if (op === 'kebab') el.value = v.split('\n').map(l => tokenize(l).map(x => x.toLowerCase()).join('-')).join('\n');
+    else if (op === 'dedup') el.value = Array.from(new Set(v.split('\n'))).join('\n');
+    else if (op === 'trim') el.value = v.split('\n').filter(l => l.trim() !== '').join('\n');
+    updateStats();
+  }));
+
+  $('#txtIn').addEventListener('input', updateStats);
+  $('#txtCopy').addEventListener('click', () => copyText($('#txtIn').value));
+  $('#txtClear').addEventListener('click', () => { $('#txtIn').value = ''; updateStats(); });
+  updateStats();
+};
+
+/* 16. STRONG PASSWORD GENERATOR */
+TOOL_VIEWS.password = root => {
+  root.innerHTML = `
+    <div class="card">
+      <div class="grid-2">
+        <div>
+          <label class="field-label">Độ dài mật khẩu: <strong id="pwLenLbl" style="color:var(--accent);">20</strong> ký tự</label>
+          <input type="range" id="pwLen" min="8" max="128" value="20" style="padding:8px 0;">
+        </div>
+        <div>
+          <label class="field-label">Số lượng tạo hàng loạt: <strong id="pwCntLbl" style="color:var(--accent);">6</strong></label>
+          <input type="range" id="pwCnt" min="1" max="20" value="6" style="padding:8px 0;">
+        </div>
+      </div>
+      <div class="row">
+        <label class="check-label"><input type="checkbox" id="pwUp" checked> Chữ HOA (A-Z)</label>
+        <label class="check-label"><input type="checkbox" id="pwLo" checked> Chữ thường (a-z)</label>
+        <label class="check-label"><input type="checkbox" id="pwNum" checked> Số (0-9)</label>
+        <label class="check-label"><input type="checkbox" id="pwSym" checked> Ký tự đặc biệt (!@#$...)</label>
+        <label class="check-label"><input type="checkbox" id="pwNoAmb"> Bỏ ký tự dễ nhầm (0O1lI)</label>
+      </div>
+      <div class="row-between">
+        <div class="row">
+          <span class="badge" id="pwEntropy">Entropy: 0 bits</span>
+          <span class="badge" id="pwStrength">Độ mạnh</span>
+        </div>
+        <div class="row">
+          <button class="btn btn-primary btn-sm" id="pwGen">↻ Tạo mật khẩu</button>
+          <button class="btn btn-sm" id="pwCopyAll">Sao chép tất cả</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Danh sách mật khẩu an toàn (Nhấn từng dòng để sao chép)</div>
+      <div id="pwList" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </div>`;
+
+  let list = [];
+  function randInt(max) {
+    const limit = Math.floor(0x100000000 / max) * max;
+    const arr = new Uint32Array(1);
+    let r;
+    do { crypto.getRandomValues(arr); r = arr[0]; } while (r >= limit);
+    return r % max;
+  }
+
+  function generate() {
+    const len = parseInt($('#pwLen').value, 10);
+    const cnt = parseInt($('#pwCnt').value, 10);
+    $('#pwLenLbl').textContent = len;
+    $('#pwCntLbl').textContent = cnt;
+
+    const noAmb = $('#pwNoAmb').checked;
+    const filt = s => noAmb ? s.replace(/[0O1lI]/g, '') : s;
+    const sets = [];
+    if ($('#pwUp').checked) sets.push(filt('ABCDEFGHIJKLMNOPQRSTUVWXYZ'));
+    if ($('#pwLo').checked) sets.push(filt('abcdefghijklmnopqrstuvwxyz'));
+    if ($('#pwNum').checked) sets.push(filt('0123456789'));
+    if ($('#pwSym').checked) sets.push('!@#$%^&*()-_=+[]{};:,.?/');
+    if (!sets.length) { $('#pwList').innerHTML = '<span class="badge badge-err">Hãy chọn ít nhất 1 bộ ký tự</span>'; return; }
+
+    const pool = sets.join('');
+    const entropy = len * Math.log2(pool.length);
+    $('#pwEntropy').textContent = `Entropy: ${entropy.toFixed(1)} bits (tập ${pool.length} ký tự)`;
+    const st = $('#pwStrength');
+    if (entropy < 45) { st.className = 'badge badge-err'; st.textContent = 'Yếu'; }
+    else if (entropy < 70) { st.className = 'badge badge-warn'; st.textContent = 'Trung bình'; }
+    else if (entropy < 100) { st.className = 'badge badge-ok'; st.textContent = 'Mạnh'; }
+    else { st.className = 'badge badge-info'; st.textContent = 'Rất mạnh (Chuẩn quân sự)'; }
+
+    list = [];
+    for (let k = 0; k < cnt; k++) {
+      const chars = [];
+      sets.forEach(s => { if (chars.length < len) chars.push(s[randInt(s.length)]); });
+      while (chars.length < len) chars.push(pool[randInt(pool.length)]);
+      for (let i = chars.length - 1; i > 0; i--) {
+        const j = randInt(i + 1);
+        [chars[i], chars[j]] = [chars[j], chars[i]];
+      }
+      list.push(chars.join(''));
+    }
+
+    $('#pwList').innerHTML = list.map(p => `
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 11px;background:var(--input);border:1px solid var(--border);border-radius:7px;cursor:pointer;" data-pw="${escHtml(p)}">
+        <code class="mono" style="flex:1;color:#86efac;word-break:break-all;font-size:13.5px;">${escHtml(p)}</code>
+        <span style="font-size:11.5px;color:var(--text-muted);">Chép</span>
+      </div>`).join('');
+    $$('[data-pw]', root).forEach(el => el.addEventListener('click', () => copyText(el.dataset.pw)));
+  }
+
+  ['pwLen','pwCnt','pwUp','pwLo','pwNum','pwSym','pwNoAmb'].forEach(id => $('#' + id).addEventListener('input', generate));
+  $('#pwGen').addEventListener('click', generate);
+  $('#pwCopyAll').addEventListener('click', () => copyText(list.join('\n')));
+  generate();
+};
+
+/* 17. NUMBER BASE CONVERTER (BigInt) */
+TOOL_VIEWS.base = root => {
+  root.innerHTML = `
+    <div class="card">
+      <div class="row-between">
+        <span class="card-title">Chuyển đổi Hệ cơ số (Hỗ trợ số nguyên cực lớn BigInt)</span>
+        <span class="badge badge-info" id="baseBits">0 bit</span>
+      </div>
+      <div class="grid-2">
+        <div><label class="field-label">Thập phân (Decimal — Cơ số 10)</label><input type="text" id="b10" class="mono" value="20262026"></div>
+        <div><label class="field-label">Thập lục phân (Hex — Cơ số 16)</label><input type="text" id="b16" class="mono"></div>
+        <div><label class="field-label">Nhị phân (Binary — Cơ số 2)</label><input type="text" id="b2" class="mono"></div>
+        <div><label class="field-label">Bát phân (Octal — Cơ số 8)</label><input type="text" id="b8" class="mono"></div>
+      </div>
+      <div class="row">
+        <label class="field-label" style="margin:0;">Cơ số tùy chỉnh (2–36):</label>
+        <input type="number" id="bCustRadix" min="2" max="36" value="36" style="width:76px;">
+        <input type="text" id="bCustVal" class="mono" style="flex:1;">
+      </div>
+      <div id="baseErr" style="color:#fca5a5;font-size:12.5px;"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Phân nhóm Nibble 4-bit</div>
+      <div id="baseNibbles" class="code-out"></div>
+    </div>`;
+
+  function parseBigIntBase(str, radix) {
+    let s = str.trim().replace(/[\s_]/g, '').toLowerCase();
+    if (!s) return null;
+    let neg = false;
+    if (s.startsWith('-')) { neg = true; s = s.slice(1); }
+    if (radix === 16 && s.startsWith('0x')) s = s.slice(2);
+    if (radix === 2 && s.startsWith('0b')) s = s.slice(2);
+    if (radix === 8 && s.startsWith('0o')) s = s.slice(2);
+    if (!s) return null;
+    const digits = '0123456789abcdefghijklmnopqrstuvwxyz'.slice(0, radix);
+    let val = 0n;
+    const br = BigInt(radix);
+    for (const ch of s) {
+      const idx = digits.indexOf(ch);
+      if (idx < 0) throw new Error(`Ký tự '${ch}' không thuộc cơ số ${radix}`);
+      val = val * br + BigInt(idx);
+    }
+    return neg ? -val : val;
+  }
+
+  function syncFrom(sourceId, radix) {
+    $('#baseErr').textContent = '';
+    try {
+      const val = parseBigIntBase($('#' + sourceId).value, radix);
+      if (val === null) return;
+      const cr = Math.max(2, Math.min(36, parseInt($('#bCustRadix').value, 10) || 36));
+      if (sourceId !== 'b10') $('#b10').value = val.toString(10);
+      if (sourceId !== 'b16') $('#b16').value = val.toString(16).toUpperCase();
+      if (sourceId !== 'b2') $('#b2').value = val.toString(2);
+      if (sourceId !== 'b8') $('#b8').value = val.toString(8);
+      if (sourceId !== 'bCustVal') $('#bCustVal').value = val.toString(cr).toUpperCase();
+      const absBin = (val < 0n ? -val : val).toString(2);
+      $('#baseBits').textContent = `${absBin.length} bit (${Math.ceil(absBin.length / 8)} byte)`;
+      const padded = absBin.padStart(Math.ceil(absBin.length / 4) * 4, '0');
+      $('#baseNibbles').textContent = (val < 0n ? '- ' : '') + padded.match(/.{1,4}/g).join(' ');
+    } catch (e) {
+      $('#baseErr').textContent = '✕ ' + e.message;
+    }
+  }
+
+  $('#b10').addEventListener('input', () => syncFrom('b10', 10));
+  $('#b16').addEventListener('input', () => syncFrom('b16', 16));
+  $('#b2').addEventListener('input', () => syncFrom('b2', 2));
+  $('#b8').addEventListener('input', () => syncFrom('b8', 8));
+  $('#bCustVal').addEventListener('input', () => syncFrom('bCustVal', Math.max(2, Math.min(36, parseInt($('#bCustRadix').value, 10) || 36))));
+  $('#bCustRadix').addEventListener('input', () => syncFrom('b10', 10));
+  syncFrom('b10', 10);
+};
+
+/* 18. CRON EXPRESSION EXPLAINER */
+TOOL_VIEWS.cron = root => {
+  const presets = [
+    ['Mỗi 5 phút', '*/5 * * * *'],
+    ['08:30 Thứ 2–Thứ 6', '30 8 * * 1-5'],
+    ['00:00 mỗi ngày', '0 0 * * *'],
+    ['09:00 ngày 1 & 15', '0 9 1,15 * *'],
+    ['23:00 Chủ Nhật', '0 23 * * 0']
+  ];
+
+  root.innerHTML = `
+    <div class="card">
+      <div class="row">
+        <span style="font-size:12px;color:var(--text-dim);font-weight:600;">Mẫu nhanh:</span>
+        ${presets.map(([n, v]) => `<button class="btn btn-sm" data-crp="${v}">${n}</button>`).join('')}
+      </div>
+      <div>
+        <label class="field-label">Biểu thức Cron 5 trường (Phút • Giờ • Ngày • Tháng • Thứ)</label>
+        <input type="text" id="cronIn" class="mono" style="font-size:16px;font-weight:700;color:#7dd3fc;" value="30 8 * * 1-5">
+      </div>
+      <div id="cronDesc" style="padding:12px 14px;border-radius:8px;background:var(--accent-bg);border:1px solid rgba(56,189,248,.35);color:#fff;font-size:14.5px;font-weight:600;"></div>
+      <div class="grid-3" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));" id="cronFields"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">5 thời điểm chạy tiếp theo (Giờ Việt Nam UTC+7)</div>
+      <div id="cronNext" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </div>`;
+
+  const DOW_VN = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+  const MON_NAMES = { JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,JUL:7,AUG:8,SEP:9,OCT:10,NOV:11,DEC:12 };
+  const DOW_NAMES = { SUN:0,MON:1,TUE:2,WED:3,THU:4,FRI:5,SAT:6 };
+
+  function parseField(str, min, max, nameMap) {
+    let s = str.toUpperCase();
+    if (nameMap) Object.entries(nameMap).forEach(([k, v]) => { s = s.replace(new RegExp('\\b' + k + '\\b', 'g'), String(v)); });
+    const set = new Set();
+    for (const part of s.split(',')) {
+      const [range, stepStr] = part.split('/');
+      const step = stepStr ? parseInt(stepStr, 10) : 1;
+      if (!step || step < 1) throw new Error(`Bước nhảy không hợp lệ: ${part}`);
+      let start, end;
+      if (range === '*') { start = min; end = max; }
+      else if (range.includes('-')) {
+        const [a, b] = range.split('-').map(n => parseInt(n, 10));
+        start = a; end = b;
+      } else {
+        start = parseInt(range, 10);
+        end = stepStr ? max : start;
+      }
+      if (isNaN(start) || isNaN(end) || start < min || end > max || start > end) throw new Error(`Giá trị không hợp lệ: ${part}`);
+      for (let v = start; v <= end; v += step) set.add(v === 7 && max === 7 ? 0 : v);
+    }
+    return set;
+  }
+
+  function explainField(raw, unit, names) {
+    if (raw === '*') return `mọi ${unit}`;
+    if (raw.startsWith('*/')) return `mỗi ${raw.slice(2)} ${unit}`;
+    if (names) {
+      return raw.split(',').map(p => p.includes('-') ? p.split('-').map(x => names[parseInt(x,10) % 7] || x).join(' đến ') : (names[parseInt(p,10) % 7] || p)).join(', ');
+    }
+    return raw;
+  }
+
+  function evaluate() {
+    const parts = $('#cronIn').value.trim().split(/\s+/);
+    if (parts.length !== 5) {
+      $('#cronDesc').textContent = '✕ Biểu thức Cron cần đúng 5 trường cách nhau bởi dấu cách.';
+      $('#cronNext').innerHTML = ''; return;
+    }
+    try {
+      const [fMin, fHr, fDom, fMon, fDow] = parts;
+      const sMin = parseField(fMin, 0, 59);
+      const sHr = parseField(fHr, 0, 23);
+      const sDom = parseField(fDom, 1, 31);
+      const sMon = parseField(fMon, 1, 12, MON_NAMES);
+      const sDow = parseField(fDow, 0, 7, DOW_NAMES);
+
+      // Human VN description
+      const pieces = [];
+      if (fMin.startsWith('*/') && fHr === '*') pieces.push(`Chạy mỗi ${fMin.slice(2)} phút`);
+      else if (fMin === '*' && fHr === '*') pieces.push('Chạy mỗi phút');
+      else if (/^\d+$/.test(fMin) && /^\d+$/.test(fHr)) pieces.push(`Chạy vào lúc ${fHr.padStart(2,'0')}:${fMin.padStart(2,'0')}`);
+      else pieces.push(`Chạy tại phút ${explainField(fMin, 'phút')}, giờ ${explainField(fHr, 'giờ')}`);
+
+      if (fDom !== '*') pieces.push(`vào ngày ${fDom} trong tháng`);
+      if (fMon !== '*') pieces.push(`tháng ${fMon}`);
+      if (fDow !== '*') pieces.push(`vào ${explainField(fDow, 'thứ', DOW_VN)}`);
+      else if (fDom === '*') pieces.push('hàng ngày');
+
+      $('#cronDesc').textContent = '⏰ ' + pieces.join(', ') + '.';
+      const labels = [['Phút', fMin], ['Giờ', fHr], ['Ngày', fDom], ['Tháng', fMon], ['Thứ (0=CN)', fDow]];
+      $('#cronFields').innerHTML = labels.map(([l, v]) => `<div class="stat-box"><span class="stat-label">${l}</span><span class="stat-val" style="font-size:15px;">${escHtml(v)}</span></div>`).join('');
+
+      // Next 5 runs (in UTC+7 wall clock)
+      const runs = [];
+      const cur = new Date(Date.now() + 7 * 3600000);
+      cur.setUTCSeconds(0, 0);
+      cur.setUTCMinutes(cur.getUTCMinutes() + 1);
+      const domStar = fDom === '*', dowStar = fDow === '*';
+      let steps = 0;
+      while (runs.length < 5 && steps++ < 525600) {
+        const mon = cur.getUTCMonth() + 1;
+        if (!sMon.has(mon)) { cur.setUTCMonth(cur.getUTCMonth() + 1, 1); cur.setUTCHours(0, 0, 0, 0); continue; }
+        const dom = cur.getUTCDate(), dow = cur.getUTCDay();
+        const dayOk = (!domStar && !dowStar) ? (sDom.has(dom) || sDow.has(dow)) : (sDom.has(dom) && sDow.has(dow));
+        if (!dayOk) { cur.setUTCDate(cur.getUTCDate() + 1); cur.setUTCHours(0, 0, 0, 0); continue; }
+        if (!sHr.has(cur.getUTCHours())) { cur.setUTCHours(cur.getUTCHours() + 1, 0, 0, 0); continue; }
+        if (!sMin.has(cur.getUTCMinutes())) { cur.setUTCMinutes(cur.getUTCMinutes() + 1, 0, 0); continue; }
+        runs.push(new Date(cur.getTime() - 7 * 3600000));
+        cur.setUTCMinutes(cur.getUTCMinutes() + 1, 0, 0);
+      }
+
+      $('#cronNext').innerHTML = runs.length
+        ? runs.map((d, i) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 11px;background:var(--input);border:1px solid var(--border);border-radius:7px;flex-wrap:wrap;gap:6px;">
+            <span class="mono" style="color:#fff;"><strong>#${i + 1}</strong> &nbsp; ${formatVNDate(d)}</span>
+            <span class="badge badge-info">${relativeTimeVN(d.getTime())}</span>
+          </div>`).join('')
+        : '<span class="badge badge-warn">Không tìm thấy lịch chạy trong 1 năm tới</span>';
+    } catch (e) {
+      $('#cronDesc').textContent = '✕ Lỗi Cron: ' + e.message;
+      $('#cronNext').innerHTML = '';
+    }
+  }
+
+  $('#cronIn').addEventListener('input', evaluate);
+  $$('[data-crp]', root).forEach(b => b.addEventListener('click', () => { $('#cronIn').value = b.dataset.crp; evaluate(); }));
+  evaluate();
+};
+
+/* 19. DATA & NETWORK UNIT CONVERTER */
+TOOL_VIEWS.units = root => {
+  root.innerHTML = `
+    <div class="card">
+      <div class="row-between">
+        <span class="card-title">Đổi Đơn vị Dung lượng Dữ liệu</span>
+        <label class="check-label"><input type="checkbox" id="uBin" checked> Chuẩn Nhị phân (1 KB = 1024 B)</label>
+      </div>
+      <div class="grid-2">
+        <div><label class="field-label">Giá trị</label><input type="number" id="uVal" value="1" min="0" step="any" class="mono"></div>
+        <div>
+          <label class="field-label">Đơn vị đầu vào</label>
+          <select id="uUnit">
+            <option value="bit">Bit (b)</option>
+            <option value="B">Byte (B)</option>
+            <option value="KB">Kilobyte (KB / KiB)</option>
+            <option value="MB">Megabyte (MB / MiB)</option>
+            <option value="GB" selected>Gigabyte (GB / GiB)</option>
+            <option value="TB">Terabyte (TB / TiB)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-3" id="uSizeGrid"></div>
+    </div>
+    <div class="card">
+      <div class="row-between">
+        <span class="card-title">Tính Tốc độ Mạng (Mbps ↔ MB/s) & Thời gian tải tệp</span>
+        <div class="row">
+          ${[['4G 50Mbps', 50], ['Wi-Fi 150Mbps', 150], ['Cáp quang 300Mbps', 300], ['1 Gbps', 1000]].map(([n, s]) => `<button class="btn btn-sm" data-spd="${s}">${n}</button>`).join('')}
+        </div>
+      </div>
+      <div class="grid-3">
+        <div><label class="field-label">Dung lượng tệp</label><input type="number" id="dlSize" value="10" min="0" step="any" class="mono"></div>
+        <div>
+          <label class="field-label">Đơn vị tệp</label>
+          <select id="dlUnit"><option value="MB">MB</option><option value="GB" selected>GB</option><option value="TB">TB</option></select>
+        </div>
+        <div><label class="field-label">Băng thông mạng (Mbps)</label><input type="number" id="dlMbps" value="300" min="0.1" step="any" class="mono"></div>
+      </div>
+      <div class="grid-3" id="dlStats"></div>
+    </div>`;
+
+  function fmtNum(n) {
+    if (n === 0) return '0';
+    if (n >= 1e9 || n < 1e-4) return n.toExponential(4);
+    return Number(n.toFixed(6)).toLocaleString('en-US', { maximumFractionDigits: 6 });
+  }
+
+  function updateUnits() {
+    const val = parseFloat($('#uVal').value) || 0;
+    const unit = $('#uUnit').value;
+    const k = $('#uBin').checked ? 1024 : 1000;
+    const mult = { bit: 1/8, B: 1, KB: k, MB: k**2, GB: k**3, TB: k**4 };
+    const bytes = val * mult[unit];
+    const lbls = $('#uBin').checked
+      ? [['Bit', bytes * 8], ['Byte', bytes], ['KiB', bytes / k], ['MiB', bytes / k**2], ['GiB', bytes / k**3], ['TiB', bytes / k**4]]
+      : [['Bit', bytes * 8], ['Byte', bytes], ['KB', bytes / k], ['MB', bytes / k**2], ['GB', bytes / k**3], ['TB', bytes / k**4]];
+    $('#uSizeGrid').innerHTML = lbls.map(([l, v]) => `<div class="stat-box"><span class="stat-label">${l}</span><span class="stat-val" style="font-size:14px;">${fmtNum(v)}</span></div>`).join('');
+  }
+
+  function updateDl() {
+    const sz = parseFloat($('#dlSize').value) || 0;
+    const u = $('#dlUnit').value;
+    const mbps = Math.max(0.001, parseFloat($('#dlMbps').value) || 1);
+    const mbs = mbps / 8;
+    const bytes = sz * (u === 'MB' ? 1024**2 : u === 'GB' ? 1024**3 : 1024**4);
+    const sec = (bytes * 8) / (mbps * 1e6);
+    const fmtDur = s => {
+      if (s < 1) return `${(s * 1000).toFixed(0)} ms`;
+      const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), r = Math.floor(s % 60);
+      return [d && `${d} ngày`, h && `${h} giờ`, m && `${m} phút`, `${r} giây`].filter(Boolean).join(' ');
+    };
+    $('#dlStats').innerHTML = `
+      <div class="stat-box"><span class="stat-label">Tốc độ thực tế (MB/s)</span><span class="stat-val" style="color:#7dd3fc;">${mbs.toFixed(2)} MB/s</span></div>
+      <div class="stat-box"><span class="stat-label">Tốc độ (KB/s)</span><span class="stat-val">${(mbs * 1024).toFixed(0)} KB/s</span></div>
+      <div class="stat-box"><span class="stat-label">Thời gian tải ước tính</span><span class="stat-val" style="color:#86efac;font-size:15px;">${fmtDur(sec)}</span></div>`;
+  }
+
+  ['uVal', 'uUnit', 'uBin'].forEach(id => $('#' + id).addEventListener('input', updateUnits));
+  ['dlSize', 'dlUnit', 'dlMbps'].forEach(id => $('#' + id).addEventListener('input', updateDl));
+  $$('[data-spd]', root).forEach(b => b.addEventListener('click', () => { $('#dlMbps').value = b.dataset.spd; updateDl(); }));
+  updateUnits();
+  updateDl();
+};
+
+/* 20. MARKDOWN PREVIEW */
+TOOL_VIEWS.markdown = root => {
+  const sampleMd = `# KRIN Hộp Đồ IT ⚡
+
+Chào mừng đến với trình **Xem trước Markdown** 100% offline của *Chợ KRINVN*.
+
+## Tính năng nổi bật
+- Hỗ trợ **in đậm**, *in nghiêng*, ~~gạch ngang~~ và \`inline code\`
+- [x] Hoạt động hoàn toàn không cần Internet
+- [x] Sao chép mã HTML sạch tức thì
+
+> "Công cụ tốt giúp lập trình viên tiết kiệm hàng giờ mỗi tuần."
+
+\`\`\`js
+const krin = { status: "100% Offline", tools: 20 };
+console.log("Sẵn sàng:", krin);
+\`\`\`
+
+| Công cụ | Danh mục | Trạng thái |
+| --- | --- | --- |
+| JSON Format | Dữ liệu | Hoạt động |
+| AES-256-GCM | Bảo mật | Hoạt động |
+| Tạo Mã QR | Tiện ích | Hoạt động |`;
+
+  root.innerHTML = `
+    <div class="card">
+      <div class="row-between">
+        <span class="card-title">Trình soạn thảo & Xem trước Markdown trực tiếp</span>
+        <div class="row">
+          <button class="btn btn-primary btn-sm" id="mdCopyHtml">Sao chép HTML</button>
+          <button class="btn btn-sm" id="mdDlHtml">Tải .html</button>
+          <button class="btn btn-sm" id="mdToggleSrc">Xem mã HTML</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="field-label">Markdown</label>
+          <textarea id="mdIn" class="mono" rows="16">${escHtml(sampleMd)}</textarea>
+        </div>
+        <div>
+          <label class="field-label" id="mdRightLbl">Xem trước (Rendered Preview)</label>
+          <div id="mdPrev" class="md-preview"></div>
+          <pre id="mdSrc" class="code-out" style="display:none;min-height:336px;"></pre>
+        </div>
+      </div>
+    </div>`;
+
+  function parseMarkdown(md) {
+    const codeBlocks = [];
+    let s = md.replace(/\r\n/g, '\n').replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
+      const idx = codeBlocks.length;
+      codeBlocks.push(`<pre><code class="lang-${escHtml(lang)}">${escHtml(code.replace(/\n$/, ''))}</code></pre>`);
+      return `@@CODEBLOCK_${idx}@@`;
+    });
+
+    const inline = txt => escHtml(txt)
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+      .replace(/~~([^~]+)~~/g, '<del>$1</del>')
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+
+    const lines = s.split('\n');
+    const out = [];
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i];
+      if (!line.trim()) { i++; continue; }
+      const cbMatch = line.trim().match(/^@@CODEBLOCK_(\d+)@@$/);
+      if (cbMatch) { out.push(codeBlocks[Number(cbMatch[1])]); i++; continue; }
+      if (/^---+$/.test(line.trim())) { out.push('<hr>'); i++; continue; }
+      const h = line.match(/^(#{1,6})\s+(.*)$/);
+      if (h) { out.push(`<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`); i++; continue; }
+      if (line.startsWith('>')) {
+        const bq = [];
+        while (i < lines.length && lines[i].startsWith('>')) { bq.push(inline(lines[i].replace(/^>\s?/, ''))); i++; }
+        out.push(`<blockquote>${bq.join('<br>')}</blockquote>`); continue;
+      }
+      // Table
+      if (line.includes('|') && i + 1 < lines.length && /^\|?[\s:-]+\|/.test(lines[i + 1])) {
+        const splitRow = r => r.replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+        const headers = splitRow(line);
+        i += 2;
+        const rows = [];
+        while (i < lines.length && lines[i].includes('|') && lines[i].trim()) { rows.push(splitRow(lines[i])); i++; }
+        out.push(`<table><thead><tr>${headers.map(c => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`);
+        continue;
+      }
+      // Lists
+      if (/^\s*[-*+]\s+/.test(line)) {
+        const items = [];
+        while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
+          let t = lines[i].replace(/^\s*[-*+]\s+/, '');
+          if (t.startsWith('[x] ') || t.startsWith('[X] ')) t = '☑ ' + inline(t.slice(4));
+          else if (t.startsWith('[ ] ')) t = '☐ ' + inline(t.slice(4));
+          else t = inline(t);
+          items.push(`<li>${t}</li>`); i++;
+        }
+        out.push(`<ul>${items.join('')}</ul>`); continue;
+      }
+      if (/^\s*\d+\.\s+/.test(line)) {
+        const items = [];
+        while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+          items.push(`<li>${inline(lines[i].replace(/^\s*\d+\.\s+/, ''))}</li>`); i++;
+        }
+        out.push(`<ol>${items.join('')}</ol>`); continue;
+      }
+      const pLines = [];
+      while (i < lines.length && lines[i].trim() && !/^(#{1,6}\s|>|[-*+]\s|\d+\.\s|---+|@@CODEBLOCK_)/.test(lines[i])) {
+        pLines.push(inline(lines[i])); i++;
+      }
+      out.push(`<p>${pLines.join('<br>')}</p>`);
+    }
+    return out.join('\n');
+  }
+
+  let showSrc = false, lastHtml = '';
+  function update() {
+    lastHtml = parseMarkdown($('#mdIn').value);
+    $('#mdPrev').innerHTML = lastHtml;
+    $('#mdSrc').textContent = lastHtml;
+  }
+  $('#mdIn').addEventListener('input', update);
+  $('#mdCopyHtml').addEventListener('click', () => copyText(lastHtml, 'Đã sao chép mã HTML!'));
+  $('#mdDlHtml').addEventListener('click', () => downloadBlob(new Blob([`<!DOCTYPE html><meta charset="utf-8"><style>body{font-family:sans-serif;max-width:780px;margin:24px auto;padding:0 16px;line-height:1.6;}</style>${lastHtml}`], { type: 'text/html' }), 'markdown-preview.html'));
+  $('#mdToggleSrc').addEventListener('click', () => {
+    showSrc = !showSrc;
+    $('#mdPrev').style.display = showSrc ? 'none' : 'block';
+    $('#mdSrc').style.display = showSrc ? 'block' : 'none';
+    $('#mdRightLbl').textContent = showSrc ? 'Mã nguồn HTML' : 'Xem trước (Rendered Preview)';
+    $('#mdToggleSrc').textContent = showSrc ? 'Xem trực quan' : 'Xem mã HTML';
+  });
+  update();
+};
+
+/* ==================== GLOBAL EVENTS & INIT ==================== */
+$('#menuBtn').addEventListener('click', openDrawer);
+$('#drawerBackdrop').addEventListener('click', closeDrawer);
+$('#favTopBtn').addEventListener('click', () => toggleFavorite(activeToolId));
+$('#searchInput').addEventListener('input', e => {
+  searchQuery = e.target.value;
+  renderSidebar();
+});
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    if (window.innerWidth <= 860) openDrawer();
+    $('#searchInput').focus();
+    $('#searchInput').select();
+  } else if (e.key === 'Escape') {
+    closeDrawer();
+  }
+});
+
+renderCatPills();
+renderSidebar();
+selectTool(activeToolId);
+})();
+</script>
+</body>
+</html>
