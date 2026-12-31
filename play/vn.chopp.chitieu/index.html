@@ -1,0 +1,2735 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>KRIN Chi Tiêu — Quản Lý Tài Chính Cá Nhân Offline</title>
+<style>
+:root {
+  --bg: #0b0f17;
+  --bg-elev: #121826;
+  --bg-card: #151d2e;
+  --bg-hover: #1c263b;
+  --bg-input: #0e1420;
+  --border: #232f46;
+  --border-strong: #31415f;
+  --text: #f1f5f9;
+  --text-sec: #94a3b8;
+  --text-muted: #64748b;
+  --primary: #10b981;
+  --primary-soft: rgba(16, 185, 129, 0.14);
+  --primary-hover: #059669;
+  --danger: #f43f5e;
+  --danger-soft: rgba(244, 63, 94, 0.14);
+  --warning: #f59e0b;
+  --warning-soft: rgba(245, 158, 11, 0.15);
+  --info: #38bdf8;
+  --info-soft: rgba(56, 189, 248, 0.14);
+  --accent: #8b5cf6;
+  --accent-soft: rgba(139, 92, 246, 0.15);
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --sidebar-w: 256px;
+  --bottom-nav-h: 64px;
+}
+
+[data-theme="light"] {
+  --bg: #f1f5f9;
+  --bg-elev: #ffffff;
+  --bg-card: #ffffff;
+  --bg-hover: #f8fafc;
+  --bg-input: #f8fafc;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text: #0f172a;
+  --text-sec: #475569;
+  --text-muted: #64748b;
+  --primary: #059669;
+  --primary-soft: rgba(5, 150, 105, 0.12);
+  --primary-hover: #047857;
+  --danger: #e11d48;
+  --danger-soft: rgba(225, 29, 72, 0.11);
+  --warning: #d97706;
+  --warning-soft: rgba(217, 119, 6, 0.13);
+  --info: #0284c7;
+  --info-soft: rgba(2, 132, 199, 0.12);
+  --accent: #7c3aed;
+  --accent-soft: rgba(124, 58, 237, 0.12);
+  --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+  --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+.num { font-variant-numeric: tabular-nums; }
+
+button, input, select, textarea {
+  font-family: inherit;
+  color: inherit;
+  outline: none;
+}
+
+button { cursor: pointer; border: none; background: none; }
+
+/* Layout Shell */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+}
+
+/* Sidebar (Desktop) */
+.sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  background: var(--bg-elev);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 18px 14px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 40;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 4px 8px 16px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+
+.brand-logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #10b981, #0ea5e9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 800;
+  font-size: 17px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+}
+
+.brand-title { font-weight: 800; font-size: 16px; letter-spacing: -0.2px; }
+.brand-sub { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+
+.btn-primary {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #fff;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.12s, filter 0.15s, box-shadow 0.15s;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+}
+.btn-primary:hover { filter: brightness(1.07); }
+.btn-primary:active { transform: scale(0.98); }
+
+.btn-sec {
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-weight: 600;
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: background 0.15s, border-color 0.15s;
+}
+.btn-sec:hover { border-color: var(--border-strong); background: var(--border); }
+
+.btn-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid rgba(244, 63, 94, 0.3);
+  font-weight: 600;
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.btn-danger:hover { background: var(--danger); color: #fff; }
+
+.btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 8px; }
+.btn-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  color: var(--text-sec);
+  transition: all 0.15s;
+}
+.btn-icon:hover { color: var(--text); border-color: var(--border-strong); }
+
+.sidebar-cta { width: 100%; margin-bottom: 14px; padding: 11px 14px; font-size: 14px; }
+
+.nav-list { display: flex; flex-direction: column; gap: 4px; flex: 1; overflow-y: auto; }
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: var(--text-sec);
+  font-weight: 600;
+  font-size: 13.5px;
+  transition: background 0.15s, color 0.15s;
+  text-align: left;
+  width: 100%;
+}
+.nav-item:hover { background: var(--bg-hover); color: var(--text); }
+.nav-item.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+.sidebar-footer {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.networth-pill {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 10px 12px;
+}
+.networth-pill-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+.networth-pill-val { font-size: 16px; font-weight: 800; color: var(--primary); margin-top: 2px; }
+
+/* Main Content */
+.main-wrap {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.mobile-brand { display: none; align-items: center; gap: 8px; }
+.page-title { font-size: 19px; font-weight: 800; letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.month-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 3px;
+}
+.month-picker button {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-sec);
+  font-weight: 700;
+}
+.month-picker button:hover { background: var(--bg-hover); color: var(--text); }
+.month-label {
+  padding: 0 10px;
+  font-weight: 700;
+  font-size: 13px;
+  min-width: 112px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+.content {
+  padding: 20px 24px 36px;
+  max-width: 1360px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Cards & Grids */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.card-title { font-size: 15px; font-weight: 700; letter-spacing: -0.2px; }
+.card-sub { font-size: 12px; color: var(--text-muted); }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.kpi-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--kpi-accent, var(--primary));
+}
+.kpi-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.kpi-label { font-size: 12.5px; color: var(--text-sec); font-weight: 600; }
+.kpi-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: var(--bg-hover);
+  color: var(--text-sec);
+}
+.kpi-val { font-size: 21px; font-weight: 800; letter-spacing: -0.4px; line-height: 1.2; }
+.kpi-meta { font-size: 11.5px; color: var(--text-muted); margin-top: 6px; }
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.grid-12 {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+/* Progress Bar */
+.progress-track {
+  width: 100%;
+  height: 10px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.35s ease, background 0.25s ease;
+}
+.fill-green { background: linear-gradient(90deg, #10b981, #34d399); }
+.fill-yellow { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+.fill-red { background: linear-gradient(90deg, #f43f5e, #fb7185); }
+.fill-blue { background: linear-gradient(90deg, #0ea5e9, #38bdf8); }
+.fill-violet { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+
+/* Charts */
+.chart-wrap { position: relative; width: 100%; }
+.chart-canvas { display: block; width: 100%; }
+.donut-layout {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.donut-box { position: relative; width: 185px; height: 185px; flex-shrink: 0; }
+.donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
+  padding: 16px;
+}
+.donut-center-label { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+.donut-center-val { font-size: 15px; font-weight: 800; margin-top: 2px; }
+.legend-list { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; max-height: 205px; overflow-y: auto; }
+.legend-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; }
+.legend-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.legend-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-sec); font-weight: 500; }
+.legend-right { text-align: right; flex-shrink: 0; font-weight: 700; }
+.legend-pct { font-size: 11px; color: var(--text-muted); margin-left: 4px; font-weight: 500; }
+
+/* Transaction List */
+.tx-list { display: flex; flex-direction: column; gap: 8px; }
+.tx-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 13px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: border-color 0.15s, background 0.15s;
+}
+.tx-row:hover { border-color: var(--border-strong); background: var(--bg-hover); }
+.tx-left { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
+.cat-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.tx-info { min-width: 0; flex: 1; }
+.tx-title { font-weight: 700; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tx-meta { font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tx-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.tx-amount { font-weight: 800; font-size: 14px; text-align: right; }
+.tx-amount.income { color: var(--primary); }
+.tx-amount.expense { color: var(--danger); }
+.tx-amount.transfer { color: var(--info); }
+.tx-actions { display: flex; gap: 4px; }
+.tx-action-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  background: transparent;
+}
+.tx-action-btn:hover { background: var(--border); color: var(--text); }
+.tx-action-btn.del:hover { background: var(--danger-soft); color: var(--danger); }
+
+/* Filters Bar */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.input, .select {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 13.5px;
+  color: var(--text);
+  transition: border-color 0.15s;
+}
+.input:focus, .select:focus { border-color: var(--primary); }
+.filter-search { flex: 1; min-width: 180px; }
+
+/* Wallets */
+.wallet-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+.wallet-card-accent {
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  width: 4px;
+}
+.wallet-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.wallet-name { font-size: 15px; font-weight: 800; }
+.wallet-type { font-size: 11.5px; color: var(--text-muted); }
+.wallet-bal { font-size: 22px; font-weight: 800; letter-spacing: -0.4px; }
+.wallet-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); }
+
+/* Budget Envelopes */
+.budget-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.budget-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.budget-left { display: flex; align-items: center; gap: 10px; }
+.budget-status {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 99px;
+}
+.status-ok { background: var(--primary-soft); color: var(--primary); }
+.status-warn { background: var(--warning-soft); color: var(--warning); }
+.status-over { background: var(--danger-soft); color: var(--danger); }
+
+/* Goals */
+.goal-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.goal-pct {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--primary);
+  background: var(--primary-soft);
+  padding: 3px 9px;
+  border-radius: 99px;
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  background: var(--bg-elev);
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  width: 100%;
+  max-width: 500px;
+  max-height: 92vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow);
+  animation: modalIn 0.16s ease-out;
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.modal-title { font-size: 16px; font-weight: 800; }
+.modal-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+.modal-footer {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-label { font-size: 12.5px; font-weight: 700; color: var(--text-sec); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* Type Segmented Control */
+.seg-control {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  padding: 4px;
+  border-radius: 12px;
+}
+.seg-btn {
+  padding: 8px 6px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--text-sec);
+  transition: all 0.15s;
+}
+.seg-btn.active.expense { background: var(--danger); color: #fff; }
+.seg-btn.active.income { background: var(--primary); color: #fff; }
+.seg-btn.active.transfer { background: var(--info); color: #fff; }
+
+.amount-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.amount-input {
+  width: 100%;
+  font-size: 24px;
+  font-weight: 800;
+  padding: 12px 44px 12px 14px;
+  background: var(--bg-input);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 12px;
+}
+.amount-input:focus { border-color: var(--primary); }
+.amount-suffix {
+  position: absolute;
+  right: 14px;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.quick-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip {
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-sec);
+}
+.chip:hover { border-color: var(--primary); color: var(--primary); }
+
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.cat-option {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 9px;
+  border-radius: 10px;
+  background: var(--bg-input);
+  border: 1.5px solid var(--border);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  transition: all 0.12s;
+}
+.cat-option:hover { border-color: var(--border-strong); }
+.cat-option.selected { border-color: var(--primary); background: var(--primary-soft); color: var(--text); }
+
+/* Table */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-muted); font-weight: 700; }
+td.right, th.right { text-align: right; }
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--bg-elev);
+  border: 1px solid var(--primary);
+  color: var(--text);
+  padding: 11px 16px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 13.5px;
+  box-shadow: var(--shadow);
+  z-index: 200;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 36px 16px;
+  color: var(--text-muted);
+}
+.empty-icon { font-size: 34px; margin-bottom: 8px; }
+.empty-title { font-size: 15px; font-weight: 700; color: var(--text-sec); margin-bottom: 4px; }
+
+/* Bottom Nav (Mobile Only) */
+.bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: var(--bottom-nav-h);
+  background: var(--bg-elev);
+  border-top: 1px solid var(--border);
+  z-index: 50;
+  padding: 4px 4px env(safe-area-inset-bottom);
+  grid-template-columns: repeat(6, 1fr);
+  align-items: center;
+}
+.bnav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  height: 100%;
+  border-radius: 8px;
+}
+.bnav-item.active { color: var(--primary); }
+.bnav-item svg { width: 20px; height: 20px; }
+
+.fab-add {
+  display: none;
+  position: fixed;
+  right: 16px;
+  bottom: calc(var(--bottom-nav-h) + 14px);
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #fff;
+  font-size: 26px;
+  font-weight: 700;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 22px rgba(16, 185, 129, 0.45);
+  z-index: 45;
+}
+
+.section { display: none; }
+.section.active { display: block; }
+
+/* Responsive Breakpoints */
+@media (max-width: 1080px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-12, .grid-2 { grid-template-columns: 1fr; }
+  .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .main-wrap { margin-left: 0; padding-bottom: calc(var(--bottom-nav-h) + 18px); }
+  .bottom-nav { display: grid; }
+  .fab-add { display: flex; }
+  .mobile-brand { display: flex; }
+  .page-title { display: none; }
+  .topbar { padding: 10px 12px; gap: 8px; }
+  .month-label { min-width: 84px; padding: 0 4px; font-size: 12px; }
+  .month-picker button { width: 26px; height: 26px; }
+  .topbar-add-desktop { display: none !important; }
+  .content { padding: 12px 12px 24px; }
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .kpi-card { padding: 12px; }
+  .kpi-val { font-size: 16px; }
+  .grid-3 { grid-template-columns: 1fr; }
+  .donut-layout { flex-direction: column; align-items: stretch; }
+  .donut-box { margin: 0 auto; }
+  .card { padding: 14px; }
+  .cat-grid { grid-template-columns: repeat(2, 1fr); }
+  .form-row { grid-template-columns: 1fr; }
+  .tx-row { padding: 10px; gap: 8px; }
+  .tx-amount { font-size: 13px; }
+  .toast { bottom: calc(var(--bottom-nav-h) + 14px); right: 12px; left: 12px; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- Desktop Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">₫</div>
+      <div>
+        <div class="brand-title">KRIN Chi Tiêu</div>
+        <div class="brand-sub">Tài chính cá nhân • Offline</div>
+      </div>
+    </div>
+
+    <button class="btn-primary sidebar-cta" id="btnAddTxSidebar">
+      <span>＋</span> Ghi chép nhanh
+    </button>
+
+    <nav class="nav-list" id="desktopNav">
+      <button class="nav-item active" data-tab="overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        Tổng quan
+      </button>
+      <button class="nav-item" data-tab="transactions">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        Giao dịch
+      </button>
+      <button class="nav-item" data-tab="wallets">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 12h4"/></svg>
+        Ví & Tài khoản
+      </button>
+      <button class="nav-item" data-tab="budgets">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+        Ngân sách
+      </button>
+      <button class="nav-item" data-tab="goals">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
+        Mục tiêu
+      </button>
+      <button class="nav-item" data-tab="reports">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Báo cáo & Dữ liệu
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="networth-pill">
+        <div class="networth-pill-label">Tổng tài sản ròng</div>
+        <div class="networth-pill-val num" id="sidebarNetWorth">0 ₫</div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--text-muted);padding:0 4px;">
+        <span>Chợ KRINVN • 100% Offline</span>
+        <span id="demoBadge" style="color:var(--warning);font-weight:700;">Dữ liệu mẫu</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Column -->
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="mobile-brand">
+          <div class="brand-logo" style="width:32px;height:32px;font-size:15px;border-radius:9px;">₫</div>
+          <div style="font-weight:800;font-size:14.5px;line-height:1.1;">KRIN<br><span style="font-size:10px;color:var(--text-muted);font-weight:600;">Chi Tiêu</span></div>
+        </div>
+        <h1 class="page-title" id="pageTitle">Tổng quan tài chính</h1>
+      </div>
+
+      <div class="topbar-right">
+        <div class="month-picker" title="Chuyển tháng">
+          <button id="btnPrevMonth" aria-label="Tháng trước">◀</button>
+          <span class="month-label num" id="currentMonthLabel">Tháng 12/2026</span>
+          <button id="btnNextMonth" aria-label="Tháng sau">▶</button>
+        </div>
+        <button class="btn-primary btn-sm topbar-add-desktop" id="btnAddTxTop">＋ Ghi chép</button>
+        <button class="btn-icon" id="btnThemeToggle" title="Chuyển giao diện Sáng / Tối" aria-label="Chuyển giao diện">☀️</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- TAB 1: OVERVIEW -->
+      <section class="section active" id="sec-overview">
+        <div class="kpi-grid">
+          <div class="kpi-card" style="--kpi-accent:#38bdf8;">
+            <div class="kpi-top">
+              <span class="kpi-label">Tổng tài sản ròng</span>
+              <span class="kpi-badge" id="kpiWalletCount">4 ví</span>
+            </div>
+            <div class="kpi-val num" id="kpiNetWorth">0 ₫</div>
+            <div class="kpi-meta" id="kpiNetWorthMeta">Cộng dồn tất cả ví</div>
+          </div>
+          <div class="kpi-card" style="--kpi-accent:#10b981;">
+            <div class="kpi-top">
+              <span class="kpi-label">Thu nhập tháng</span>
+              <span class="kpi-badge" style="color:var(--primary);background:var(--primary-soft);">Thu</span>
+            </div>
+            <div class="kpi-val num" style="color:var(--primary);" id="kpiIncome">0 ₫</div>
+            <div class="kpi-meta" id="kpiIncomeCount">0 khoản thu</div>
+          </div>
+          <div class="kpi-card" style="--kpi-accent:#f43f5e;">
+            <div class="kpi-top">
+              <span class="kpi-label">Chi tiêu tháng</span>
+              <span class="kpi-badge" style="color:var(--danger);background:var(--danger-soft);">Chi</span>
+            </div>
+            <div class="kpi-val num" style="color:var(--danger);" id="kpiExpense">0 ₫</div>
+            <div class="kpi-meta" id="kpiExpenseCount">0 khoản chi</div>
+          </div>
+          <div class="kpi-card" style="--kpi-accent:#8b5cf6;">
+            <div class="kpi-top">
+              <span class="kpi-label">Tiết kiệm tháng</span>
+              <span class="kpi-badge" id="kpiSaveRate">0%</span>
+            </div>
+            <div class="kpi-val num" id="kpiSaving">0 ₫</div>
+            <div class="kpi-meta">Thu nhập trừ chi tiêu</div>
+          </div>
+        </div>
+
+        <!-- Overall Budget Bar -->
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-header" style="margin-bottom:10px;">
+            <div>
+              <div class="card-title">Tiến độ ngân sách tổng tháng</div>
+              <div class="card-sub" id="overallBudgetSub">Đã chi 0 ₫ / 0 ₫ hạn mức</div>
+            </div>
+            <span class="budget-status status-ok num" id="overallBudgetBadge">0%</span>
+          </div>
+          <div class="progress-track" style="height:12px;">
+            <div class="progress-fill fill-green" id="overallBudgetFill" style="width:0%"></div>
+          </div>
+        </div>
+
+        <!-- Donut + 6-Month Cashflow -->
+        <div class="grid-12">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Cơ cấu chi tiêu theo danh mục</div>
+                <div class="card-sub">Phân bổ chi tiêu trong tháng</div>
+              </div>
+            </div>
+            <div class="donut-layout">
+              <div class="donut-box">
+                <canvas id="donutCanvas" class="chart-canvas" width="185" height="185"></canvas>
+                <div class="donut-center">
+                  <div class="donut-center-label">Tổng chi</div>
+                  <div class="donut-center-val num" id="donutCenterVal">0 ₫</div>
+                </div>
+              </div>
+              <div class="legend-list" id="donutLegend"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Thu nhập vs Chi tiêu (6 tháng)</div>
+                <div class="card-sub">So sánh dòng tiền hàng tháng</div>
+              </div>
+              <div style="display:flex;gap:12px;font-size:12px;color:var(--text-sec);">
+                <span style="display:inline-flex;align-items:center;gap:5px;"><i style="width:10px;height:10px;border-radius:3px;background:#10b981;display:inline-block;"></i>Thu</span>
+                <span style="display:inline-flex;align-items:center;gap:5px;"><i style="width:10px;height:10px;border-radius:3px;background:#f43f5e;display:inline-block;"></i>Chi</span>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="barCanvas" class="chart-canvas" height="205"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Balance Trend + Recent Transactions -->
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Xu hướng số dư ròng (6 tháng)</div>
+                <div class="card-sub">Tích lũy tài sản qua các tháng</div>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="trendCanvas" class="chart-canvas" height="200"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Giao dịch gần đây</div>
+                <div class="card-sub">5 khoản phát sinh mới nhất trong tháng</div>
+              </div>
+              <button class="btn-sec btn-sm" id="btnViewAllTx">Xem tất cả →</button>
+            </div>
+            <div class="tx-list" id="recentTxList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: TRANSACTIONS -->
+      <section class="section" id="sec-transactions">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Sổ giao dịch thu chi</div>
+              <div class="card-sub" id="txSummaryLine">0 giao dịch</div>
+            </div>
+            <button class="btn-primary btn-sm" id="btnAddTxTab">＋ Thêm giao dịch</button>
+          </div>
+          <div class="filter-bar">
+            <input type="text" class="input filter-search" id="txSearch" placeholder="Tìm ghi chú, danh mục, ví...">
+            <select class="select" id="txFilterScope">
+              <option value="month">Trong tháng đang chọn</option>
+              <option value="all">Tất cả thời gian</option>
+            </select>
+            <select class="select" id="txFilterType">
+              <option value="all">Tất cả loại</option>
+              <option value="expense">Chi tiêu</option>
+              <option value="income">Thu nhập</option>
+              <option value="transfer">Chuyển ví</option>
+            </select>
+            <select class="select" id="txFilterWallet"></select>
+            <select class="select" id="txFilterCategory"></select>
+          </div>
+          <div class="tx-list" id="fullTxList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: WALLETS -->
+      <section class="section" id="sec-wallets">
+        <div class="card-header" style="margin-bottom:14px;">
+          <div>
+            <div class="card-title" style="font-size:17px;">Ví & Tài khoản của bạn</div>
+            <div class="card-sub">Quản lý tiền mặt, tài khoản ngân hàng, ví điện tử và chuyển tiền nội bộ</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-sec btn-sm" id="btnQuickTransfer">⇄ Chuyển tiền</button>
+            <button class="btn-primary btn-sm" id="btnAddWallet">＋ Thêm ví</button>
+          </div>
+        </div>
+        <div class="grid-3" id="walletsGrid"></div>
+      </section>
+
+      <!-- TAB 4: BUDGETS -->
+      <section class="section" id="sec-budgets">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-header" style="margin-bottom:8px;">
+            <div>
+              <div class="card-title" style="font-size:16px;">Ngân sách Phong bì tháng <span id="budgetMonthTag"></span></div>
+              <div class="card-sub" id="budgetTotalDesc">Đặt hạn mức chi tiêu cho từng danh mục để kiểm soát dòng tiền</div>
+            </div>
+            <span class="budget-status status-ok num" id="budgetTabBadge">0%</span>
+          </div>
+          <div class="progress-track" style="height:12px;">
+            <div class="progress-fill fill-green" id="budgetTabFill" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="grid-3" id="budgetsGrid"></div>
+      </section>
+
+      <!-- TAB 5: GOALS -->
+      <section class="section" id="sec-goals">
+        <div class="card-header" style="margin-bottom:14px;">
+          <div>
+            <div class="card-title" style="font-size:17px;">Mục tiêu tiết kiệm</div>
+            <div class="card-sub">Theo dõi tiến độ tích lũy cho các kế hoạch quan trọng</div>
+          </div>
+          <button class="btn-primary btn-sm" id="btnAddGoal">＋ Tạo mục tiêu</button>
+        </div>
+        <div class="grid-3" id="goalsGrid"></div>
+      </section>
+
+      <!-- TAB 6: REPORTS & DATA -->
+      <section class="section" id="sec-reports">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Xuất báo cáo & Sao lưu cục bộ</div>
+                <div class="card-sub">Mọi dữ liệu lưu 100% trên thiết bị (localStorage)</div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <button class="btn-primary" id="btnExportCSV" style="justify-content:flex-start;">📊 Xuất bảng kê CSV (UTF-8 BOM mở chuẩn Excel)</button>
+              <button class="btn-sec" id="btnExportJSON" style="justify-content:flex-start;">💾 Sao lưu toàn bộ dữ liệu (.json)</button>
+              <button class="btn-sec" id="btnImportJSON" style="justify-content:flex-start;">📂 Khôi phục dữ liệu từ tệp (.json)</button>
+              <input type="file" id="importJsonInput" accept=".json" style="display:none;">
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Quản lý dữ liệu khởi tạo</div>
+                <div class="card-sub">Dọn sạch dữ liệu mẫu hoặc nạp lại dữ liệu minh họa</div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <button class="btn-danger" id="btnStartFresh" style="justify-content:flex-start;">🧹 Xóa dữ liệu mẫu để bắt đầu mới (Sổ trắng)</button>
+              <button class="btn-sec" id="btnRestoreDemo" style="justify-content:flex-start;">✨ Nạp lại dữ liệu mẫu minh họa</button>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:4px;line-height:1.6;">
+                Mẹo: Hãy sao lưu tệp <code>.json</code> định kỳ trước khi cài lại máy hoặc xóa dữ liệu trình duyệt.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Bảng tổng hợp chi tiêu theo danh mục (<span id="reportMonthTag"></span>)</div>
+              <div class="card-sub">So sánh thực chi với ngân sách phong bì</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Danh mục</th>
+                  <th class="right">Số giao dịch</th>
+                  <th class="right">Thực chi</th>
+                  <th class="right">Ngân sách</th>
+                  <th class="right">Tỷ lệ</th>
+                </tr>
+              </thead>
+              <tbody id="reportTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Mobile FAB & Bottom Navigation -->
+<button class="fab-add" id="btnAddTxFab" aria-label="Ghi chép nhanh">＋</button>
+<nav class="bottom-nav" id="mobileNav">
+  <button class="bnav-item active" data-tab="overview">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    <span>Tổng quan</span>
+  </button>
+  <button class="bnav-item" data-tab="transactions">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    <span>Giao dịch</span>
+  </button>
+  <button class="bnav-item" data-tab="wallets">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 12h4"/></svg>
+    <span>Ví</span>
+  </button>
+  <button class="bnav-item" data-tab="budgets">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/></svg>
+    <span>Ngân sách</span>
+  </button>
+  <button class="bnav-item" data-tab="goals">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
+    <span>Mục tiêu</span>
+  </button>
+  <button class="bnav-item" data-tab="reports">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    <span>Dữ liệu</span>
+  </button>
+</nav>
+
+<!-- MODAL: Add/Edit Transaction -->
+<div class="modal-backdrop" id="txModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="txModalTitle">Ghi chép giao dịch mới</div>
+      <button class="btn-icon" data-close="txModal">✕</button>
+    </div>
+    <form id="txForm">
+      <div class="modal-body">
+        <input type="hidden" id="txId">
+        <div class="seg-control">
+          <button type="button" class="seg-btn active expense" data-type="expense">Chi tiêu</button>
+          <button type="button" class="seg-btn income" data-type="income">Thu nhập</button>
+          <button type="button" class="seg-btn transfer" data-type="transfer">Chuyển ví</button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Số tiền (VND)</label>
+          <div class="amount-input-wrap">
+            <input type="text" inputmode="numeric" class="amount-input num" id="txAmount" placeholder="0" required autocomplete="off">
+            <span class="amount-suffix">₫</span>
+          </div>
+          <div class="quick-chips">
+            <button type="button" class="chip" data-addamt="50000">+50k</button>
+            <button type="button" class="chip" data-addamt="100000">+100k</button>
+            <button type="button" class="chip" data-addamt="200000">+200k</button>
+            <button type="button" class="chip" data-addamt="500000">+500k</button>
+            <button type="button" class="chip" data-addamt="1000000">+1tr</button>
+          </div>
+        </div>
+
+        <div class="form-group" id="txCategoryGroup">
+          <label class="form-label">Danh mục</label>
+          <div class="cat-grid" id="txCatGrid"></div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" id="txWalletLabel">Ví thanh toán</label>
+            <select class="select" id="txWallet" required></select>
+          </div>
+          <div class="form-group" id="txToWalletGroup" style="display:none;">
+            <label class="form-label">Ví nhận tiền</label>
+            <select class="select" id="txToWallet"></select>
+          </div>
+          <div class="form-group" id="txDateGroup">
+            <label class="form-label">Ngày giờ</label>
+            <input type="datetime-local" class="input" id="txDate" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Ghi chú</label>
+          <input type="text" class="input" id="txNote" placeholder="Ví dụ: Cơm trưa, Đổ xăng, Lương tháng...">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-sec" data-close="txModal">Hủy</button>
+        <button type="submit" class="btn-primary">Lưu giao dịch</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Add/Edit Wallet -->
+<div class="modal-backdrop" id="walletModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="walletModalTitle">Thêm ví mới</div>
+      <button class="btn-icon" data-close="walletModal">✕</button>
+    </div>
+    <form id="walletForm">
+      <div class="modal-body">
+        <input type="hidden" id="walletId">
+        <div class="form-group">
+          <label class="form-label">Tên ví / tài khoản</label>
+          <input type="text" class="input" id="walletName" placeholder="VD: Techcombank, Tiền mặt..." required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Loại tài khoản</label>
+            <select class="select" id="walletType">
+              <option value="Tiền mặt">Tiền mặt</option>
+              <option value="Ngân hàng">Ngân hàng</option>
+              <option value="Ví điện tử">Ví điện tử</option>
+              <option value="Tiết kiệm">Quỹ tiết kiệm</option>
+              <option value="Đầu tư">Đầu tư</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Biểu tượng & Màu</label>
+            <div style="display:flex;gap:8px;">
+              <select class="select" id="walletIcon" style="width:76px;">
+                <option value="💵">💵</option>
+                <option value="🏦">🏦</option>
+                <option value="📱">📱</option>
+                <option value="🐷">🐷</option>
+                <option value="💳">💳</option>
+                <option value="📈">📈</option>
+              </select>
+              <input type="color" id="walletColor" value="#10b981" style="width:100%;height:39px;border-radius:10px;border:1px solid var(--border);background:var(--bg-input);padding:2px;">
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Số dư ban đầu (VND)</label>
+          <input type="text" inputmode="numeric" class="input num" id="walletInitial" placeholder="0" required>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-sec" data-close="walletModal">Hủy</button>
+        <button type="submit" class="btn-primary">Lưu ví</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Edit Budget Limit -->
+<div class="modal-backdrop" id="budgetModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="budgetModalTitle">Đặt hạn mức ngân sách</div>
+      <button class="btn-icon" data-close="budgetModal">✕</button>
+    </div>
+    <form id="budgetForm">
+      <div class="modal-body">
+        <input type="hidden" id="budgetCatId">
+        <div class="form-group">
+          <label class="form-label">Hạn mức chi tiêu hàng tháng (VND)</label>
+          <div class="amount-input-wrap">
+            <input type="text" inputmode="numeric" class="amount-input num" id="budgetLimitInput" placeholder="0" required>
+            <span class="amount-suffix">₫</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);">Nhập 0 nếu không giới hạn danh mục này.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-sec" data-close="budgetModal">Hủy</button>
+        <button type="submit" class="btn-primary">Cập nhật hạn mức</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Add/Edit Goal -->
+<div class="modal-backdrop" id="goalModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="goalModalTitle">Tạo mục tiêu tiết kiệm</div>
+      <button class="btn-icon" data-close="goalModal">✕</button>
+    </div>
+    <form id="goalForm">
+      <div class="modal-body">
+        <input type="hidden" id="goalId">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Tên mục tiêu</label>
+            <input type="text" class="input" id="goalName" placeholder="VD: Mua Laptop mới..." required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Biểu tượng</label>
+            <select class="select" id="goalIcon">
+              <option value="💻">💻 Công nghệ</option>
+              <option value="🛡️">🛡️ Quỹ khẩn cấp</option>
+              <option value="✈️">✈️ Du lịch</option>
+              <option value="🏍️">🏍️ Phương tiện</option>
+              <option value="🏠">🏠 Nhà cửa</option>
+              <option value="🎓">🎓 Giáo dục</option>
+              <option value="🎯">🎯 Mục tiêu khác</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Số tiền mục tiêu (VND)</label>
+            <input type="text" inputmode="numeric" class="input num" id="goalTarget" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Đã tiết kiệm (VND)</label>
+            <input type="text" inputmode="numeric" class="input num" id="goalSaved" value="0" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ngày dự kiến hoàn thành</label>
+          <input type="date" class="input" id="goalDeadline">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-sec" data-close="goalModal">Hủy</button>
+        <button type="submit" class="btn-primary">Lưu mục tiêu</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Deposit to Goal -->
+<div class="modal-backdrop" id="depositModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="depositModalTitle">Nạp tiền vào mục tiêu</div>
+      <button class="btn-icon" data-close="depositModal">✕</button>
+    </div>
+    <form id="depositForm">
+      <div class="modal-body">
+        <input type="hidden" id="depositGoalId">
+        <div class="form-group">
+          <label class="form-label">Số tiền nạp thêm (VND)</label>
+          <div class="amount-input-wrap">
+            <input type="text" inputmode="numeric" class="amount-input num" id="depositAmount" placeholder="500.000" required>
+            <span class="amount-suffix">₫</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Trích từ ví (tùy chọn)</label>
+          <select class="select" id="depositWallet"></select>
+          <div style="font-size:11.5px;color:var(--text-muted);">Nếu chọn ví, hệ thống sẽ ghi nhận giao dịch chuyển tiền sang Quỹ tiết kiệm / trừ ví tương ứng.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-sec" data-close="depositModal">Hủy</button>
+        <button type="submit" class="btn-primary">Xác nhận nạp tiền</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'krin_chitieu_v1';
+
+  const CATEGORIES = {
+    expense: [
+      { id: 'food', name: 'Ăn uống', icon: '🍜', color: '#f97316' },
+      { id: 'transport', name: 'Di chuyển', icon: '🛵', color: '#38bdf8' },
+      { id: 'housing', name: 'Nhà cửa', icon: '🏠', color: '#8b5cf6' },
+      { id: 'bills', name: 'Hóa đơn', icon: '⚡', color: '#eab308' },
+      { id: 'shopping', name: 'Mua sắm', icon: '🛍️', color: '#ec4899' },
+      { id: 'health', name: 'Sức khỏe', icon: '💊', color: '#10b981' },
+      { id: 'entertainment', name: 'Giải trí', icon: '🎬', color: '#6366f1' },
+      { id: 'education', name: 'Học tập', icon: '📚', color: '#14b8a6' },
+      { id: 'other_exp', name: 'Chi khác', icon: '📦', color: '#64748b' }
+    ],
+    income: [
+      { id: 'salary', name: 'Lương', icon: '💼', color: '#10b981' },
+      { id: 'bonus', name: 'Thưởng', icon: '🎁', color: '#f59e0b' },
+      { id: 'business', name: 'Kinh doanh', icon: '🏪', color: '#0ea5e9' },
+      { id: 'invest', name: 'Đầu tư', icon: '📈', color: '#8b5cf6' },
+      { id: 'other_inc', name: 'Thu khác', icon: '✨', color: '#14b8a6' }
+    ]
+  };
+
+  const ALL_CATS = [...CATEGORIES.expense, ...CATEGORIES.income];
+  const getCat = (id) => ALL_CATS.find(c => c.id === id) || { id: 'transfer', name: 'Chuyển ví', icon: '⇄', color: '#38bdf8' };
+
+  const uid = () => 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+
+  function formatVND(n) {
+    const num = Math.round(Number(n) || 0);
+    const sign = num < 0 ? '-' : '';
+    return sign + Math.abs(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' ₫';
+  }
+
+  function formatCompactVND(n) {
+    const abs = Math.abs(n);
+    const sign = n < 0 ? '-' : '';
+    if (abs >= 1e9) return sign + (abs / 1e9).toFixed(1).replace('.0', '') + 'tỷ';
+    if (abs >= 1e6) return sign + (abs / 1e6).toFixed(1).replace('.0', '') + 'tr';
+    if (abs >= 1e3) return sign + Math.round(abs / 1e3) + 'k';
+    return sign + abs;
+  }
+
+  function parseAmount(str) {
+    const digits = String(str || '').replace(/[^\d]/g, '');
+    return parseInt(digits, 10) || 0;
+  }
+
+  function formatInputMoney(el) {
+    const v = parseAmount(el.value);
+    el.value = v ? v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '';
+  }
+
+  function pad2(n) { return String(n).padStart(2, '0'); }
+
+  function toMonthKey(date) {
+    return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}`;
+  }
+
+  function shiftMonth(monthKey, delta) {
+    const [y, m] = monthKey.split('-').map(Number);
+    const d = new Date(y, m - 1 + delta, 1);
+    return toMonthKey(d);
+  }
+
+  function monthLabelVN(monthKey) {
+    const [y, m] = monthKey.split('-').map(Number);
+    return `Tháng ${m}/${y}`;
+  }
+
+  function formatDateVN(iso) {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return iso;
+    return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  }
+
+  function toDateTimeLocal(date) {
+    const d = date instanceof Date ? date : new Date(date);
+    return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  }
+
+  function buildDemoState() {
+    const now = new Date();
+    const curY = now.getFullYear();
+    const curM = now.getMonth(); // 0-indexed
+
+    const mkDate = (monthOffset, day, hour = 12, min = 0) => {
+      const d = new Date(curY, curM + monthOffset, 1);
+      const maxDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      const safeDay = Math.min(day, maxDay);
+      return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(safeDay)}T${pad2(hour)}:${pad2(min)}`;
+    };
+
+    const wallets = [
+      { id: 'w_cash', name: 'Tiền mặt', type: 'Tiền mặt', icon: '💵', color: '#10b981', initialBalance: 2800000 },
+      { id: 'w_vcb', name: 'Vietcombank', type: 'Ngân hàng', icon: '🏦', color: '#0ea5e9', initialBalance: 18500000 },
+      { id: 'w_momo', name: 'Ví MoMo', type: 'Ví điện tử', icon: '📱', color: '#ec4899', initialBalance: 2400000 },
+      { id: 'w_save', name: 'Quỹ tiết kiệm', type: 'Tiết kiệm', icon: '🐷', color: '#8b5cf6', initialBalance: 42000000 }
+    ];
+
+    const transactions = [
+      // Current month rich data
+      { id: uid(), type: 'income', amount: 22500000, category: 'salary', walletId: 'w_vcb', date: mkDate(0, 5, 9, 0), note: 'Lương tháng chính thức' },
+      { id: uid(), type: 'income', amount: 3500000, category: 'bonus', walletId: 'w_vcb', date: mkDate(0, 12, 16, 30), note: 'Thưởng hoàn thành dự án' },
+      { id: uid(), type: 'income', amount: 1800000, category: 'business', walletId: 'w_momo', date: mkDate(0, 14, 20, 15), note: 'Dự án freelance cuối tuần' },
+      { id: uid(), type: 'expense', amount: 5200000, category: 'housing', walletId: 'w_vcb', date: mkDate(0, 3, 10, 0), note: 'Tiền thuê căn hộ + phí quản lý' },
+      { id: uid(), type: 'expense', amount: 1450000, category: 'bills', walletId: 'w_momo', date: mkDate(0, 6, 18, 20), note: 'Điện, nước, Internet FPT' },
+      { id: uid(), type: 'expense', amount: 1250000, category: 'food', walletId: 'w_vcb', date: mkDate(0, 4, 19, 10), note: 'Đi siêu thị WinMart đầu tuần' },
+      { id: uid(), type: 'expense', amount: 1680000, category: 'food', walletId: 'w_cash', date: mkDate(0, 9, 12, 30), note: 'Cơm trưa văn phòng & cà phê' },
+      { id: uid(), type: 'expense', amount: 1150000, category: 'food', walletId: 'w_momo', date: mkDate(0, 15, 20, 0), note: 'Ăn tối cuối tuần cùng bạn bè' },
+      { id: uid(), type: 'expense', amount: 520000, category: 'transport', walletId: 'w_cash', date: mkDate(0, 7, 8, 15), note: 'Đổ xăng & gửi xe tháng' },
+      { id: uid(), type: 'expense', amount: 380000, category: 'transport', walletId: 'w_momo', date: mkDate(0, 13, 17, 45), note: 'Grab đi họp khách hàng' },
+      { id: uid(), type: 'expense', amount: 2850000, category: 'shopping', walletId: 'w_vcb', date: mkDate(0, 11, 21, 5), note: 'Mua giày chạy bộ & áo sơ mi' },
+      { id: uid(), type: 'expense', amount: 650000, category: 'health', walletId: 'w_vcb', date: mkDate(0, 8, 15, 0), note: 'Khám răng định kỳ & vitamin' },
+      { id: uid(), type: 'expense', amount: 980000, category: 'entertainment', walletId: 'w_momo', date: mkDate(0, 14, 19, 30), note: 'Xem phim CGV & đăng ký nhạc' },
+      { id: uid(), type: 'expense', amount: 1100000, category: 'education', walletId: 'w_vcb', date: mkDate(0, 10, 14, 0), note: 'Sách chuyên ngành & khóa học online' },
+      { id: uid(), type: 'transfer', amount: 4000000, category: 'transfer', walletId: 'w_vcb', toWalletId: 'w_save', date: mkDate(0, 6, 9, 30), note: 'Trích tiết kiệm cố định hàng tháng' },
+      { id: uid(), type: 'transfer', amount: 1500000, category: 'transfer', walletId: 'w_vcb', toWalletId: 'w_momo', date: mkDate(0, 2, 11, 0), note: 'Nạp ví MoMo chi tiêu hàng ngày' }
+    ];
+
+    // Previous 5 months history for 6-month bar & balance trend charts
+    const pastData = [
+      { m: -5, inc: 21500000, exp: 14800000, food: 3800000, house: 5200000, bill: 1350000, shop: 2100000, other: 2350000 },
+      { m: -4, inc: 22800000, exp: 15900000, food: 4100000, house: 5200000, bill: 1500000, shop: 2600000, other: 2500000 },
+      { m: -3, inc: 24200000, exp: 16400000, food: 4250000, house: 5200000, bill: 1420000, shop: 2900000, other: 2630000 },
+      { m: -2, inc: 23000000, exp: 14900000, food: 3900000, house: 5200000, bill: 1380000, shop: 1920000, other: 2500000 },
+      { m: -1, inc: 25600000, exp: 16800000, food: 4300000, house: 5200000, bill: 1550000, shop: 3150000, other: 2600000 }
+    ];
+
+    pastData.forEach(p => {
+      transactions.push(
+        { id: uid(), type: 'income', amount: p.inc, category: 'salary', walletId: 'w_vcb', date: mkDate(p.m, 5, 9, 0), note: 'Thu nhập tổng hợp tháng' },
+        { id: uid(), type: 'expense', amount: p.house, category: 'housing', walletId: 'w_vcb', date: mkDate(p.m, 3, 10, 0), note: 'Tiền thuê nhà hàng tháng' },
+        { id: uid(), type: 'expense', amount: p.food, category: 'food', walletId: 'w_cash', date: mkDate(p.m, 15, 12, 0), note: 'Chi phí ăn uống trong tháng' },
+        { id: uid(), type: 'expense', amount: p.bill, category: 'bills', walletId: 'w_momo', date: mkDate(p.m, 10, 18, 0), note: 'Điện nước & Internet' },
+        { id: uid(), type: 'expense', amount: p.shop, category: 'shopping', walletId: 'w_vcb', date: mkDate(p.m, 19, 20, 0), note: 'Mua sắm cá nhân' },
+        { id: uid(), type: 'expense', amount: p.other, category: 'transport', walletId: 'w_momo', date: mkDate(p.m, 22, 16, 0), note: 'Di chuyển & sinh hoạt khác' }
+      );
+    });
+
+    const budgets = {
+      food: 4500000,        // ~91% -> Amber warning!
+      housing: 5500000,     // ~95% -> Amber
+      bills: 1800000,       // ~81% -> Amber
+      shopping: 2500000,    // ~114% -> Red over budget!
+      transport: 1500000,   // ~60% -> Green
+      health: 1200000,      // ~54% -> Green
+      entertainment: 1400000,// ~70% -> Green
+      education: 1800000,   // ~61% -> Green
+      other_exp: 1000000
+    };
+
+    const nextYear = curY + 1;
+    const goals = [
+      { id: uid(), name: 'Quỹ khẩn cấp 6 tháng', icon: '🛡️', target: 60000000, saved: 38500000, deadline: `${nextYear}-06-30` },
+      { id: uid(), name: 'Mua Laptop làm việc', icon: '💻', target: 28000000, saved: 19200000, deadline: `${nextYear}-03-15` },
+      { id: uid(), name: 'Du lịch Đà Nẵng - Hội An', icon: '✈️', target: 12000000, saved: 7800000, deadline: `${nextYear}-08-01` }
+    ];
+
+    return {
+      isDemo: true,
+      theme: 'dark',
+      wallets,
+      transactions,
+      budgets,
+      goals
+    };
+  }
+
+  function buildFreshState() {
+    return {
+      isDemo: false,
+      theme: state ? state.theme : 'dark',
+      wallets: [
+        { id: 'w_cash', name: 'Tiền mặt', type: 'Tiền mặt', icon: '💵', color: '#10b981', initialBalance: 0 },
+        { id: 'w_bank', name: 'Tài khoản ngân hàng', type: 'Ngân hàng', icon: '🏦', color: '#0ea5e9', initialBalance: 0 }
+      ],
+      transactions: [],
+      budgets: {
+        food: 4000000,
+        housing: 5000000,
+        bills: 1500000,
+        transport: 1500000,
+        shopping: 2000000
+      },
+      goals: []
+    };
+  }
+
+  let state = loadState();
+  let activeTab = 'overview';
+  let currentMonth = toMonthKey(new Date());
+  let txFormType = 'expense';
+  let txFormCategory = 'food';
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.wallets) && Array.isArray(parsed.transactions)) {
+          return parsed;
+        }
+      }
+    } catch (e) {}
+    const demo = buildDemoState();
+    saveState(demo);
+    return demo;
+  }
+
+  function saveState(s = state) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+    } catch (e) {}
+  }
+
+  // Toast helper
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  // Calculations
+  function getWalletBalance(walletId, upToMonthKey = null) {
+    const w = state.wallets.find(x => x.id === walletId);
+    let bal = w ? Number(w.initialBalance || 0) : 0;
+    for (const tx of state.transactions) {
+      if (upToMonthKey && tx.date.slice(0, 7) > upToMonthKey) continue;
+      if (tx.type === 'income' && tx.walletId === walletId) bal += tx.amount;
+      else if (tx.type === 'expense' && tx.walletId === walletId) bal -= tx.amount;
+      else if (tx.type === 'transfer') {
+        if (tx.walletId === walletId) bal -= tx.amount;
+        if (tx.toWalletId === walletId) bal += tx.amount;
+      }
+    }
+    return bal;
+  }
+
+  function getTotalNetWorth(upToMonthKey = null) {
+    return state.wallets.reduce((sum, w) => sum + getWalletBalance(w.id, upToMonthKey), 0);
+  }
+
+  function getMonthTransactions(monthKey) {
+    return state.transactions
+      .filter(tx => tx.date.slice(0, 7) === monthKey)
+      .sort((a, b) => (b.date > a.date ? 1 : -1));
+  }
+
+  function getMonthStats(monthKey) {
+    const txs = getMonthTransactions(monthKey);
+    let income = 0, expense = 0, incCount = 0, expCount = 0;
+    const byCat = {};
+    const countByCat = {};
+    for (const tx of txs) {
+      if (tx.type === 'income') { income += tx.amount; incCount++; }
+      else if (tx.type === 'expense') {
+        expense += tx.amount;
+        expCount++;
+        byCat[tx.category] = (byCat[tx.category] || 0) + tx.amount;
+        countByCat[tx.category] = (countByCat[tx.category] || 0) + 1;
+      }
+    }
+    return { txs, income, expense, saving: income - expense, incCount, expCount, byCat, countByCat };
+  }
+
+  // Theme
+  function applyTheme(theme) {
+    state.theme = theme;
+    document.documentElement.setAttribute('data-theme', theme);
+    document.getElementById('btnThemeToggle').textContent = theme === 'dark' ? '☀️' : '🌙';
+    saveState();
+    if (activeTab === 'overview') drawAllCharts();
+  }
+
+  // Navigation
+  const TAB_TITLES = {
+    overview: 'Tổng quan tài chính',
+    transactions: 'Sổ giao dịch thu chi',
+    wallets: 'Ví & Tài khoản',
+    budgets: 'Ngân sách Phong bì',
+    goals: 'Mục tiêu tiết kiệm',
+    reports: 'Báo cáo & Sao lưu dữ liệu'
+  };
+
+  function switchTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    const sec = document.getElementById('sec-' + tab);
+    if (sec) sec.classList.add('active');
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === tab);
+    });
+    document.getElementById('pageTitle').textContent = TAB_TITLES[tab] || 'KRIN Chi Tiêu';
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  // Renderers
+  function renderAll() {
+    document.getElementById('currentMonthLabel').textContent = monthLabelVN(currentMonth);
+    document.getElementById('demoBadge').style.display = state.isDemo ? 'inline' : 'none';
+    const nw = getTotalNetWorth();
+    document.getElementById('sidebarNetWorth').textContent = formatVND(nw);
+
+    if (activeTab === 'overview') renderOverview();
+    if (activeTab === 'transactions') renderTransactionsTab();
+    if (activeTab === 'wallets') renderWalletsTab();
+    if (activeTab === 'budgets') renderBudgetsTab();
+    if (activeTab === 'goals') renderGoalsTab();
+    if (activeTab === 'reports') renderReportsTab();
+  }
+
+  function renderOverview() {
+    const nw = getTotalNetWorth();
+    const stats = getMonthStats(currentMonth);
+
+    document.getElementById('kpiNetWorth').textContent = formatVND(nw);
+    document.getElementById('kpiWalletCount').textContent = `${state.wallets.length} ví`;
+    document.getElementById('kpiIncome').textContent = formatVND(stats.income);
+    document.getElementById('kpiIncomeCount').textContent = `${stats.incCount} khoản thu`;
+    document.getElementById('kpiExpense').textContent = formatVND(stats.expense);
+    document.getElementById('kpiExpenseCount').textContent = `${stats.expCount} khoản chi`;
+
+    const saveEl = document.getElementById('kpiSaving');
+    saveEl.textContent = formatVND(stats.saving);
+    saveEl.style.color = stats.saving >= 0 ? 'var(--accent)' : 'var(--danger)';
+    const rate = stats.income > 0 ? Math.round((stats.saving / stats.income) * 100) : 0;
+    document.getElementById('kpiSaveRate').textContent = `${rate}% thu nhập`;
+
+    // Overall budget
+    const totalLimit = Object.values(state.budgets || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+    const pct = totalLimit > 0 ? Math.round((stats.expense / totalLimit) * 100) : 0;
+    document.getElementById('overallBudgetSub').textContent = totalLimit > 0
+      ? `Đã chi ${formatVND(stats.expense)} / ${formatVND(totalLimit)} (${stats.expense <= totalLimit ? 'còn ' + formatVND(totalLimit - stats.expense) : 'vượt ' + formatVND(stats.expense - totalLimit)})`
+      : 'Chưa thiết lập hạn mức ngân sách';
+    const badge = document.getElementById('overallBudgetBadge');
+    const fill = document.getElementById('overallBudgetFill');
+    badge.textContent = pct + '%';
+    fill.style.width = Math.min(pct, 100) + '%';
+    badge.className = 'budget-status num ' + (pct >= 100 ? 'status-over' : pct >= 80 ? 'status-warn' : 'status-ok');
+    fill.className = 'progress-fill ' + (pct >= 100 ? 'fill-red' : pct >= 80 ? 'fill-yellow' : 'fill-green');
+
+    // Recent 5 transactions
+    const recentWrap = document.getElementById('recentTxList');
+    const recent = stats.txs.slice(0, 5);
+    if (!recent.length) {
+      recentWrap.innerHTML = `<div class="empty-state"><div class="empty-icon">🧾</div><div class="empty-title">Chưa có giao dịch trong tháng này</div><div>Nhấn "Ghi chép nhanh" để thêm khoản thu chi đầu tiên.</div></div>`;
+    } else {
+      recentWrap.innerHTML = recent.map(tx => renderTxRowHTML(tx, false)).join('');
+    }
+
+    requestAnimationFrame(() => drawAllCharts());
+  }
+
+  function renderTxRowHTML(tx, withActions = true) {
+    const cat = tx.type === 'transfer'
+      ? { name: 'Chuyển ví', icon: '⇄', color: '#38bdf8' }
+      : getCat(tx.category);
+    const w = state.wallets.find(x => x.id === tx.walletId);
+    const w2 = tx.toWalletId ? state.wallets.find(x => x.id === tx.toWalletId) : null;
+    const walletStr = tx.type === 'transfer'
+      ? `${w ? w.name : 'Ví'} → ${w2 ? w2.name : 'Ví'}`
+      : (w ? w.name : 'Ví đã xóa');
+    const prefix = tx.type === 'income' ? '+' : tx.type === 'expense' ? '-' : '';
+    const title = tx.note ? escapeHTML(tx.note) : cat.name;
+
+    return `
+      <div class="tx-row">
+        <div class="tx-left">
+          <div class="cat-icon" style="background:${cat.color}22;color:${cat.color};border:1px solid ${cat.color}44;">${cat.icon}</div>
+          <div class="tx-info">
+            <div class="tx-title">${title}</div>
+            <div class="tx-meta">
+              <span>${cat.name}</span>
+              <span>•</span>
+              <span>${escapeHTML(walletStr)}</span>
+              <span>•</span>
+              <span class="num">${formatDateVN(tx.date)}</span>
+            </div>
+          </div>
+        </div>
+        <div class="tx-right">
+          <div class="tx-amount num ${tx.type}">${prefix}${formatVND(tx.amount)}</div>
+          ${withActions ? `
+            <div class="tx-actions">
+              <button class="tx-action-btn" data-edit-tx="${tx.id}" title="Sửa">✎</button>
+              <button class="tx-action-btn del" data-del-tx="${tx.id}" title="Xóa">🗑</button>
+            </div>` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  function escapeHTML(str) {
+    return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  function populateTxFilters() {
+    const wSel = document.getElementById('txFilterWallet');
+    const prevW = wSel.value;
+    wSel.innerHTML = `<option value="all">Tất cả ví</option>` + state.wallets.map(w => `<option value="${w.id}">${w.icon} ${escapeHTML(w.name)}</option>`).join('');
+    if ([...wSel.options].some(o => o.value === prevW)) wSel.value = prevW;
+
+    const cSel = document.getElementById('txFilterCategory');
+    const prevC = cSel.value;
+    cSel.innerHTML = `<option value="all">Tất cả danh mục</option>` + ALL_CATS.map(c => `<option value="${c.id}">${c.icon} ${c.name}</option>`).join('') + `<option value="transfer">⇄ Chuyển ví</option>`;
+    if ([...cSel.options].some(o => o.value === prevC)) cSel.value = prevC;
+  }
+
+  function renderTransactionsTab() {
+    populateTxFilters();
+    const q = document.getElementById('txSearch').value.trim().toLowerCase();
+    const scope = document.getElementById('txFilterScope').value;
+    const type = document.getElementById('txFilterType').value;
+    const wId = document.getElementById('txFilterWallet').value;
+    const catId = document.getElementById('txFilterCategory').value;
+
+    const list = state.transactions.filter(tx => {
+      if (scope === 'month' && tx.date.slice(0, 7) !== currentMonth) return false;
+      if (type !== 'all' && tx.type !== type) return false;
+      if (wId !== 'all' && tx.walletId !== wId && tx.toWalletId !== wId) return false;
+      if (catId !== 'all' && (tx.type === 'transfer' ? 'transfer' : tx.category) !== catId) return false;
+      if (q) {
+        const cat = getCat(tx.category).name.toLowerCase();
+        const w = (state.wallets.find(x => x.id === tx.walletId)?.name || '').toLowerCase();
+        const note = (tx.note || '').toLowerCase();
+        if (!cat.includes(q) && !w.includes(q) && !note.includes(q)) return false;
+      }
+      return true;
+    }).sort((a, b) => (b.date > a.date ? 1 : -1));
+
+    const sumInc = list.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+    const sumExp = list.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+    document.getElementById('txSummaryLine').textContent = `${list.length} giao dịch • Thu: ${formatVND(sumInc)} • Chi: ${formatVND(sumExp)}`;
+
+    const wrap = document.getElementById('fullTxList');
+    if (!list.length) {
+      wrap.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-title">Không tìm thấy giao dịch phù hợp</div><div>Thử đổi bộ lọc hoặc thêm giao dịch mới.</div></div>`;
+    } else {
+      wrap.innerHTML = list.map(tx => renderTxRowHTML(tx, true)).join('');
+    }
+  }
+
+  function renderWalletsTab() {
+    const grid = document.getElementById('walletsGrid');
+    if (!state.wallets.length) {
+      grid.innerHTML = `<div class="card empty-state"><div class="empty-icon">💳</div><div class="empty-title">Chưa có ví nào</div></div>`;
+      return;
+    }
+    grid.innerHTML = state.wallets.map(w => {
+      const bal = getWalletBalance(w.id);
+      const count = state.transactions.filter(t => t.walletId === w.id || t.toWalletId === w.id).length;
+      return `
+        <div class="wallet-card">
+          <div class="wallet-card-accent" style="background:${w.color};"></div>
+          <div class="wallet-top">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="cat-icon" style="background:${w.color}22;border:1px solid ${w.color}44;">${w.icon}</div>
+              <div>
+                <div class="wallet-name">${escapeHTML(w.name)}</div>
+                <div class="wallet-type">${escapeHTML(w.type)} • ${count} giao dịch</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:4px;">
+              <button class="tx-action-btn" data-edit-wallet="${w.id}" title="Sửa ví">✎</button>
+              <button class="tx-action-btn del" data-del-wallet="${w.id}" title="Xóa ví">🗑</button>
+            </div>
+          </div>
+          <div class="wallet-bal num" style="color:${bal < 0 ? 'var(--danger)' : 'var(--text)'};">${formatVND(bal)}</div>
+          <div class="wallet-foot">
+            <span style="font-size:11.5px;color:var(--text-muted);">Ban đầu: <span class="num">${formatVND(w.initialBalance)}</span></span>
+            <button class="btn-sec btn-sm" data-transfer-from="${w.id}">⇄ Chuyển</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderBudgetsTab() {
+    const stats = getMonthStats(currentMonth);
+    document.getElementById('budgetMonthTag').textContent = monthLabelVN(currentMonth).replace('Tháng ', '');
+
+    const totalLimit = CATEGORIES.expense.reduce((s, c) => s + (Number(state.budgets[c.id]) || 0), 0);
+    const totalPct = totalLimit > 0 ? Math.round((stats.expense / totalLimit) * 100) : 0;
+
+    document.getElementById('budgetTotalDesc').textContent = `Tổng thực chi ${formatVND(stats.expense)} / ${formatVND(totalLimit)} tổng hạn mức`;
+    const bBadge = document.getElementById('budgetTabBadge');
+    const bFill = document.getElementById('budgetTabFill');
+    bBadge.textContent = totalPct + '%';
+    bBadge.className = 'budget-status num ' + (totalPct >= 100 ? 'status-over' : totalPct >= 80 ? 'status-warn' : 'status-ok');
+    bFill.style.width = Math.min(totalPct, 100) + '%';
+    bFill.className = 'progress-fill ' + (totalPct >= 100 ? 'fill-red' : totalPct >= 80 ? 'fill-yellow' : 'fill-green');
+
+    const grid = document.getElementById('budgetsGrid');
+    grid.innerHTML = CATEGORIES.expense.map(c => {
+      const spent = stats.byCat[c.id] || 0;
+      const limit = Number(state.budgets[c.id] || 0);
+      const pct = limit > 0 ? Math.round((spent / limit) * 100) : 0;
+      const statusClass = !limit ? 'status-ok' : pct >= 100 ? 'status-over' : pct >= 80 ? 'status-warn' : 'status-ok';
+      const fillClass = !limit ? 'fill-blue' : pct >= 100 ? 'fill-red' : pct >= 80 ? 'fill-yellow' : 'fill-green';
+      const statusText = !limit ? 'Chưa đặt mức' : pct >= 100 ? `Vượt ${pct - 100}%` : pct >= 80 ? `Cảnh báo ${pct}%` : `${pct}%`;
+      const remText = !limit
+        ? 'Nhấn Đặt mức để kiểm soát'
+        : spent <= limit
+          ? `Còn lại: ${formatVND(limit - spent)}`
+          : `Vượt hạn mức: ${formatVND(spent - limit)}`;
+
+      return `
+        <div class="budget-card">
+          <div class="budget-top">
+            <div class="budget-left">
+              <div class="cat-icon" style="background:${c.color}22;border:1px solid ${c.color}44;">${c.icon}</div>
+              <div>
+                <div style="font-weight:700;font-size:14px;">${c.name}</div>
+                <div style="font-size:11.5px;color:var(--text-muted);" class="num">${formatVND(spent)} / ${limit ? formatVND(limit) : '∞'}</div>
+              </div>
+            </div>
+            <span class="budget-status num ${statusClass}">${statusText}</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill ${fillClass}" style="width:${limit ? Math.min(pct, 100) : 0}%"></div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;">
+            <span style="color:${spent > limit && limit ? 'var(--danger)' : 'var(--text-muted)'};" class="num">${remText}</span>
+            <button class="btn-sec btn-sm" data-edit-budget="${c.id}">Đặt mức</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderGoalsTab() {
+    const grid = document.getElementById('goalsGrid');
+    if (!state.goals.length) {
+      grid.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;"><div class="empty-icon">🎯</div><div class="empty-title">Chưa có mục tiêu tiết kiệm</div><div>Tạo mục tiêu đầu tiên như Quỹ khẩn cấp, Mua thiết bị hoặc Du lịch!</div></div>`;
+      return;
+    }
+    grid.innerHTML = state.goals.map(g => {
+      const pct = g.target > 0 ? Math.min(100, Math.round((g.saved / g.target) * 100)) : 0;
+      const rem = Math.max(0, g.target - g.saved);
+      const fillClass = pct >= 100 ? 'fill-green' : pct >= 50 ? 'fill-blue' : 'fill-violet';
+      return `
+        <div class="goal-card">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="cat-icon" style="background:var(--accent-soft);border:1px solid rgba(139,92,246,0.35);font-size:20px;">${g.icon || '🎯'}</div>
+              <div>
+                <div style="font-weight:800;font-size:15px;">${escapeHTML(g.name)}</div>
+                <div style="font-size:11.5px;color:var(--text-muted);">${g.deadline ? 'Mục tiêu: ' + g.deadline.split('-').reverse().join('/') : 'Không giới hạn ngày'}</div>
+              </div>
+            </div>
+            <span class="goal-pct num">${pct}%</span>
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+              <span style="font-weight:800;color:var(--primary);" class="num">${formatVND(g.saved)}</span>
+              <span style="color:var(--text-muted);" class="num">/ ${formatVND(g.target)}</span>
+            </div>
+            <div class="progress-track" style="height:10px;">
+              <div class="progress-fill ${fillClass}" style="width:${pct}%"></div>
+            </div>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-top:6px;" class="num">
+              ${rem > 0 ? 'Cần thêm ' + formatVND(rem) : '🎉 Đã hoàn thành mục tiêu!'}
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--border);">
+            <button class="btn-primary btn-sm" data-deposit-goal="${g.id}">＋ Nạp tiền</button>
+            <div style="display:flex;gap:4px;">
+              <button class="tx-action-btn" data-edit-goal="${g.id}" title="Sửa">✎</button>
+              <button class="tx-action-btn del" data-del-goal="${g.id}" title="Xóa">🗑</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderReportsTab() {
+    const stats = getMonthStats(currentMonth);
+    document.getElementById('reportMonthTag').textContent = monthLabelVN(currentMonth);
+    const tbody = document.getElementById('reportTableBody');
+    const rows = CATEGORIES.expense.map(c => {
+      const spent = stats.byCat[c.id] || 0;
+      const cnt = stats.countByCat[c.id] || 0;
+      const limit = Number(state.budgets[c.id] || 0);
+      const pct = limit > 0 ? Math.round((spent / limit) * 100) + '%' : '—';
+      return { c, spent, cnt, limit, pct };
+    }).filter(r => r.spent > 0 || r.limit > 0).sort((a, b) => b.spent - a.spent);
+
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">Chưa có dữ liệu chi tiêu trong tháng này.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = rows.map(r => `
+      <tr>
+        <td><span style="margin-right:6px;">${r.c.icon}</span><strong>${r.c.name}</strong></td>
+        <td class="right num">${r.cnt}</td>
+        <td class="right num" style="font-weight:700;color:var(--danger);">${formatVND(r.spent)}</td>
+        <td class="right num">${r.limit ? formatVND(r.limit) : '—'}</td>
+        <td class="right num" style="font-weight:700;color:${r.limit && r.spent > r.limit ? 'var(--danger)' : 'var(--text-sec)'};">${r.pct}</td>
+      </tr>
+    `).join('');
+  }
+
+  // ==================== CANVAS CHARTS ====================
+  function setupHiDPICanvas(canvas, cssW, cssH) {
+    const dpr = Math.max(window.devicePixelRatio || 1, 1);
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    canvas.style.width = cssW + 'px';
+    canvas.style.height = cssH + 'px';
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return ctx;
+  }
+
+  function getThemeColors() {
+    const dark = state.theme === 'dark';
+    return {
+      grid: dark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.08)',
+      text: dark ? '#94a3b8' : '#475569',
+      strong: dark ? '#f1f5f9' : '#0f172a',
+      emptyRing: dark ? '#1e293b' : '#e2e8f0',
+      cardBg: dark ? '#151d2e' : '#ffffff'
+    };
+  }
+
+  function drawAllCharts() {
+    drawDonutChart();
+    drawBarChart();
+    drawTrendChart();
+  }
+
+  function drawDonutChart() {
+    const canvas = document.getElementById('donutCanvas');
+    if (!canvas) return;
+    const stats = getMonthStats(currentMonth);
+    const entries = Object.entries(stats.byCat)
+      .map(([id, val]) => ({ cat: getCat(id), val }))
+      .sort((a, b) => b.val - a.val);
+
+    document.getElementById('donutCenterVal').textContent = formatCompactVND(stats.expense) + ' ₫';
+
+    const size = 185;
+    const ctx = setupHiDPICanvas(canvas, size, size);
+    const tc = getThemeColors();
+    const cx = size / 2, cy = size / 2, r = 72, thick = 24;
+
+    ctx.clearRect(0, 0, size, size);
+
+    if (!entries.length || stats.expense <= 0) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.strokeStyle = tc.emptyRing;
+      ctx.lineWidth = thick;
+      ctx.stroke();
+      document.getElementById('donutLegend').innerHTML = `<div style="color:var(--text-muted);font-size:12.5px;text-align:center;padding:12px;">Chưa có khoản chi nào trong tháng này.</div>`;
+      return;
+    }
+
+    let startAngle = -Math.PI / 2;
+    const gap = entries.length > 1 ? 0.03 : 0;
+    entries.forEach(e => {
+      const slice = (e.val / stats.expense) * Math.PI * 2;
+      const endAngle = startAngle + Math.max(slice - gap, 0.01);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, startAngle, endAngle);
+      ctx.strokeStyle = e.cat.color;
+      ctx.lineWidth = thick;
+      ctx.lineCap = 'butt';
+      ctx.stroke();
+      startAngle += slice;
+    });
+
+    document.getElementById('donutLegend').innerHTML = entries.map(e => {
+      const pct = Math.round((e.val / stats.expense) * 100);
+      return `
+        <div class="legend-item">
+          <div class="legend-left">
+            <span class="legend-dot" style="background:${e.cat.color};"></span>
+            <span class="legend-name">${e.cat.icon} ${e.cat.name}</span>
+          </div>
+          <div class="legend-right num">${formatCompactVND(e.val)}<span class="legend-pct">${pct}%</span></div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function getLast6Months() {
+    const arr = [];
+    for (let i = -5; i <= 0; i++) arr.push(shiftMonth(currentMonth, i));
+    return arr;
+  }
+
+  function drawBarChart() {
+    const canvas = document.getElementById('barCanvas');
+    if (!canvas || !canvas.parentElement) return;
+    const w = Math.max(260, canvas.parentElement.clientWidth);
+    const h = 205;
+    const ctx = setupHiDPICanvas(canvas, w, h);
+    const tc = getThemeColors();
+
+    const months = getLast6Months();
+    const data = months.map(mk => {
+      const s = getMonthStats(mk);
+      return { label: 'T' + Number(mk.split('-')[1]), inc: s.income, exp: s.expense };
+    });
+
+    const maxVal = Math.max(1000000, ...data.flatMap(d => [d.inc, d.exp])) * 1.15;
+    const padL = 44, padR = 12, padT = 14, padB = 28;
+    const chartW = w - padL - padR;
+    const chartH = h - padT - padB;
+
+    // Horizontal grid
+    ctx.font = '11px Segoe UI, system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    const steps = 4;
+    for (let i = 0; i <= steps; i++) {
+      const val = (maxVal / steps) * i;
+      const y = padT + chartH - (chartH * i) / steps;
+      ctx.strokeStyle = tc.grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(w - padR, y);
+      ctx.stroke();
+      ctx.fillStyle = tc.text;
+      ctx.fillText(formatCompactVND(val), padL - 6, y);
+    }
+
+    // Bars
+    const groupW = chartW / data.length;
+    const barW = Math.min(20, Math.max(8, groupW * 0.28));
+    const gap = 4;
+
+    data.forEach((d, idx) => {
+      const cx = padL + groupW * idx + groupW / 2;
+      const hInc = (d.inc / maxVal) * chartH;
+      const hExp = (d.exp / maxVal) * chartH;
+
+      drawRoundedBar(ctx, cx - barW - gap / 2, padT + chartH - hInc, barW, hInc, 4, '#10b981');
+      drawRoundedBar(ctx, cx + gap / 2, padT + chartH - hExp, barW, hExp, 4, '#f43f5e');
+
+      ctx.fillStyle = idx === data.length - 1 ? tc.strong : tc.text;
+      ctx.font = idx === data.length - 1 ? 'bold 11.5px Segoe UI, system-ui, sans-serif' : '11px Segoe UI, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(d.label, cx, padT + chartH + 8);
+    });
+  }
+
+  function drawRoundedBar(ctx, x, y, w, h, r, color) {
+    if (h <= 0.5) return;
+    const rr = Math.min(r, h / 2, w / 2);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x, y + h);
+    ctx.lineTo(x, y + rr);
+    ctx.quadraticCurveTo(x, y, x + rr, y);
+    ctx.lineTo(x + w - rr, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+    ctx.lineTo(x + w, y + h);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawTrendChart() {
+    const canvas = document.getElementById('trendCanvas');
+    if (!canvas || !canvas.parentElement) return;
+    const w = Math.max(260, canvas.parentElement.clientWidth);
+    const h = 200;
+    const ctx = setupHiDPICanvas(canvas, w, h);
+    const tc = getThemeColors();
+
+    const months = getLast6Months();
+    const pts = months.map(mk => ({
+      label: 'T' + Number(mk.split('-')[1]),
+      val: getTotalNetWorth(mk)
+    }));
+
+    const vals = pts.map(p => p.val);
+    const minV = Math.min(0, ...vals);
+    const maxV = Math.max(1000000, ...vals) * 1.1;
+    const range = Math.max(1, maxV - minV);
+
+    const padL = 48, padR = 16, padT = 16, padB = 28;
+    const chartW = w - padL - padR;
+    const chartH = h - padT - padB;
+
+    // Grid
+    ctx.font = '11px Segoe UI, system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i <= 4; i++) {
+      const v = minV + (range / 4) * i;
+      const y = padT + chartH - (chartH * i) / 4;
+      ctx.strokeStyle = tc.grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(w - padR, y);
+      ctx.stroke();
+      ctx.fillStyle = tc.text;
+      ctx.fillText(formatCompactVND(v), padL - 6, y);
+    }
+
+    const coords = pts.map((p, i) => ({
+      x: padL + (chartW * i) / Math.max(1, pts.length - 1),
+      y: padT + chartH - ((p.val - minV) / range) * chartH,
+      label: p.label
+    }));
+
+    // Gradient area
+    const grad = ctx.createLinearGradient(0, padT, 0, padT + chartH);
+    grad.addColorStop(0, 'rgba(56, 189, 248, 0.32)');
+    grad.addColorStop(1, 'rgba(56, 189, 248, 0.0)');
+    ctx.beginPath();
+    coords.forEach((c, i) => i === 0 ? ctx.moveTo(c.x, c.y) : ctx.lineTo(c.x, c.y));
+    ctx.lineTo(coords[coords.length - 1].x, padT + chartH);
+    ctx.lineTo(coords[0].x, padT + chartH);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Smooth Line
+    ctx.beginPath();
+    coords.forEach((c, i) => i === 0 ? ctx.moveTo(c.x, c.y) : ctx.lineTo(c.x, c.y));
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2.6;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    // Points & labels
+    coords.forEach((c, i) => {
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = tc.cardBg;
+      ctx.fill();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      ctx.fillStyle = i === coords.length - 1 ? tc.strong : tc.text;
+      ctx.font = i === coords.length - 1 ? 'bold 11.5px Segoe UI, system-ui, sans-serif' : '11px Segoe UI, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(c.label, c.x, padT + chartH + 8);
+    });
+  }
+
+  // ==================== MODALS & FORMS ====================
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  function renderTxCategoryPicker() {
+    const grid = document.getElementById('txCatGrid');
+    const cats = CATEGORIES[txFormType] || [];
+    if (!cats.some(c => c.id === txFormCategory) && cats.length) txFormCategory = cats[0].id;
+    grid.innerHTML = cats.map(c => `
+      <button type="button" class="cat-option ${c.id === txFormCategory ? 'selected' : ''}" data-pick-cat="${c.id}">
+        <span>${c.icon}</span>
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${c.name}</span>
+      </button>
+    `).join('');
+  }
+
+  function setTxTypeUI(type) {
+    txFormType = type;
+    document.querySelectorAll('#txModal .seg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.type === type);
+    });
+    const isTransfer = type === 'transfer';
+    document.getElementById('txCategoryGroup').style.display = isTransfer ? 'none' : 'flex';
+    document.getElementById('txToWalletGroup').style.display = isTransfer ? 'flex' : 'none';
+    document.getElementById('txWalletLabel').textContent = isTransfer ? 'Từ ví' : (type === 'income' ? 'Nhận vào ví' : 'Ví thanh toán');
+    if (!isTransfer) renderTxCategoryPicker();
+  }
+
+  function populateWalletSelects() {
+    const opts = state.wallets.map(w => `<option value="${w.id}">${w.icon} ${escapeHTML(w.name)} (${formatCompactVND(getWalletBalance(w.id))})</option>`).join('');
+    document.getElementById('txWallet').innerHTML = opts;
+    document.getElementById('txToWallet').innerHTML = opts;
+    if (state.wallets.length > 1) document.getElementById('txToWallet').selectedIndex = 1;
+  }
+
+  function openTxModal(editId = null, defaultType = 'expense', defaultWalletId = null) {
+    if (!state.wallets.length) {
+      showToast('Hãy tạo ít nhất 1 ví trước khi ghi chép!');
+      switchTab('wallets');
+      return;
+    }
+    populateWalletSelects();
+    document.getElementById('txForm').reset();
+    document.getElementById('txId').value = editId || '';
+
+    if (editId) {
+      const tx = state.transactions.find(t => t.id === editId);
+      if (!tx) return;
+      document.getElementById('txModalTitle').textContent = 'Chỉnh sửa giao dịch';
+      txFormCategory = tx.category;
+      setTxTypeUI(tx.type);
+      document.getElementById('txAmount').value = tx.amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      document.getElementById('txWallet').value = tx.walletId;
+      if (tx.toWalletId) document.getElementById('txToWallet').value = tx.toWalletId;
+      document.getElementById('txDate').value = tx.date.slice(0, 16);
+      document.getElementById('txNote').value = tx.note || '';
+    } else {
+      document.getElementById('txModalTitle').textContent = defaultType === 'transfer' ? 'Chuyển tiền giữa các ví' : 'Ghi chép giao dịch mới';
+      txFormCategory = defaultType === 'income' ? 'salary' : 'food';
+      setTxTypeUI(defaultType);
+      if (defaultWalletId) document.getElementById('txWallet').value = defaultWalletId;
+      // Default date inside currently selected month
+      const now = new Date();
+      const [y, m] = currentMonth.split('-').map(Number);
+      const maxD = new Date(y, m, 0).getDate();
+      const d = new Date(y, m - 1, Math.min(now.getDate(), maxD), now.getHours(), now.getMinutes());
+      document.getElementById('txDate').value = toDateTimeLocal(d);
+    }
+    openModal('txModal');
+    setTimeout(() => document.getElementById('txAmount').focus(), 60);
+  }
+
+  function openWalletModal(editId = null) {
+    document.getElementById('walletForm').reset();
+    document.getElementById('walletId').value = editId || '';
+    if (editId) {
+      const w = state.wallets.find(x => x.id === editId);
+      if (!w) return;
+      document.getElementById('walletModalTitle').textContent = 'Chỉnh sửa ví';
+      document.getElementById('walletName').value = w.name;
+      document.getElementById('walletType').value = w.type;
+      document.getElementById('walletIcon').value = w.icon;
+      document.getElementById('walletColor').value = w.color;
+      document.getElementById('walletInitial').value = w.initialBalance ? w.initialBalance.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '0';
+    } else {
+      document.getElementById('walletModalTitle').textContent = 'Thêm ví mới';
+      document.getElementById('walletInitial').value = '0';
+    }
+    openModal('walletModal');
+  }
+
+  function openBudgetModal(catId) {
+    const cat = getCat(catId);
+    document.getElementById('budgetCatId').value = catId;
+    document.getElementById('budgetModalTitle').textContent = `Ngân sách: ${cat.icon} ${cat.name}`;
+    const cur = Number(state.budgets[catId] || 0);
+    document.getElementById('budgetLimitInput').value = cur ? cur.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '';
+    openModal('budgetModal');
+  }
+
+  function openGoalModal(editId = null) {
+    document.getElementById('goalForm').reset();
+    document.getElementById('goalId').value = editId || '';
+    if (editId) {
+      const g = state.goals.find(x => x.id === editId);
+      if (!g) return;
+      document.getElementById('goalModalTitle').textContent = 'Chỉnh sửa mục tiêu';
+      document.getElementById('goalName').value = g.name;
+      document.getElementById('goalIcon').value = g.icon || '🎯';
+      document.getElementById('goalTarget').value = g.target.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      document.getElementById('goalSaved').value = g.saved.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      document.getElementById('goalDeadline').value = g.deadline || '';
+    } else {
+      document.getElementById('goalModalTitle').textContent = 'Tạo mục tiêu tiết kiệm';
+      document.getElementById('goalSaved').value = '0';
+    }
+    openModal('goalModal');
+  }
+
+  function openDepositModal(goalId) {
+    const g = state.goals.find(x => x.id === goalId);
+    if (!g) return;
+    document.getElementById('depositGoalId').value = goalId;
+    document.getElementById('depositModalTitle').textContent = `Nạp tiền: ${g.icon} ${g.name}`;
+    document.getElementById('depositAmount').value = '';
+    const sel = document.getElementById('depositWallet');
+    sel.innerHTML = `<option value="">Chỉ ghi nhận vào mục tiêu (không trừ ví)</option>` +
+      state.wallets.map(w => `<option value="${w.id}">${w.icon} ${escapeHTML(w.name)} (${formatVND(getWalletBalance(w.id))})</option>`).join('');
+    openModal('depositModal');
+  }
+
+  // ==================== EXPORT / IMPORT ====================
+  function exportCSV() {
+    const headers = ['Ngày giờ', 'Loại', 'Danh mục', 'Ví nguồn', 'Ví đích', 'Số tiền (VND)', 'Ghi chú'];
+    const rows = [...state.transactions]
+      .sort((a, b) => (b.date > a.date ? 1 : -1))
+      .map(tx => {
+        const typeVN = tx.type === 'income' ? 'Thu nhập' : tx.type === 'expense' ? 'Chi tiêu' : 'Chuyển ví';
+        const cat = tx.type === 'transfer' ? 'Chuyển ví' : getCat(tx.category).name;
+        const w1 = state.wallets.find(w => w.id === tx.walletId)?.name || '';
+        const w2 = tx.toWalletId ? (state.wallets.find(w => w.id === tx.toWalletId)?.name || '') : '';
+        const signed = tx.type === 'expense' ? -tx.amount : tx.amount;
+        return [formatDateVN(tx.date), typeVN, cat, w1, w2, signed, tx.note || '']
+          .map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+      });
+    const csv = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
+    downloadBlob(csv, `KRIN_ChiTieu_${currentMonth}.csv`, 'text/csv;charset=utf-8');
+    showToast('Đã xuất bảng kê CSV chuẩn Excel!');
+  }
+
+  function exportJSON() {
+    const json = JSON.stringify(state, null, 2);
+    downloadBlob(json, `KRIN_ChiTieu_Backup_${toMonthKey(new Date())}.json`, 'application/json;charset=utf-8');
+    showToast('Đã tải tệp sao lưu JSON!');
+  }
+
+  function downloadBlob(content, filename, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // ==================== EVENT WIRING ====================
+  document.querySelectorAll('[data-tab]').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  document.getElementById('btnPrevMonth').addEventListener('click', () => {
+    currentMonth = shiftMonth(currentMonth, -1);
+    renderAll();
+  });
+  document.getElementById('btnNextMonth').addEventListener('click', () => {
+    currentMonth = shiftMonth(currentMonth, 1);
+    renderAll();
+  });
+  document.getElementById('btnThemeToggle').addEventListener('click', () => {
+    applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+  });
+
+  ['btnAddTxSidebar', 'btnAddTxTop', 'btnAddTxTab', 'btnAddTxFab'].forEach(id => {
+    document.getElementById(id).addEventListener('click', () => openTxModal(null, 'expense'));
+  });
+  document.getElementById('btnViewAllTx').addEventListener('click', () => switchTab('transactions'));
+  document.getElementById('btnQuickTransfer').addEventListener('click', () => openTxModal(null, 'transfer'));
+  document.getElementById('btnAddWallet').addEventListener('click', () => openWalletModal());
+  document.getElementById('btnAddGoal').addEventListener('click', () => openGoalModal());
+
+  // Close modals
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.addEventListener('click', () => closeModal(btn.dataset.close));
+  });
+  document.querySelectorAll('.modal-backdrop').forEach(bd => {
+    bd.addEventListener('click', (e) => { if (e.target === bd) bd.classList.remove('open'); });
+  });
+
+  // Money formatting inputs
+  ['txAmount', 'walletInitial', 'budgetLimitInput', 'goalTarget', 'goalSaved', 'depositAmount'].forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener('input', () => formatInputMoney(el));
+  });
+
+  // Quick amount chips
+  document.querySelectorAll('[data-addamt]').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const el = document.getElementById('txAmount');
+      const next = parseAmount(el.value) + Number(chip.dataset.addamt);
+      el.value = next.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    });
+  });
+
+  // Segmented tx type
+  document.querySelectorAll('#txModal .seg-btn').forEach(b => {
+    b.addEventListener('click', () => setTxTypeUI(b.dataset.type));
+  });
+
+  // Category picker delegation
+  document.getElementById('txCatGrid').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-pick-cat]');
+    if (!btn) return;
+    txFormCategory = btn.dataset.pickCat;
+    renderTxCategoryPicker();
+  });
+
+  // Submit TX
+  document.getElementById('txForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const amount = parseAmount(document.getElementById('txAmount').value);
+    if (amount <= 0) { showToast('Vui lòng nhập số tiền lớn hơn 0!'); return; }
+    const walletId = document.getElementById('txWallet').value;
+    const toWalletId = txFormType === 'transfer' ? document.getElementById('txToWallet').value : null;
+    if (txFormType === 'transfer' && walletId === toWalletId) {
+      showToast('Ví nguồn và ví đích phải khác nhau!');
+      return;
+    }
+    const date = document.getElementById('txDate').value || toDateTimeLocal(new Date());
+    const note = document.getElementById('txNote').value.trim();
+    const editId = document.getElementById('txId').value;
+
+    const payload = {
+      id: editId || uid(),
+      type: txFormType,
+      amount,
+      category: txFormType === 'transfer' ? 'transfer' : txFormCategory,
+      walletId,
+      toWalletId,
+      date,
+      note
+    };
+
+    if (editId) {
+      const idx = state.transactions.findIndex(t => t.id === editId);
+      if (idx >= 0) state.transactions[idx] = payload;
+      showToast('Đã cập nhật giao dịch!');
+    } else {
+      state.transactions.push(payload);
+      showToast('Đã ghi nhận giao dịch mới!');
+    }
+    currentMonth = date.slice(0, 7);
+    saveState();
+    closeModal('txModal');
+    renderAll();
+  });
+
+  // Submit Wallet
+  document.getElementById('walletForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const editId = document.getElementById('walletId').value;
+    const payload = {
+      id: editId || uid(),
+      name: document.getElementById('walletName').value.trim(),
+      type: document.getElementById('walletType').value,
+      icon: document.getElementById('walletIcon').value,
+      color: document.getElementById('walletColor').value,
+      initialBalance: parseAmount(document.getElementById('walletInitial').value)
+    };
+    if (!payload.name) return;
+    if (editId) {
+      const idx = state.wallets.findIndex(w => w.id === editId);
+      if (idx >= 0) state.wallets[idx] = payload;
+      showToast('Đã cập nhật ví!');
+    } else {
+      state.wallets.push(payload);
+      showToast('Đã thêm ví mới!');
+    }
+    saveState();
+    closeModal('walletModal');
+    renderAll();
+  });
+
+  // Submit Budget
+  document.getElementById('budgetForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const catId = document.getElementById('budgetCatId').value;
+    const limit = parseAmount(document.getElementById('budgetLimitInput').value);
+    state.budgets[catId] = limit;
+    saveState();
+    closeModal('budgetModal');
+    renderAll();
+    showToast('Đã cập nhật hạn mức ngân sách!');
+  });
+
+  // Submit Goal
+  document.getElementById('goalForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const editId = document.getElementById('goalId').value;
+    const payload = {
+      id: editId || uid(),
+      name: document.getElementById('goalName').value.trim(),
+      icon: document.getElementById('goalIcon').value,
+      target: parseAmount(document.getElementById('goalTarget').value),
+      saved: parseAmount(document.getElementById('goalSaved').value),
+      deadline: document.getElementById('goalDeadline').value
+    };
+    if (!payload.name || payload.target <= 0) { showToast('Vui lòng nhập tên và số tiền mục tiêu!'); return; }
+    if (editId) {
+      const idx = state.goals.findIndex(g => g.id === editId);
+      if (idx >= 0) state.goals[idx] = payload;
+      showToast('Đã cập nhật mục tiêu!');
+    } else {
+      state.goals.push(payload);
+      showToast('Đã tạo mục tiêu tiết kiệm mới!');
+    }
+    saveState();
+    closeModal('goalModal');
+    renderAll();
+  });
+
+  // Submit Deposit to Goal
+  document.getElementById('depositForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const goalId = document.getElementById('depositGoalId').value;
+    const amt = parseAmount(document.getElementById('depositAmount').value);
+    const walletId = document.getElementById('depositWallet').value;
+    if (amt <= 0) { showToast('Số tiền nạp phải lớn hơn 0!'); return; }
+    const g = state.goals.find(x => x.id === goalId);
+    if (!g) return;
+    g.saved += amt;
+    if (walletId) {
+      const saveWallet = state.wallets.find(w => w.type === 'Tiết kiệm' && w.id !== walletId);
+      if (saveWallet) {
+        state.transactions.push({
+          id: uid(), type: 'transfer', amount: amt, category: 'transfer',
+          walletId, toWalletId: saveWallet.id, date: toDateTimeLocal(new Date()),
+          note: `Nạp mục tiêu: ${g.name}`
+        });
+      } else {
+        state.transactions.push({
+          id: uid(), type: 'expense', amount: amt, category: 'other_exp',
+          walletId, date: toDateTimeLocal(new Date()),
+          note: `Trích tiết kiệm: ${g.name}`
+        });
+      }
+    }
+    saveState();
+    closeModal('depositModal');
+    renderAll();
+    showToast(`Đã nạp ${formatVND(amt)} vào "${g.name}"!`);
+  });
+
+  // Delegated dynamic actions
+  document.addEventListener('click', (e) => {
+    const editTx = e.target.closest('[data-edit-tx]');
+    if (editTx) { openTxModal(editTx.dataset.editTx); return; }
+
+    const delTx = e.target.closest('[data-del-tx]');
+    if (delTx) {
+      state.transactions = state.transactions.filter(t => t.id !== delTx.dataset.delTx);
+      saveState();
+      renderAll();
+      showToast('Đã xóa giao dịch!');
+      return;
+    }
+
+    const editW = e.target.closest('[data-edit-wallet]');
+    if (editW) { openWalletModal(editW.dataset.editWallet); return; }
+
+    const delW = e.target.closest('[data-del-wallet]');
+    if (delW) {
+      if (state.wallets.length <= 1) { showToast('Cần giữ lại ít nhất 1 ví!'); return; }
+      state.wallets = state.wallets.filter(w => w.id !== delW.dataset.delWallet);
+      saveState();
+      renderAll();
+      showToast('Đã xóa ví!');
+      return;
+    }
+
+    const trFrom = e.target.closest('[data-transfer-from]');
+    if (trFrom) { openTxModal(null, 'transfer', trFrom.dataset.transferFrom); return; }
+
+    const editB = e.target.closest('[data-edit-budget]');
+    if (editB) { openBudgetModal(editB.dataset.editBudget); return; }
+
+    const depG = e.target.closest('[data-deposit-goal]');
+    if (depG) { openDepositModal(depG.dataset.depositGoal); return; }
+
+    const editG = e.target.closest('[data-edit-goal]');
+    if (editG) { openGoalModal(editG.dataset.editGoal); return; }
+
+    const delG = e.target.closest('[data-del-goal]');
+    if (delG) {
+      state.goals = state.goals.filter(g => g.id !== delG.dataset.delGoal);
+      saveState();
+      renderAll();
+      showToast('Đã xóa mục tiêu!');
+      return;
+    }
+  });
+
+  // Filters live update
+  ['txSearch', 'txFilterScope', 'txFilterType', 'txFilterWallet', 'txFilterCategory'].forEach(id => {
+    document.getElementById(id).addEventListener('input', renderTransactionsTab);
+    document.getElementById(id).addEventListener('change', renderTransactionsTab);
+  });
+
+  // Reports & Data buttons
+  document.getElementById('btnExportCSV').addEventListener('click', exportCSV);
+  document.getElementById('btnExportJSON').addEventListener('click', exportJSON);
+  document.getElementById('btnImportJSON').addEventListener('click', () => document.getElementById('importJsonInput').click());
+  document.getElementById('importJsonInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const imported = JSON.parse(reader.result);
+        if (!Array.isArray(imported.wallets) || !Array.isArray(imported.transactions)) {
+          throw new Error('Invalid format');
+        }
+        state = imported;
+        saveState();
+        applyTheme(state.theme || 'dark');
+        renderAll();
+        showToast('Khôi phục dữ liệu thành công!');
+      } catch (err) {
+        showToast('Tệp JSON không hợp lệ!');
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file, 'utf-8');
+  });
+
+  document.getElementById('btnStartFresh').addEventListener('click', () => {
+    state = buildFreshState();
+    saveState();
+    renderAll();
+    showToast('Đã xóa dữ liệu mẫu — Sẵn sàng bắt đầu sổ mới!');
+  });
+
+  document.getElementById('btnRestoreDemo').addEventListener('click', () => {
+    const t = state.theme;
+    state = buildDemoState();
+    state.theme = t;
+    currentMonth = toMonthKey(new Date());
+    saveState();
+    renderAll();
+    showToast('Đã nạp lại dữ liệu mẫu minh họa!');
+  });
+
+  // Redraw canvas charts on window resize
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (activeTab === 'overview') drawAllCharts();
+    }, 80);
+  });
+
+  // Init
+  applyTheme(state.theme || 'dark');
+  renderAll();
+})();
+</script>
+</body>
+</html>

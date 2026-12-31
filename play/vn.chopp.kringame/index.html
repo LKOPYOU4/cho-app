@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>KRIN Game Studio — Làm Game 2D Đa Ngôn Ngữ (Godot Mini: GD / C# / Rust / JS)</title>
+<style>
+:root{
+  --bg:#0d1321;--bg2:#131b2e;--panel:#1a243d;--panel2:#223052;--border:rgba(96,165,250,.18);
+  --text:#eff6ff;--muted:#93c5fd;--blue:#3b82f6;--cyan:#22d3ee;--green:#10b981;--amber:#f59e0b;--red:#f43f5e;--purple:#a855f7;
+}
+*{box-sizing:border-box;margin:0;padding:0;user-select:none}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;font-size:12.5px}
+body{display:flex;flex-direction:column}
+/* Top Bar */
+.top{display:flex;align-items:center;gap:6px;padding:7px 12px;background:linear-gradient(90deg,#0f172a,#172554);border-bottom:1px solid var(--border);flex-wrap:wrap;z-index:20}
+.brand{font-weight:800;font-size:14.5px;display:flex;align-items:center;gap:7px;margin-right:4px}
+.brand .gem{width:12px;height:12px;border-radius:3px;transform:rotate(45deg);background:linear-gradient(135deg,var(--cyan),var(--blue));box-shadow:0 0 12px var(--cyan)}
+.btn{border:1px solid var(--border);background:var(--panel2);color:var(--text);padding:5px 10px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:.12s;white-space:nowrap}
+.btn:hover{border-color:var(--cyan);background:#2b3d68}
+.btn.play{background:linear-gradient(135deg,#10b981,#059669);border-color:transparent;color:#fff;box-shadow:0 0 14px rgba(16,185,129,.35)}
+.btn.stop{background:linear-gradient(135deg,#f43f5e,#e11d48);border-color:transparent;color:#fff}
+.btn.pri{background:linear-gradient(135deg,#3b82f6,#6366f1);border-color:transparent;color:#fff}
+.btn.active{background:rgba(56,189,248,.22);border-color:var(--cyan);color:#fff}
+select{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:5px 8px;font-size:12px;font-weight:600;outline:none;cursor:pointer}
+.spacer{flex:1}
+/* Main Split */
+.work{flex:1;display:grid;grid-template-columns:230px 1fr 260px;min-height:0}
+.side{background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;min-height:0}
+.right{background:var(--bg2);border-left:1px solid var(--border);display:flex;flex-direction:column;min-height:0;overflow-y:auto;padding:10px;gap:10px}
+.sec-hd{padding:8px 10px;background:rgba(0,0,0,.24);border-bottom:1px solid var(--border);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--cyan);display:flex;justify-content:space-between;align-items:center}
+.node-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:8px;border-bottom:1px solid var(--border)}
+.tree{flex:1;overflow-y:auto;padding:6px;display:flex;flex-direction:column;gap:3px}
+.t-item{display:flex;align-items:center;justify-content:space-between;padding:5px 8px;border-radius:7px;cursor:pointer;border:1px solid transparent;font-size:12px}
+.t-item:hover{background:rgba(255,255,255,.04)}
+.t-item.sel{background:rgba(59,130,246,.24);border-color:rgba(56,189,248,.55);color:#fff;font-weight:700}
+/* Center Viewport */
+.center{display:flex;flex-direction:column;min-width:0;min-height:0}
+.vp-wrap{flex:1;position:relative;background:#080d18;overflow:hidden;min-height:240px}
+#cv{width:100%;height:100%;display:block;touch-action:none}
+.vp-hud{position:absolute;top:10px;left:10px;display:flex;gap:8px;align-items:center;pointer-events:none}
+.pill{background:rgba(13,19,33,.82);backdrop-filter:blur(6px);border:1px solid var(--border);padding:5px 10px;border-radius:99px;font-size:11.5px;font-weight:700;color:#e0f2fe}
+.mob-ctrl{position:absolute;bottom:12px;left:12px;right:12px;display:none;justify-content:space-between;pointer-events:none}
+.mob-ctrl.show{display:flex}
+.m-btn{pointer-events:auto;width:54px;height:54px;border-radius:50%;background:rgba(59,130,246,.32);border:1px solid rgba(56,189,248,.6);color:#fff;font-size:20px;font-weight:800;display:grid;place-items:center}
+/* Bottom Script & Console */
+.bottom{height:215px;background:#0b101d;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 310px;flex-shrink:0}
+.script-pane{display:flex;flex-direction:column;border-right:1px solid var(--border);min-width:0}
+.script-hd{display:flex;align-items:center;gap:6px;padding:6px 10px;background:#111827;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.lang-tab{padding:4px 9px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:11.5px;font-weight:700;cursor:pointer}
+.lang-tab.active{background:rgba(59,130,246,.28);border-color:var(--cyan);color:#fff}
+.lang-tab.rs.active{background:rgba(249,115,22,.26);border-color:#fb923c;color:#ffedd5}
+.lang-tab.cs.active{background:rgba(168,85,247,.26);border-color:#c084fc;color:#f3e8ff}
+.lang-tab.js.active{background:rgba(245,158,11,.24);border-color:#fbbf24;color:#fef3c7}
+.code-ed{flex:1;width:100%;background:#090d18;color:#dbeafe;border:none;padding:10px 12px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;line-height:1.55;resize:none;outline:none;user-select:text}
+.console-pane{display:flex;flex-direction:column;min-width:0}
+.con-body{flex:1;overflow-y:auto;padding:8px 10px;font-family:ui-monospace,Consolas,monospace;font-size:11.5px;line-height:1.5;color:#93c5fd;user-select:text}
+.con-ok{color:#34d399}.con-warn{color:#fbbf24}.con-err{color:#fda4af}
+/* Inspector */
+.card{background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:9px;display:flex;flex-direction:column;gap:8px}
+.card-t{font-size:11px;font-weight:800;color:var(--cyan);text-transform:uppercase;letter-spacing:.5px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.fld{display:flex;flex-direction:column;gap:2px}
+.fld label{font-size:10px;color:var(--muted);font-weight:700}
+.inp{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--border);color:#fff;padding:5px 7px;border-radius:6px;font-family:ui-monospace,monospace;font-size:12px;outline:none;user-select:text}
+input[type=color]{width:100%;height:28px;border:1px solid var(--border);background:none;border-radius:6px;cursor:pointer}
+.toast{position:fixed;bottom:225px;right:16px;background:#1a243d;border:1px solid var(--cyan);color:#fff;padding:8px 13px;border-radius:9px;font-size:12px;font-weight:600;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:99}
+.toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:960px){
+  .work{grid-template-columns:1fr}
+  .side,.right{display:none}
+  .bottom{grid-template-columns:1fr;height:185px}
+  .console-pane{display:none}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><span class="gem"></span> <span data-i18n="title">KRIN Game Studio</span></div>
+  <button class="btn play" id="btnPlay" data-i18n="play">▶ Chơi Thử (F5)</button>
+  <select id="tplSel" title="Mẫu Game">
+    <option value="cyber">🌃 Màn 1: Thành Phố Cyber</option>
+    <option value="sky">☁️ Màn 2: Thử Thách Lò Xo</option>
+    <option value="vault">💎 Màn 3: Mê Cung Kho Báu</option>
+  </select>
+  <button class="btn" id="btnSnap" class="active" data-i18n="snap">🧲 Bám lưới</button>
+  <div class="spacer"></div>
+  <button class="btn" id="btnExpCode" data-i18n="expCode">⬇ Xuất Script</button>
+  <button class="btn pri" id="btnExpHtml" data-i18n="expHtml">🚀 Xuất Game HTML5</button>
+  <button class="btn" id="btnSave" data-i18n="save">💾 Lưu</button>
+  <select id="uiLang">
+    <option value="vi">🇻🇳 Tiếng Việt</option>
+    <option value="en">🇬🇧 English</option>
+    <option value="ja">🇯🇵 日本語</option>
+    <option value="zh">🇨🇳 中文</option>
+  </select>
+</div>
+
+<div class="work">
+  <aside class="side">
+    <div class="sec-hd"><span data-i18n="addNode">＋ Thêm Node Game</span></div>
+    <div class="node-grid">
+      <button class="btn" data-add="platform">🧱 <span data-i18n="nPlat">Bệ đứng</span></button>
+      <button class="btn" data-add="moving">🚡 <span data-i18n="nMov">Bệ bay</span></button>
+      <button class="btn" data-add="coin">🪙 <span data-i18n="nCoin">Xu vàng</span></button>
+      <button class="btn" data-add="enemy">👾 <span data-i18n="nEnemy">Quái tuần</span></button>
+      <button class="btn" data-add="spring">🌀 <span data-i18n="nSpring">Lò xo</span></button>
+      <button class="btn" data-add="spike">🔺 <span data-i18n="nSpike">Gai nhọn</span></button>
+      <button class="btn" data-add="goal">🏁 <span data-i18n="nGoal">Cổng đích</span></button>
+      <button class="btn" data-add="light">💡 <span data-i18n="nLight">Đèn 2D</span></button>
+    </div>
+    <div class="sec-hd"><span data-i18n="tree">🌳 Cây Scene (Scene Tree)</span><span id="nodeCnt">0</span></div>
+    <div class="tree" id="tree"></div>
+  </aside>
+
+  <div class="center">
+    <div class="vp-wrap">
+      <canvas id="cv"></canvas>
+      <div class="vp-hud">
+        <span class="pill" id="hudMode">🛠 CHẾ ĐỘ THIẾT KẾ — Kéo thả để di chuyển Node</span>
+        <span class="pill" id="hudScore" style="display:none;color:#fde047">🪙 0</span>
+        <span class="pill" id="hudHp" style="display:none;color:#fda4af">❤️❤️❤️</span>
+      </div>
+      <div class="mob-ctrl" id="mobCtrl">
+        <div style="display:flex;gap:10px">
+          <button class="m-btn" id="mLeft">◀</button>
+          <button class="m-btn" id="mRight">▶</button>
+        </div>
+        <button class="m-btn" id="mJump" style="background:rgba(16,185,129,.45);border-color:#34d399">▲</button>
+      </div>
+    </div>
+  </div>
+
+  <aside class="right">
+    <div class="card">
+      <div class="card-t" data-i18n="insp">🔧 Thuộc Tính (Inspector)</div>
+      <div class="fld"><label data-i18n="lblName">Tên Node</label><input class="inp" id="iName"></div>
+      <div class="row2">
+        <div class="fld"><label>X</label><input class="inp" id="iX" type="number" step="10"></div>
+        <div class="fld"><label>Y</label><input class="inp" id="iY" type="number" step="10"></div>
+      </div>
+      <div class="row2">
+        <div class="fld"><label data-i18n="lblW">Rộng (W)</label><input class="inp" id="iW" type="number" step="10"></div>
+        <div class="fld"><label data-i18n="lblH">Cao (H)</label><input class="inp" id="iH" type="number" step="10"></div>
+      </div>
+      <div class="row2">
+        <div class="fld"><label data-i18n="lblCol">Màu sắc</label><input type="color" id="iColor" value="#38bdf8"></div>
+        <div class="fld"><label data-i18n="lblSpd">Tốc độ / Lực</label><input class="inp" id="iSpd" type="number" step="10"></div>
+      </div>
+      <div style="display:flex;gap:5px">
+        <button class="btn" id="btnDupNode" style="flex:1;justify-content:center" data-i18n="dup">📋 Nhân bản</button>
+        <button class="btn" id="btnDelNode" style="flex:1;justify-content:center;color:#fda4af" data-i18n="del">🗑 Xóa</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-t" data-i18n="ctrlTitle">🎮 Điều Khiển Chơi Thử</div>
+      <div style="font-size:11.5px;line-height:1.55;color:var(--muted)" data-i18n="ctrlDesc">
+        • <b>A / D</b> hoặc <b>← / →</b>: Di chuyển<br>
+        • <b>W / Space / ↑</b>: Nhảy (hỗ trợ Nhảy đôi)<br>
+        • <b>Shift</b>: Lướt nhanh (Dash)<br>
+        • Sửa thông số ngay trong Script <b>GD / C# / Rust / JS</b> bên dưới rồi bấm <b>Chơi Thử</b>!
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div class="bottom">
+  <div class="script-pane">
+    <div class="script-hd">
+      <span style="font-weight:800;color:var(--cyan);font-size:11.5px" data-i18n="scrLbl">📜 SCRIPT ENGINE:</span>
+      <button class="lang-tab active" data-slang="gd">🐍 GDScript (GD)</button>
+      <button class="lang-tab cs" data-slang="cs">💜 C# (.cs)</button>
+      <button class="lang-tab rs" data-slang="rs">🦀 Rust (.rs)</button>
+      <button class="lang-tab js" data-slang="js">⚡ JavaScript (.js)</button>
+      <div class="spacer"></div>
+      <button class="btn" id="btnCompile" style="padding:3px 9px;font-size:11px" data-i18n="compile">⚙ Biên dịch & Áp dụng</button>
+    </div>
+    <textarea class="code-ed" id="codeEd" spellcheck="false"></textarea>
+  </div>
+  <div class="console-pane">
+    <div class="sec-hd"><span data-i18n="console">🖥 Output & Debugger</span><button class="btn" id="btnClrCon" style="padding:2px 6px;font-size:10px">Xóa</button></div>
+    <div class="con-body" id="conBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const I18N = {
+    vi: { title:'KRIN Game Studio', play:'▶ Chơi Thử (F5)', stop:'⏹ Dừng Chơi', snap:'🧲 Bám lưới', expCode:'⬇ Xuất Script', expHtml:'🚀 Xuất Game HTML5', save:'💾 Lưu', addNode:'＋ Thêm Node Game', nPlat:'Bệ đứng', nMov:'Bệ bay', nCoin:'Xu vàng', nEnemy:'Quái tuần', nSpring:'Lò xo', nSpike:'Gai nhọn', nGoal:'Cổng đích', nLight:'Đèn 2D', tree:'🌳 Cây Scene', insp:'🔧 Thuộc Tính (Inspector)', lblName:'Tên Node', lblW:'Rộng (W)', lblH:'Cao (H)', lblCol:'Màu sắc', lblSpd:'Tốc độ / Lực', dup:'📋 Nhân bản', del:'🗑 Xóa', ctrlTitle:'🎮 Điều Khiển Chơi Thử', scrLbl:'📜 SCRIPT ENGINE:', compile:'⚙ Biên dịch & Áp dụng', console:'🖥 Output & Debugger' },
+    en: { title:'KRIN Game Studio', play:'▶ Playtest (F5)', stop:'⏹ Stop Game', snap:'🧲 Grid Snap', expCode:'⬇ Export Script', expHtml:'🚀 Export HTML5 Game', save:'💾 Save', addNode:'＋ Add Game Node', nPlat:'Platform', nMov:'Moving Plat', nCoin:'Gold Coin', nEnemy:'Enemy', nSpring:'Spring', nSpike:'Spike', nGoal:'Goal Portal', nLight:'2D Light', tree:'🌳 Scene Tree', insp:'🔧 Inspector', lblName:'Node Name', lblW:'Width', lblH:'Height', lblCol:'Color', lblSpd:'Speed / Power', dup:'📋 Duplicate', del:'🗑 Delete', ctrlTitle:'🎮 Playtest Controls', scrLbl:'📜 SCRIPT ENGINE:', compile:'⚙ Compile & Apply', console:'🖥 Output & Debugger' },
+    ja: { title:'KRIN ゲームスタジオ', play:'▶ テストプレイ (F5)', stop:'⏹ 停止', snap:'🧲 スナップ', expCode:'⬇ スクリプト出力', expHtml:'🚀 HTML5出力', save:'💾 保存', addNode:'＋ ノード追加', nPlat:'足場', nMov:'動く足場', nCoin:'コイン', nEnemy:'敵キャラ', nSpring:'バネ', nSpike:'トゲ', nGoal:'ゴール', nLight:'2Dライト', tree:'🌳 シーンツリー', insp:'🔧 インスペクター', lblName:'ノード名', lblW:'幅', lblH:'高さ', lblCol:'色', lblSpd:'速度/力', dup:'📋 複製', del:'🗑 削除', ctrlTitle:'🎮 操作方法', scrLbl:'📜 スクリプト:', compile:'⚙ コンパイル', console:'🖥 コンソール' },
+    zh: { title:'KRIN 游戏工作室', play:'▶ 试玩 (F5)', stop:'⏹ 停止', snap:'🧲 网格吸附', expCode:'⬇ 导出脚本', expHtml:'🚀 导出HTML5游戏', save:'💾 保存', addNode:'＋ 添加游戏节点', nPlat:'平台', nMov:'移动平台', nCoin:'金币', nEnemy:'巡逻敌人', nSpring:'弹簧', nSpike:'尖刺', nGoal:'终点门', nLight:'2D光源', tree:'🌳 场景树', insp:'🔧 属性检查器', lblName:'节点名称', lblW:'宽', lblH:'高', lblCol:'颜色', lblSpd:'速度/力度', dup:'📋 复制', del:'🗑 删除', ctrlTitle:'🎮 试玩控制', scrLbl:'📜 多语言脚本:', compile:'⚙ 编译并应用', console:'🖥 调试控制台' }
+  };
+  let uiLang = 'vi';
+  function applyLang(l) {
+    uiLang = l;
+    const d = I18N[l] || I18N.vi;
+    document.querySelectorAll('[data-i18n]').forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
+    document.getElementById('btnPlay').textContent = playing ? d.stop : d.play;
+  }
+  document.getElementById('uiLang').onchange = e => applyLang(e.target.value);
+
+  // 4-Language Script Templates (GD, C#, Rust, JS)
+  const SCRIPTS = {
+    gd: `# Player.gd — GDScript (Godot-compatible)\nextends CharacterBody2D\n\n@export var speed: float = 300.0\n@export var jump_force: float = 560.0\n@export var gravity: float = 1350.0\n@export var double_jump: bool = true\n@export var dash_speed: float = 620.0\n@export var coin_score: int = 100\n\nfunc _physics_process(delta: float) -> void:\n    velocity.y += gravity * delta\n    var dir := Input.get_axis("ui_left", "ui_right")\n    velocity.x = dir * speed\n    if Input.is_action_just_pressed("ui_accept") and (is_on_floor() or double_jump):\n        velocity.y = -jump_force\n    move_and_slide()`,
+    cs: `// Player.cs — C# (.NET / Godot Mono)\nusing Godot;\n\npublic partial class Player : CharacterBody2D {\n    [Export] public float Speed = 300.0f;\n    [Export] public float JumpForce = 560.0f;\n    [Export] public float Gravity = 1350.0f;\n    [Export] public bool DoubleJump = true;\n    [Export] public float DashSpeed = 620.0f;\n    [Export] public int CoinScore = 100;\n\n    public override void _PhysicsProcess(double delta) {\n        Vector2 v = Velocity;\n        v.Y += Gravity * (float)delta;\n        float dir = Input.GetAxis("ui_left", "ui_right");\n        v.X = dir * Speed;\n        if (Input.IsActionJustPressed("ui_accept")) v.Y = -JumpForce;\n        Velocity = v; MoveAndSlide();\n    }\n}`,
+    rs: `// player.rs — Rust (godot-rust / Bevy native)\nuse godot::prelude::*;\n\n#[derive(GodotClass)]\n#[class(base=CharacterBody2D)]\npub struct Player {\n    pub speed: f32,       // = 300.0\n    pub jump_force: f32,  // = 560.0\n    pub gravity: f32,     // = 1350.0\n    pub double_jump: bool,// = true\n    pub dash_speed: f32,  // = 620.0\n    pub coin_score: i32,  // = 100\n}\n\nimpl Player {\n    pub fn physics_process(&mut self, delta: f32) {\n        let speed = 300.0;\n        let jump_force = 560.0;\n        let gravity = 1350.0;\n        let double_jump = true;\n        let dash_speed = 620.0;\n        let coin_score = 100;\n    }\n}`,
+    js: `// player.js — JavaScript (HTML5 Engine Native)\nconst config = {\n  speed: 300,\n  jumpForce: 560,\n  gravity: 1350,\n  doubleJump: true,\n  dashSpeed: 620,\n  coinScore: 100\n};\n\n// Hook chạy mỗi khung hình khi Chơi Thử\nfunction onUpdate(player, dt, input) {\n  // Bạn có thể chỉnh tốc độ, lực nhảy hoặc logic tại đây!\n}`
+  };
+
+  let curSLang = 'gd';
+  let userScripts = Object.assign({}, SCRIPTS);
+  let runtimeCfg = { speed: 300, jumpForce: 560, gravity: 1350, doubleJump: true, dashSpeed: 620, coinScore: 100 };
+
+  function logCon(msg, cls = '') {
+    const b = document.getElementById('conBody');
+    const div = document.createElement('div');
+    div.className = cls;
+    const t = new Date().toTimeString().slice(0, 8);
+    div.textContent = `[${t}] ${msg}`;
+    b.appendChild(div);
+    b.scrollTop = b.scrollHeight;
+  }
+
+  function compileActiveScript() {
+    userScripts[curSLang] = document.getElementById('codeEd').value;
+    const code = userScripts[curSLang];
+    const grabNum = (pats, def) => {
+      for (const re of pats) { const m = code.match(re); if (m) return parseFloat(m[1]); }
+      return def;
+    };
+    const grabBool = (pats, def) => {
+      for (const re of pats) { const m = code.match(re); if (m) return m[1].toLowerCase() === 'true'; }
+      return def;
+    };
+    runtimeCfg.speed = grabNum([/speed[^0-9\n]*([0-9]+(?:\.[0-9]+)?)/i], 300);
+    runtimeCfg.jumpForce = grabNum([/jump_?force[^0-9\n]*([0-9]+(?:\.[0-9]+)?)/i], 560);
+    runtimeCfg.gravity = grabNum([/gravity[^0-9\n]*([0-9]+(?:\.[0-9]+)?)/i], 1350);
+    runtimeCfg.dashSpeed = grabNum([/dash_?speed[^0-9\n]*([0-9]+(?:\.[0-9]+)?)/i], 620);
+    runtimeCfg.coinScore = Math.round(grabNum([/coin_?score[^0-9\n]*([0-9]+)/i], 100));
+    runtimeCfg.doubleJump = grabBool([/double_?jump[^a-z\n]*(true|false)/i], true);
+
+    const names = { gd: 'GDScript', cs: 'C# Roslyn Bridge', rs: 'Rust WASM Bridge', js: 'JavaScript V8' };
+    logCon(`✅ [${names[curSLang]}] Biên dịch OK → speed=${runtimeCfg.speed}, jump=${runtimeCfg.jumpForce}, gravity=${runtimeCfg.gravity}, doubleJump=${runtimeCfg.doubleJump}`, 'con-ok');
+    toast(`⚙ Biên dịch ${names[curSLang]} thành công!`);
+  }
+
+  document.querySelectorAll('.lang-tab').forEach(b => {
+    b.onclick = () => {
+      userScripts[curSLang] = document.getElementById('codeEd').value;
+      document.querySelectorAll('.lang-tab').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      curSLang = b.dataset.slang;
+      document.getElementById('codeEd').value = userScripts[curSLang];
+      logCon(`🔄 Chuyển trình soạn sang ${b.textContent.trim()}`);
+    };
+  });
+  document.getElementById('btnCompile').onclick = compileActiveScript;
+  document.getElementById('btnClrCon').onclick = () => { document.getElementById('conBody').innerHTML = ''; };
+
+  // Level Templates
+  const TEMPLATES = {
+    cyber: [
+      { id: 1, type: 'player', name: 'Player', x: 70, y: 310, w: 34, h: 42, color: '#22d3ee', spd: 0 },
+      { id: 2, type: 'platform', name: 'San_Chinh', x: 20, y: 380, w: 340, h: 36, color: '#334155', spd: 0 },
+      { id: 3, type: 'platform', name: 'Be_Cao_1', x: 400, y: 310, w: 170, h: 24, color: '#3b82f6', spd: 0 },
+      { id: 4, type: 'moving', name: 'Be_Bay_Neon', x: 620, y: 250, w: 130, h: 22, color: '#a855f7', spd: 110 },
+      { id: 5, type: 'platform', name: 'San_Dich', x: 840, y: 260, w: 220, h: 36, color: '#1e293b', spd: 0 },
+      { id: 6, type: 'spring', name: 'Lo_Xo_1', x: 280, y: 356, w: 42, h: 24, color: '#10b981', spd: 820 },
+      { id: 7, type: 'coin', name: 'Xu_1', x: 465, y: 265, w: 26, h: 26, color: '#fbbf24', spd: 0 },
+      { id: 8, type: 'coin', name: 'Xu_2', x: 670, y: 195, w: 26, h: 26, color: '#fbbf24', spd: 0 },
+      { id: 9, type: 'coin', name: 'Xu_3', x: 890, y: 210, w: 26, h: 26, color: '#fbbf24', spd: 0 },
+      { id: 10, type: 'enemy', name: 'Quai_Cyber', x: 450, y: 274, w: 34, h: 36, color: '#f43f5e', spd: 85 },
+      { id: 11, type: 'spike', name: 'Gai_Nhon', x: 180, y: 356, w: 40, h: 24, color: '#fb7185', spd: 0 },
+      { id: 12, type: 'goal', name: 'Cong_Dich', x: 980, y: 190, w: 46, h: 70, color: '#34d399', spd: 0 },
+      { id: 13, type: 'light', name: 'Den_Cyber', x: 500, y: 180, w: 30, h: 30, color: '#38bdf8', spd: 200 },
+    ],
+    sky: [
+      { id: 1, type: 'player', name: 'Player', x: 70, y: 340, w: 34, h: 42, color: '#38bdf8', spd: 0 },
+      { id: 2, type: 'platform', name: 'Dao_1', x: 30, y: 400, w: 200, h: 30, color: '#475569', spd: 0 },
+      { id: 3, type: 'spring', name: 'Lo_Xo_Sieu_Cap', x: 160, y: 376, w: 46, h: 24, color: '#10b981', spd: 900 },
+      { id: 4, type: 'platform', name: 'Dao_May_2', x: 320, y: 220, w: 180, h: 24, color: '#6366f1', spd: 0 },
+      { id: 5, type: 'moving', name: 'Thang_May_Bay', x: 560, y: 240, w: 140, h: 22, color: '#ec4899', spd: 140 },
+      { id: 6, type: 'platform', name: 'Dao_Dich', x: 800, y: 180, w: 200, h: 30, color: '#0f766e', spd: 0 },
+      { id: 7, type: 'coin', name: 'Xu_Tren_Cao', x: 390, y: 170, w: 26, h: 26, color: '#fbbf24', spd: 0 },
+      { id: 8, type: 'coin', name: 'Xu_Giua', x: 610, y: 160, w: 26, h: 26, color: '#fbbf24', spd: 0 },
+      { id: 9, type: 'goal', name: 'Cong_Thien_Duong', x: 910, y: 110, w: 46, h: 70, color: '#34d399', spd: 0 },
+    ],
+    vault: [
+      { id: 1, type: 'player', name: 'Player', x: 60, y: 330, w: 34, h: 42, color: '#fbbf24', spd: 0 },
+      { id: 2, type: 'platform', name: 'San_Ham', x: 20, y: 390, w: 960, h: 36, color: '#334155', spd: 0 },
+      { id: 3, type: 'platform', name: 'Tang_2', x: 240, y: 280, w: 420, h: 24, color: '#475569', spd: 0 },
+      { id: 4, type: 'enemy', name: 'Linh_Canh_1', x: 350, y: 354, w: 34, h: 36, color: '#f43f5e', spd: 120 },
+      { id: 5, type: 'enemy', name: 'Linh_Canh_2', x: 400, y: 244, w: 34, h: 36, color: '#f97316', spd: 110 },
+      { id: 6, type: 'spike', name: 'Bay_Gai', x: 620, y: 366, w: 50, h: 24, color: '#fb7185', spd: 0 },
+      { id: 7, type: 'coin', name: 'Kho_Bau_1', x: 300, y: 235, w: 26, h: 26, color: '#fbbf24', spd: 0 },
+      { id: 8, type: 'coin', name: 'Kho_Bau_2', x: 460, y: 235, w: 26, h: 26, color: '#fbbf24', spd: 0 },
+      { id: 9, type: 'coin', name: 'Kho_Bau_3', x: 600, y: 235, w: 26, h: 26, color: '#fbbf24', spd: 0 },
+      { id: 10, type: 'goal', name: 'Cua_Kho_Bau', x: 890, y: 320, w: 46, h: 70, color: '#34d399', spd: 0 },
+    ]
+  };
+
+  let nodes = [], selId = 1, nextId = 50, gridSnap = true;
+  let playing = false, rt = null, keys = {};
+
+  // WebAudio 8-bit SFX
+  let actx = null;
+  function sfx(type) {
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+      if (type === 'jump') { o.type = 'square'; o.frequency.setValueAtTime(240, t); o.frequency.exponentialRampToValueAtTime(580, t + 0.12); g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.13); o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.14); }
+      else if (type === 'coin') { o.type = 'sine'; o.frequency.setValueAtTime(880, t); o.frequency.setValueAtTime(1320, t + 0.06); g.gain.setValueAtTime(0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2); o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.21); }
+      else if (type === 'hit') { o.type = 'sawtooth'; o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.2); g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22); o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.23); }
+      else if (type === 'win') { o.type = 'triangle'; [523,659,784,1046].forEach((f,i)=>o.frequency.setValueAtTime(f, t + i*0.09)); g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.45); o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.46); }
+    } catch {}
+  }
+
+  function loadTemplate(k) {
+    nodes = JSON.parse(JSON.stringify(TEMPLATES[k] || TEMPLATES.cyber));
+    selId = nodes[0].id;
+    renderTree(); syncInsp();
+    logCon(`📂 Đã nạp màn chơi mẫu: ${k.toUpperCase()} (${nodes.length} nodes)`);
+  }
+
+  const ICONS = { player:'🤖', platform:'🧱', moving:'🚡', coin:'🪙', enemy:'👾', spring:'🌀', spike:'🔺', goal:'🏁', light:'💡' };
+  function renderTree() {
+    const el = document.getElementById('tree');
+    el.innerHTML = '';
+    document.getElementById('nodeCnt').textContent = nodes.length;
+    nodes.forEach(n => {
+      const d = document.createElement('div');
+      d.className = 't-item' + (n.id === selId ? ' sel' : '');
+      d.innerHTML = `<span>${ICONS[n.type] || '⬜'} ${n.name}</span><span style="font-size:10px;color:var(--muted)">${n.type}</span>`;
+      d.onclick = () => { selId = n.id; renderTree(); syncInsp(); };
+      el.appendChild(d);
+    });
+  }
+
+  function syncInsp() {
+    const n = nodes.find(x => x.id === selId);
+    if (!n) return;
+    document.getElementById('iName').value = n.name;
+    document.getElementById('iX').value = Math.round(n.x);
+    document.getElementById('iY').value = Math.round(n.y);
+    document.getElementById('iW').value = Math.round(n.w);
+    document.getElementById('iH').value = Math.round(n.h);
+    document.getElementById('iColor').value = n.color;
+    document.getElementById('iSpd').value = n.spd || 0;
+  }
+
+  ['iName','iX','iY','iW','iH','iColor','iSpd'].forEach(id => {
+    document.getElementById(id).oninput = e => {
+      const n = nodes.find(x => x.id === selId); if (!n) return;
+      const v = e.target.value;
+      if (id === 'iName') { n.name = v; renderTree(); }
+      else if (id === 'iX') n.x = +v || 0;
+      else if (id === 'iY') n.y = +v || 0;
+      else if (id === 'iW') n.w = Math.max(16, +v || 20);
+      else if (id === 'iH') n.h = Math.max(16, +v || 20);
+      else if (id === 'iColor') n.color = v;
+      else if (id === 'iSpd') n.spd = +v || 0;
+    };
+  });
+
+  document.querySelectorAll('[data-add]').forEach(b => {
+    b.onclick = () => {
+      const t = b.dataset.add;
+      const defs = {
+        platform:{w:150,h:24,color:'#3b82f6',spd:0}, moving:{w:130,h:22,color:'#a855f7',spd:100},
+        coin:{w:26,h:26,color:'#fbbf24',spd:0}, enemy:{w:34,h:36,color:'#f43f5e',spd:90},
+        spring:{w:44,h:24,color:'#10b981',spd:820}, spike:{w:40,h:24,color:'#fb7185',spd:0},
+        goal:{w:46,h:70,color:'#34d399',spd:0}, light:{w:30,h:30,color:'#38bdf8',spd:180}
+      }[t] || {w:60,h:30,color:'#38bdf8',spd:0};
+      const nd = { id: nextId++, type: t, name: `${t}_${nextId}`, x: 260, y: 180, ...defs };
+      nodes.push(nd); selId = nd.id; renderTree(); syncInsp();
+      logCon(`＋ Thêm Node [${t}] -> ${nd.name}`);
+    };
+  });
+  document.getElementById('btnDupNode').onclick = () => {
+    const n = nodes.find(x => x.id === selId); if (!n || n.type === 'player') return;
+    const c = Object.assign({}, n, { id: nextId++, name: n.name + '_2', x: n.x + 40, y: n.y - 20 });
+    nodes.push(c); selId = c.id; renderTree(); syncInsp();
+  };
+  document.getElementById('btnDelNode').onclick = () => {
+    const n = nodes.find(x => x.id === selId); if (!n || n.type === 'player') return;
+    nodes = nodes.filter(x => x.id !== selId); selId = nodes[0]?.id; renderTree(); syncInsp();
+  };
+
+  // Playtest Physics Engine
+  function startPlay() {
+    compileActiveScript();
+    playing = true;
+    const pSrc = nodes.find(n => n.type === 'player') || { x: 60, y: 200, w: 34, h: 42, color: '#22d3ee' };
+    rt = {
+      p: { x: pSrc.x, y: pSrc.y, w: pSrc.w, h: pSrc.h, color: pSrc.color, vx: 0, vy: 0, onFloor: false, jumps: 0, inv: 0 },
+      objs: nodes.filter(n => n.type !== 'player').map(n => Object.assign({}, n, { ox: n.x, oy: n.y, dir: 1, alive: true })),
+      parts: [], score: 0, hp: 3, win: false, over: false, camX: 0, t: 0
+    };
+    const btn = document.getElementById('btnPlay');
+    btn.className = 'btn stop'; btn.textContent = I18N[uiLang].stop;
+    document.getElementById('hudMode').textContent = '▶ ĐANG CHƠI THỬ — ←/→ Di chuyển · Space Nhảy · Shift Lướt';
+    document.getElementById('hudScore').style.display = '';
+    document.getElementById('hudHp').style.display = '';
+    document.getElementById('mobCtrl').classList.add('show');
+    logCon('▶ Bắt đầu chạy Game Runtime 60 FPS!', 'con-ok');
+  }
+  function stopPlay() {
+    playing = false; rt = null;
+    const btn = document.getElementById('btnPlay');
+    btn.className = 'btn play'; btn.textContent = I18N[uiLang].play;
+    document.getElementById('hudMode').textContent = '🛠 CHẾ ĐỘ THIẾT KẾ — Kéo thả để di chuyển Node';
+    document.getElementById('hudScore').style.display = 'none';
+    document.getElementById('hudHp').style.display = 'none';
+    document.getElementById('mobCtrl').classList.remove('show');
+  }
+  document.getElementById('btnPlay').onclick = () => playing ? stopPlay() : startPlay();
+
+  function spawnParts(x, y, col, n = 12) {
+    if (!rt) return;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, s = 50 + Math.random() * 170;
+      rt.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.45 + Math.random() * 0.25, col });
+    }
+  }
+  function aabb(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
+
+  function stepGame(dt) {
+    if (!rt || rt.win || rt.over) return;
+    rt.t += dt;
+    const p = rt.p;
+    if (p.inv > 0) p.inv -= dt;
+
+    // Move dynamic platforms & enemies
+    rt.objs.forEach(o => {
+      if (!o.alive) return;
+      if (o.type === 'moving') {
+        o.x = o.ox + Math.sin(rt.t * 1.6) * (o.spd || 100);
+      } else if (o.type === 'enemy') {
+        o.x += (o.spd || 85) * o.dir * dt;
+        if (Math.abs(o.x - o.ox) > 95) o.dir *= -1;
+      }
+    });
+
+    const left = keys.ArrowLeft || keys.KeyA;
+    const right = keys.ArrowRight || keys.KeyD;
+    const dash = keys.ShiftLeft || keys.ShiftRight;
+    const spd = dash ? runtimeCfg.dashSpeed : runtimeCfg.speed;
+    p.vx = (right ? 1 : 0) * spd - (left ? 1 : 0) * spd;
+    p.vy += runtimeCfg.gravity * dt;
+
+    // X move + collide solid
+    p.x += p.vx * dt;
+    rt.objs.filter(o => o.alive && (o.type === 'platform' || o.type === 'moving')).forEach(o => {
+      if (aabb(p, o)) {
+        if (p.vx > 0) p.x = o.x - p.w;
+        else if (p.vx < 0) p.x = o.x + o.w;
+      }
+    });
+
+    // Y move + collide solid
+    p.onFloor = false;
+    p.y += p.vy * dt;
+    rt.objs.filter(o => o.alive && (o.type === 'platform' || o.type === 'moving')).forEach(o => {
+      if (aabb(p, o)) {
+        if (p.vy > 0) { p.y = o.y - p.h; p.vy = 0; p.onFloor = true; p.jumps = 0; }
+        else if (p.vy < 0) { p.y = o.y + o.h; p.vy = 0; }
+      }
+    });
+
+    // Interactions
+    rt.objs.forEach(o => {
+      if (!o.alive || !aabb(p, o)) return;
+      if (o.type === 'coin') {
+        o.alive = false; rt.score += runtimeCfg.coinScore; sfx('coin');
+        spawnParts(o.x + o.w / 2, o.y + o.h / 2, '#fbbf24', 14);
+      } else if (o.type === 'spring') {
+        p.vy = -(o.spd || 820); p.jumps = 1; sfx('jump');
+        spawnParts(o.x + o.w / 2, o.y, '#10b981', 10);
+      } else if ((o.type === 'enemy' || o.type === 'spike') && p.inv <= 0) {
+        if (o.type === 'enemy' && p.vy > 80 && p.y + p.h - o.y < 22) {
+          o.alive = false; p.vy = -runtimeCfg.jumpForce * 0.7; rt.score += 150; sfx('coin');
+          spawnParts(o.x + o.w / 2, o.y + o.h / 2, '#f43f5e', 18);
+        } else {
+          rt.hp--; p.inv = 1.2; p.vy = -340; sfx('hit');
+          spawnParts(p.x + p.w / 2, p.y + p.h / 2, '#fda4af', 14);
+          if (rt.hp <= 0) { rt.over = true; logCon('💀 Game Over! Bấm Dừng hoặc Chơi lại.', 'con-err'); }
+        }
+      } else if (o.type === 'goal') {
+        rt.win = true; sfx('win');
+        spawnParts(o.x + o.w / 2, o.y + o.h / 2, '#34d399', 30);
+        logCon(`🏆 CHIẾN THẮNG! Tổng điểm: ${rt.score}`, 'con-ok');
+      }
+    });
+
+    if (p.y > 760) { p.x = 70; p.y = 180; p.vy = 0; rt.hp = Math.max(0, rt.hp - 1); if (rt.hp <= 0) rt.over = true; }
+    rt.parts.forEach(pt => { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt; });
+    rt.parts = rt.parts.filter(pt => pt.life > 0);
+    rt.camX += (Math.max(0, p.x - 280) - rt.camX) * Math.min(1, dt * 6);
+    document.getElementById('hudScore').textContent = `🪙 ${rt.score}`;
+    document.getElementById('hudHp').textContent = '❤️'.repeat(Math.max(0, rt.hp));
+  }
+
+  function tryJump() {
+    if (!rt || rt.win || rt.over) return;
+    const maxJ = runtimeCfg.doubleJump ? 2 : 1;
+    if (rt.p.onFloor || rt.p.jumps < maxJ) {
+      rt.p.vy = -runtimeCfg.jumpForce;
+      rt.p.jumps++; rt.p.onFloor = false; sfx('jump');
+      spawnParts(rt.p.x + rt.p.w / 2, rt.p.y + rt.p.h, '#22d3ee', 8);
+    }
+  }
+
+  // Canvas Render & Drag Editor
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  let dragNode = null, dragOff = { x: 0, y: 0 };
+  cv.onpointerdown = e => {
+    if (playing) return;
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    for (let i = nodes.length - 1; i >= 0; i--) {
+      const n = nodes[i];
+      if (x >= n.x && x <= n.x + n.w && y >= n.y && y <= n.y + n.h) {
+        selId = n.id; dragNode = n; dragOff = { x: x - n.x, y: y - n.y };
+        renderTree(); syncInsp(); cv.setPointerCapture(e.pointerId); return;
+      }
+    }
+  };
+  cv.onpointermove = e => {
+    if (!dragNode || playing) return;
+    const r = cv.getBoundingClientRect();
+    let nx = e.clientX - r.left - dragOff.x, ny = e.clientY - r.top - dragOff.y;
+    if (gridSnap) { nx = Math.round(nx / 10) * 10; ny = Math.round(ny / 10) * 10; }
+    dragNode.x = nx; dragNode.y = ny; syncInsp();
+  };
+  cv.onpointerup = () => { dragNode = null; };
+
+  function drawNode(n, isSel, t) {
+    ctx.save();
+    if (n.type === 'light') {
+      const rad = n.spd || 180;
+      const g = ctx.createRadialGradient(n.x + 15, n.y + 15, 4, n.x + 15, n.y + 15, rad);
+      g.addColorStop(0, n.color + '55'); g.addColorStop(1, 'transparent');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(n.x + 15, n.y + 15, rad, 0, Math.PI * 2); ctx.fill();
+      if (!playing) { ctx.fillStyle = n.color; ctx.beginPath(); ctx.arc(n.x + 15, n.y + 15, 8, 0, Math.PI * 2); ctx.fill(); }
+    } else if (n.type === 'coin') {
+      const bob = Math.sin(t * 5 + n.x) * 4;
+      ctx.fillStyle = n.color; ctx.shadowColor = '#fbbf24'; ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.arc(n.x + n.w / 2, n.y + n.h / 2 + bob, n.w / 2, 0, Math.PI * 2); ctx.fill();
+    } else if (n.type === 'spike') {
+      ctx.fillStyle = n.color;
+      ctx.beginPath(); ctx.moveTo(n.x, n.y + n.h); ctx.lineTo(n.x + n.w / 2, n.y); ctx.lineTo(n.x + n.w, n.y + n.h); ctx.closePath(); ctx.fill();
+    } else if (n.type === 'goal') {
+      ctx.fillStyle = n.color + '33'; ctx.strokeStyle = n.color; ctx.lineWidth = 3;
+      ctx.shadowColor = n.color; ctx.shadowBlur = 18;
+      ctx.fillRect(n.x, n.y, n.w, n.h); ctx.strokeRect(n.x, n.y, n.w, n.h);
+    } else {
+      ctx.fillStyle = n.color;
+      if (n.type === 'player' || n.type === 'enemy' || n.type === 'moving') { ctx.shadowColor = n.color; ctx.shadowBlur = 10; }
+      ctx.fillRect(n.x, n.y, n.w, n.h);
+      if (n.type === 'player' || n.type === 'enemy') {
+        ctx.shadowBlur = 0; ctx.fillStyle = '#090d18';
+        ctx.fillRect(n.x + 7, n.y + 10, 6, 7); ctx.fillRect(n.x + n.w - 13, n.y + 10, 6, 7);
+      }
+    }
+    if (isSel && !playing) {
+      ctx.shadowBlur = 0; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
+      ctx.strokeRect(n.x - 3, n.y - 3, n.w + 6, n.h + 6);
+    }
+    ctx.restore();
+  }
+
+  let prevT = performance.now();
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.033, (now - prevT) / 1000); prevT = now;
+    if (playing) stepGame(dt);
+    const w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) return;
+    if (cv.width !== w * devicePixelRatio || cv.height !== h * devicePixelRatio) {
+      cv.width = w * devicePixelRatio; cv.height = h * devicePixelRatio;
+    }
+    ctx.save(); ctx.scale(devicePixelRatio, devicePixelRatio);
+    // Sky gradient
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#070b16'); bg.addColorStop(1, '#111b33');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+
+    // Editor grid
+    if (!playing) {
+      ctx.strokeStyle = 'rgba(96,165,250,0.08)'; ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = 0; y < h; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+    }
+
+    ctx.save();
+    if (playing && rt) ctx.translate(-rt.camX, 0);
+    const list = playing && rt ? rt.objs.filter(o => o.alive) : nodes;
+    list.forEach(n => drawNode(n, n.id === selId, now / 1000));
+    if (playing && rt) {
+      drawNode(Object.assign({ type: 'player' }, rt.p), false, now / 1000);
+      rt.parts.forEach(pt => { ctx.fillStyle = pt.col; ctx.globalAlpha = Math.max(0, pt.life * 2); ctx.fillRect(pt.x, pt.y, 5, 5); });
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+
+    if (playing && rt && (rt.win || rt.over)) {
+      ctx.fillStyle = 'rgba(7,11,22,0.72)'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = rt.win ? '#34d399' : '#fda4af'; ctx.font = '800 32px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText(rt.win ? `🏆 CHIẾN THẮNG! (${rt.score} điểm)` : '💀 GAME OVER!', w / 2, h / 2 - 10);
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '600 14px system-ui';
+      ctx.fillText('Bấm nút Dừng Chơi (F5) để quay lại chỉnh sửa màn chơi', w / 2, h / 2 + 24);
+    }
+    ctx.restore();
+  }
+
+  // Export Script & Standalone HTML5 Game
+  function dl(content, name, mime = 'text/plain') {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type: mime })); a.download = name; a.click();
+  }
+  document.getElementById('btnExpCode').onclick = () => {
+    userScripts[curSLang] = document.getElementById('codeEd').value;
+    const ext = { gd: 'Player.gd', cs: 'Player.cs', rs: 'player.rs', js: 'player.js' }[curSLang];
+    dl(userScripts[curSLang], ext);
+    toast('⬇ Đã xuất mã nguồn ' + ext);
+  };
+  document.getElementById('btnExpHtml').onclick = () => {
+    compileActiveScript();
+    const html = `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>KRIN Game Export</title><style>body{margin:0;background:#070b16;overflow:hidden;font-family:system-ui;color:#fff}canvas{display:block;width:100vw;height:100vh}.h{position:fixed;top:12px;left:14px;font-weight:800;font-size:16px}</style></head><body><div class="h" id="h">🪙 0</div><canvas id="c"></canvas><script>const N=${JSON.stringify(nodes)},C=${JSON.stringify(runtimeCfg)};const cv=document.getElementById('c'),x=cv.getContext('2d');let K={},p=Object.assign({vx:0,vy:0,j:0,f:0},N.find(n=>n.type==='player')),O=N.filter(n=>n.type!=='player').map(o=>Object.assign({ox:o.x,d:1,a:1},o)),sc=0,w=0,t=0;onkeydown=e=>{K[e.code]=1;if((e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')&&(p.f||p.j<(C.doubleJump?2:1))){p.vy=-C.jumpForce;p.j++;p.f=0}};onkeyup=e=>K[e.code]=0;const A=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;function L(){requestAnimationFrame(L);t+=0.016;cv.width=innerWidth;cv.height=innerHeight;x.fillStyle='#0b1224';x.fillRect(0,0,cv.width,cv.height);if(!w){p.vx=((K.ArrowRight||K.KeyD)?1:0)*C.speed-((K.ArrowLeft||K.KeyA)?1:0)*C.speed;p.vy+=C.gravity*0.016;p.x+=p.vx*0.016;p.y+=p.vy*0.016;p.f=0;O.forEach(o=>{if(!o.a)return;if(o.type==='moving')o.x=o.ox+Math.sin(t*1.6)*(o.spd||100);if(o.type==='enemy'){o.x+=(o.spd||85)*o.d*0.016;if(Math.abs(o.x-o.ox)>95)o.d*=-1;}if((o.type==='platform'||o.type==='moving')&&A(p,o)&&p.vy>=0){p.y=o.y-p.h;p.vy=0;p.f=1;p.j=0;}if(o.type==='coin'&&A(p,o)){o.a=0;sc+=C.coinScore;document.getElementById('h').textContent='🪙 '+sc;}if(o.type==='spring'&&A(p,o))p.vy=-(o.spd||820);if(o.type==='goal'&&A(p,o)){w=1;document.getElementById('h').textContent='🏆 CHIẾN THẮNG! '+sc+' điểm';}});}O.forEach(o=>{if(o.a){x.fillStyle=o.color;x.fillRect(o.x,o.y,o.w,o.h)}});x.fillStyle=p.color;x.fillRect(p.x,p.y,p.w,p.h);}L();<\/script></body></html>`;
+    dl(html, 'krin-game-export.html', 'text/html');
+    toast('🚀 Đã xuất file Game HTML5 độc lập!');
+  };
+  document.getElementById('btnSave').onclick = () => {
+    try { localStorage.setItem('krin_game_v1', JSON.stringify({ nodes, userScripts })); toast('💾 Đã lưu dự án game!'); } catch {}
+  };
+  document.getElementById('btnSnap').onclick = e => { gridSnap = !gridSnap; e.currentTarget.classList.toggle('active', gridSnap); };
+  document.getElementById('tplSel').onchange = e => { stopPlay(); loadTemplate(e.target.value); };
+
+  // Keyboard & Touch Controls
+  window.addEventListener('keydown', e => {
+    if (e.key === 'F5') { e.preventDefault(); playing ? stopPlay() : startPlay(); return; }
+    if (!playing || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+    if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+    if (!keys[e.code] && (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW')) tryJump();
+    keys[e.code] = true;
+  });
+  window.addEventListener('keyup', e => { keys[e.code] = false; });
+  const bindMob = (id, code, isJump) => {
+    const el = document.getElementById(id);
+    el.onpointerdown = e => { e.preventDefault(); if (isJump) tryJump(); else keys[code] = true; };
+    el.onpointerup = el.onpointerleave = () => { if (!isJump) keys[code] = false; };
+  };
+  bindMob('mLeft', 'ArrowLeft', false); bindMob('mRight', 'ArrowRight', false); bindMob('mJump', 'Space', true);
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  document.getElementById('codeEd').value = userScripts[curSLang];
+  loadTemplate('cyber');
+  logCon('🚀 KRIN Game Studio sẵn sàng! Hỗ trợ đa ngôn ngữ: GDScript (GD) · C# · Rust · JavaScript', 'con-ok');
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

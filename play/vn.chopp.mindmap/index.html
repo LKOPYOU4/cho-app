@@ -1,0 +1,2183 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="neon">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>KRIN Sơ Đồ Tư Duy — Mindmap & Markdown Studio Offline</title>
+<style>
+:root, [data-theme="neon"] {
+  --ui-bg: #090d16;
+  --ui-panel: #101726;
+  --ui-card: #162033;
+  --ui-hover: #1e2b45;
+  --ui-border: #253452;
+  --ui-text: #f1f5f9;
+  --ui-text-sec: #94a3b8;
+  --ui-muted: #64748b;
+  --ui-accent: #38bdf8;
+  --ui-accent-soft: rgba(56, 189, 248, 0.16);
+  --canvas-bg: #0b101b;
+  --canvas-dot: rgba(148, 163, 184, 0.13);
+  --node-bg: #151f33;
+  --node-text: #f1f5f9;
+  --node-border: #2c3e60;
+  --root-bg: #0ea5e9;
+  --root-bg2: #6366f1;
+  --root-text: #ffffff;
+  --shadow-color: rgba(0, 0, 0, 0.45);
+  --is-light: 0;
+}
+
+[data-theme="academic"] {
+  --ui-bg: #f4f6f9;
+  --ui-panel: #ffffff;
+  --ui-card: #f8fafc;
+  --ui-hover: #eef2f7;
+  --ui-border: #dbe3ee;
+  --ui-text: #0f172a;
+  --ui-text-sec: #475569;
+  --ui-muted: #64748b;
+  --ui-accent: #2563eb;
+  --ui-accent-soft: rgba(37, 99, 235, 0.12);
+  --canvas-bg: #fafbfd;
+  --canvas-dot: rgba(15, 23, 42, 0.09);
+  --node-bg: #ffffff;
+  --node-text: #0f172a;
+  --node-border: #cbd5e1;
+  --root-bg: #1d4ed8;
+  --root-bg2: #0f766e;
+  --root-text: #ffffff;
+  --shadow-color: rgba(15, 23, 42, 0.12);
+  --is-light: 1;
+}
+
+[data-theme="emerald"] {
+  --ui-bg: #061411;
+  --ui-panel: #0b1f1a;
+  --ui-card: #102a24;
+  --ui-hover: #173a32;
+  --ui-border: #1e4b40;
+  --ui-text: #ecfdf5;
+  --ui-text-sec: #86efac;
+  --ui-muted: #5eead4;
+  --ui-accent: #10b981;
+  --ui-accent-soft: rgba(16, 185, 129, 0.18);
+  --canvas-bg: #071814;
+  --canvas-dot: rgba(52, 211, 153, 0.14);
+  --node-bg: #0f2922;
+  --node-text: #ecfdf5;
+  --node-border: #1f5346;
+  --root-bg: #059669;
+  --root-bg2: #0d9488;
+  --root-text: #ffffff;
+  --shadow-color: rgba(0, 0, 0, 0.45);
+  --is-light: 0;
+}
+
+[data-theme="sunset"] {
+  --ui-bg: #140d10;
+  --ui-panel: #1f1419;
+  --ui-card: #2a1b22;
+  --ui-hover: #38232d;
+  --ui-border: #4a2e3b;
+  --ui-text: #fff1f2;
+  --ui-text-sec: #fda4af;
+  --ui-muted: #c08497;
+  --ui-accent: #fb923c;
+  --ui-accent-soft: rgba(251, 146, 60, 0.18);
+  --canvas-bg: #170f13;
+  --canvas-dot: rgba(251, 146, 60, 0.14);
+  --node-bg: #261820;
+  --node-text: #fff1f2;
+  --node-border: #523241;
+  --root-bg: #ea580c;
+  --root-bg2: #e11d48;
+  --root-text: #ffffff;
+  --shadow-color: rgba(0, 0, 0, 0.5);
+  --is-light: 0;
+}
+
+[data-theme="minimal"] {
+  --ui-bg: #f8fafc;
+  --ui-panel: #ffffff;
+  --ui-card: #f1f5f9;
+  --ui-hover: #e2e8f0;
+  --ui-border: #cbd5e1;
+  --ui-text: #111827;
+  --ui-text-sec: #4b5563;
+  --ui-muted: #6b7280;
+  --ui-accent: #111827;
+  --ui-accent-soft: rgba(17, 24, 39, 0.09);
+  --canvas-bg: #ffffff;
+  --canvas-dot: rgba(17, 24, 39, 0.08);
+  --node-bg: #ffffff;
+  --node-text: #111827;
+  --node-border: #94a3b8;
+  --root-bg: #111827;
+  --root-bg2: #334155;
+  --root-text: #ffffff;
+  --shadow-color: rgba(15, 23, 42, 0.10);
+  --is-light: 1;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ui-bg);
+  color: var(--ui-text);
+  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  font-size: 13.5px;
+}
+
+button, select, input, textarea { font-family: inherit; color: inherit; outline: none; }
+button { cursor: pointer; border: none; background: none; }
+
+/* App Frame */
+.studio {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Top Toolbar */
+.toolbar {
+  min-height: 48px;
+  background: var(--ui-panel);
+  border-bottom: 1px solid var(--ui-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 10px;
+  flex-shrink: 0;
+  z-index: 40;
+  flex-wrap: wrap;
+}
+
+.tb-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: nowrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-right: 4px;
+}
+.brand-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--root-bg), var(--root-bg2));
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.brand-name { font-weight: 800; font-size: 13.5px; letter-spacing: -0.2px; white-space: nowrap; }
+.brand-badge { font-size: 10px; color: var(--ui-muted); display: block; line-height: 1; font-weight: 600; }
+
+.tb-btn {
+  height: 31px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: var(--ui-card);
+  border: 1px solid var(--ui-border);
+  color: var(--ui-text);
+  font-weight: 600;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  transition: background 0.14s, border-color 0.14s;
+}
+.tb-btn:hover { background: var(--ui-hover); border-color: var(--ui-accent); }
+.tb-btn.active { background: var(--ui-accent-soft); border-color: var(--ui-accent); color: var(--ui-accent); }
+.tb-btn.primary {
+  background: linear-gradient(135deg, var(--root-bg), var(--root-bg2));
+  border-color: transparent;
+  color: #fff;
+}
+.tb-btn.primary:hover { filter: brightness(1.08); }
+
+.tb-select {
+  height: 31px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: var(--ui-card);
+  border: 1px solid var(--ui-border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ui-text);
+  max-width: 148px;
+}
+.tb-select:focus { border-color: var(--ui-accent); }
+
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.search-input {
+  height: 31px;
+  width: 128px;
+  padding: 0 36px 0 9px;
+  border-radius: 8px;
+  background: var(--ui-card);
+  border: 1px solid var(--ui-border);
+  font-size: 12px;
+}
+.search-input:focus { border-color: var(--ui-accent); width: 155px; transition: width 0.15s; }
+.search-count {
+  position: absolute;
+  right: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ui-accent);
+  pointer-events: none;
+}
+
+/* Dropdown Menu */
+.dropdown { position: relative; }
+.dropdown-menu {
+  position: absolute;
+  top: 38px;
+  right: 0;
+  min-width: 215px;
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-border);
+  border-radius: 12px;
+  padding: 6px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 90;
+}
+.dropdown-menu.open { display: flex; }
+.dd-item {
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ui-text);
+}
+.dd-item:hover { background: var(--ui-hover); }
+.dd-sep { height: 1px; background: var(--ui-border); margin: 4px 2px; }
+
+/* Workspace Split */
+.workspace {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Left Markdown Editor Panel */
+.editor-pane {
+  width: 295px;
+  min-width: 220px;
+  max-width: 55vw;
+  background: var(--ui-panel);
+  border-right: 1px solid var(--ui-border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  transition: margin-left 0.2s ease;
+  z-index: 25;
+}
+.editor-pane.collapsed {
+  display: none;
+}
+
+.editor-header {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--ui-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.editor-title { font-weight: 700; font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
+.editor-hints {
+  padding: 6px 12px;
+  font-size: 11px;
+  color: var(--ui-muted);
+  background: var(--ui-card);
+  border-bottom: 1px solid var(--ui-border);
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.editor-hints code {
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-border);
+  padding: 0 5px;
+  border-radius: 4px;
+  color: var(--ui-accent);
+  font-family: Consolas, monospace;
+}
+
+#mdEditor {
+  flex: 1;
+  width: 100%;
+  resize: none;
+  border: none;
+  background: var(--ui-bg);
+  color: var(--ui-text);
+  padding: 14px;
+  font-family: 'Cascadia Code', Consolas, 'Courier New', monospace;
+  font-size: 13px;
+  line-height: 1.65;
+  tab-size: 2;
+}
+
+.editor-footer {
+  padding: 6px 12px;
+  border-top: 1px solid var(--ui-border);
+  font-size: 11px;
+  color: var(--ui-muted);
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Splitter */
+.splitter {
+  width: 5px;
+  cursor: col-resize;
+  background: transparent;
+  flex-shrink: 0;
+  z-index: 26;
+  transition: background 0.15s;
+}
+.splitter:hover, .splitter.dragging { background: var(--ui-accent); }
+.splitter.hidden { display: none; }
+
+/* Right Interactive Canvas Stage */
+.stage {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--canvas-bg);
+  background-image: radial-gradient(var(--canvas-dot) 1.25px, transparent 1.25px);
+  background-size: 22px 22px;
+  user-select: none;
+  touch-action: none;
+}
+
+#mindmapSvg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+}
+#mindmapSvg.panning { cursor: grabbing; }
+
+/* Floating Node Action Toolbar */
+.node-bar {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-border);
+  border-radius: 12px;
+  padding: 5px 7px;
+  display: none;
+  align-items: center;
+  gap: 5px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  z-index: 30;
+  max-width: calc(100% - 20px);
+  overflow-x: auto;
+}
+.node-bar.show { display: flex; }
+
+.nb-btn {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ui-text);
+  background: var(--ui-card);
+  border: 1px solid var(--ui-border);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.nb-btn:hover { border-color: var(--ui-accent); background: var(--ui-hover); }
+.nb-btn.del:hover { border-color: #f43f5e; color: #f43f5e; }
+
+.color-dots { display: flex; align-items: center; gap: 4px; padding: 0 4px; }
+.cdot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  transition: transform 0.12s;
+}
+.cdot:hover { transform: scale(1.2); border-color: #fff; }
+
+/* Inline Node Text Editor */
+.inline-editor {
+  position: absolute;
+  display: none;
+  z-index: 45;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: var(--ui-panel);
+  color: var(--ui-text);
+  border: 2px solid var(--ui-accent);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  font-size: 13.5px;
+  font-weight: 600;
+  min-width: 150px;
+}
+
+/* Bottom-Right Zoom HUD */
+.zoom-hud {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-border);
+  border-radius: 11px;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  z-index: 30;
+}
+.zoom-btn {
+  height: 30px;
+  min-width: 30px;
+  padding: 0 7px;
+  border-radius: 7px;
+  font-weight: 700;
+  font-size: 12.5px;
+  color: var(--ui-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.zoom-btn:hover { background: var(--ui-hover); }
+.zoom-pct { font-size: 11.5px; font-weight: 700; min-width: 42px; text-align: center; color: var(--ui-text-sec); font-variant-numeric: tabular-nums; }
+
+/* Keyboard Hint Pill */
+.shortcut-hint {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  background: color-mix(in srgb, var(--ui-panel) 88%, transparent);
+  border: 1px solid var(--ui-border);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 11px;
+  color: var(--ui-muted);
+  display: flex;
+  gap: 10px;
+  z-index: 20;
+  pointer-events: none;
+}
+.shortcut-hint kbd {
+  background: var(--ui-card);
+  border: 1px solid var(--ui-border);
+  border-radius: 4px;
+  padding: 0 4px;
+  color: var(--ui-text-sec);
+  font-family: inherit;
+  font-weight: 700;
+}
+
+/* Presentation Mode Overlay */
+.studio.presenting .toolbar,
+.studio.presenting .editor-pane,
+.studio.presenting .splitter,
+.studio.presenting .shortcut-hint {
+  display: none !important;
+}
+.present-hud {
+  display: none;
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-accent);
+  border-radius: 14px;
+  padding: 8px 14px;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+  z-index: 60;
+}
+.studio.presenting .present-hud { display: flex; }
+
+/* Toast */
+.toast {
+  position: fixed;
+  top: 62px;
+  right: 16px;
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-accent);
+  color: var(--ui-text);
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 12.5px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+  z-index: 120;
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition: opacity 0.18s, transform 0.18s;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* Mobile Portrait (360x780) & Tablet */
+@media (max-width: 820px) {
+  .toolbar { padding: 6px 8px; gap: 5px; }
+  .tb-group { flex-wrap: wrap; width: 100%; justify-content: space-between; gap: 5px; }
+  .brand-badge, .hide-sm { display: none !important; }
+  .brand-name { font-size: 13px; }
+  .tb-select { flex: 1 1 30%; max-width: none; min-width: 96px; font-size: 11px; height: 29px; padding: 0 4px; }
+  .tb-btn { height: 29px; padding: 0 7px; font-size: 11.5px; }
+  .search-box { flex: 1; min-width: 92px; }
+  .search-input { width: 100%; height: 29px; font-size: 11.5px; }
+  .search-input:focus { width: 100%; }
+  .editor-pane {
+    position: absolute;
+    top: 0; left: 0; bottom: 0;
+    width: 88vw;
+    max-width: 340px;
+    box-shadow: 8px 0 30px rgba(0, 0, 0, 0.5);
+  }
+  .splitter { display: none !important; }
+  .shortcut-hint { display: none; }
+  .zoom-hud { right: 8px; bottom: 10px; }
+  .node-bar { top: 8px; padding: 4px 5px; }
+}
+</style>
+</head>
+<body>
+
+<div class="studio" id="studio">
+  <!-- Top Studio Toolbar -->
+  <header class="toolbar">
+    <div class="tb-group">
+      <div class="brand">
+        <div class="brand-icon">✦</div>
+        <div>
+          <span class="brand-name">KRIN Sơ Đồ Tư Duy</span>
+          <span class="brand-badge">Markdown ↔ Mindmap • Offline</span>
+        </div>
+      </div>
+
+      <button class="tb-btn active" id="btnToggleEditor" title="Ẩn/Hiện khung soạn thảo Markdown">📝 <span class="hide-sm">Markdown</span></button>
+
+      <select class="tb-select" id="selTemplate" title="Chọn mẫu sơ đồ tiếng Việt">
+        <option value="study">📚 Kế hoạch học tập</option>
+        <option value="product">🚀 Lộ trình sản phẩm</option>
+        <option value="book">📖 Tóm tắt sách</option>
+        <option value="business">💼 Kinh doanh cá nhân</option>
+      </select>
+
+      <select class="tb-select" id="selLayout" title="Chọn bố cục sơ đồ">
+        <option value="mindmap">🌐 Tỏa tròn hai bên</option>
+        <option value="right">🌿 Cây phải</option>
+        <option value="org">🏛️ Sơ đồ tổ chức</option>
+      </select>
+
+      <select class="tb-select" id="selTheme" title="Chọn chủ đề giao diện">
+        <option value="neon">🌌 Đêm Neon</option>
+        <option value="academic">📜 Học Thuật Sáng</option>
+        <option value="emerald">🌲 Rừng Ngọc Bích</option>
+        <option value="sunset">🌅 Hoàng Hôn Ấm</option>
+        <option value="minimal">⬜ Tối Giản</option>
+      </select>
+    </div>
+
+    <div class="tb-group">
+      <div class="search-box">
+        <input type="text" class="search-input" id="searchInput" placeholder="Tìm nút..." autocomplete="off">
+        <span class="search-count" id="searchCount"></span>
+      </div>
+
+      <button class="tb-btn" id="btnUndo" title="Hoàn tác (Ctrl+Z)">↶</button>
+      <button class="tb-btn" id="btnRedo" title="Làm lại (Ctrl+Y)">↷</button>
+      <button class="tb-btn" id="btnLightDark" title="Đổi nhanh Sáng / Tối">☀️</button>
+      <button class="tb-btn" id="btnPresent" title="Chế độ Trình chiếu toàn màn hình">🎬 <span class="hide-sm">Trình chiếu</span></button>
+
+      <div class="dropdown">
+        <button class="tb-btn primary" id="btnFileMenu">💾 <span class="hide-sm">Tệp & Xuất</span> ▾</button>
+        <div class="dropdown-menu" id="fileDropdown">
+          <button class="dd-item" id="actExportPng">🖼️ Xuất ảnh PNG (2× HD)</button>
+          <button class="dd-item" id="actExportSvg">📐 Xuất Vector SVG chuẩn</button>
+          <div class="dd-sep"></div>
+          <button class="dd-item" id="actSaveMd">📄 Lưu tệp Markdown (.md)</button>
+          <button class="dd-item" id="actSaveJson">📦 Lưu tệp JSON (.json)</button>
+          <button class="dd-item" id="actOpenFile">📂 Mở tệp .md hoặc .json</button>
+          <div class="dd-sep"></div>
+          <button class="dd-item" id="actNewBlank">✨ Tạo sơ đồ trống mới</button>
+          <button class="dd-item" id="actResetTemplate">🔄 Đặt lại mẫu hiện tại</button>
+        </div>
+      </div>
+      <input type="file" id="openFileInput" accept=".md,.markdown,.txt,.json" style="display:none;">
+    </div>
+  </header>
+
+  <!-- Main Split Workspace -->
+  <div class="workspace">
+    <!-- Left Markdown Panel -->
+    <aside class="editor-pane" id="editorPane">
+      <div class="editor-header">
+        <div class="editor-title">📝 Dàn ý Markdown trực tiếp</div>
+        <button class="tb-btn" id="btnCloseEditor" style="height:26px;padding:0 8px;">✕</button>
+      </div>
+      <div class="editor-hints">
+        <span><code>#</code> Gốc</span>
+        <span><code>##</code> Nhánh</span>
+        <span><code>-</code> Ý con</span>
+        <span><code>[Cao]</code> Nhãn</span>
+      </div>
+      <textarea id="mdEditor" spellcheck="false" placeholder="# Chủ đề chính&#10;## Nhánh 1&#10;- Ý con 1"></textarea>
+      <div class="editor-footer">
+        <span id="nodeStats">0 nút • Độ sâu 0</span>
+        <span>Tự động lưu cục bộ</span>
+      </div>
+    </aside>
+
+    <div class="splitter" id="splitter"></div>
+
+    <!-- Interactive Mindmap Canvas -->
+    <section class="stage" id="stage">
+      <!-- Contextual Node Quick-Edit Toolbar -->
+      <div class="node-bar" id="nodeBar">
+        <button class="nb-btn" id="nbAddChild" title="Thêm nhánh con (Tab)">＋ Con</button>
+        <button class="nb-btn" id="nbAddSibling" title="Thêm nhánh cùng cấp (Enter)">＋ Cùng cấp</button>
+        <button class="nb-btn" id="nbRename" title="Đổi tên nút (F2)">✎ Sửa</button>
+        <button class="nb-btn" id="nbToggleCollapse" title="Thu gọn / Mở rộng nhánh">⊟ Thu gọn</button>
+        <select class="nb-btn" id="nbPriority" title="Độ ưu tiên" style="padding:0 5px;">
+          <option value="">Nhãn: Không</option>
+          <option value="Cao">🔴 Cao</option>
+          <option value="TB">🟡 TB</option>
+          <option value="Thấp">🔵 Thấp</option>
+          <option value="Xong">✅ Xong</option>
+        </select>
+        <div class="color-dots" id="nbColors" title="Đổi màu nhánh">
+          <button class="cdot" data-color="" style="background:conic-gradient(#38bdf8,#10b981,#f59e0b,#ec4899,#38bdf8);" title="Màu tự động"></button>
+          <button class="cdot" data-color="#38bdf8" style="background:#38bdf8;"></button>
+          <button class="cdot" data-color="#10b981" style="background:#10b981;"></button>
+          <button class="cdot" data-color="#f59e0b" style="background:#f59e0b;"></button>
+          <button class="cdot" data-color="#ec4899" style="background:#ec4899;"></button>
+          <button class="cdot" data-color="#8b5cf6" style="background:#8b5cf6;"></button>
+          <button class="cdot" data-color="#f43f5e" style="background:#f43f5e;"></button>
+        </div>
+        <button class="nb-btn del" id="nbDelete" title="Xóa nút (Delete)">🗑</button>
+      </div>
+
+      <!-- SVG Mindmap -->
+      <svg id="mindmapSvg" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="nodeShadow" x="-15%" y="-20%" width="130%" height="150%">
+            <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000000" flood-opacity="0.28"/>
+          </filter>
+          <filter id="selectGlow" x="-20%" y="-25%" width="140%" height="160%">
+            <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#38bdf8" flood-opacity="0.75"/>
+          </filter>
+          <linearGradient id="rootGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" id="rgStop1" stop-color="#0ea5e9"/>
+            <stop offset="100%" id="rgStop2" stop-color="#6366f1"/>
+          </linearGradient>
+        </defs>
+        <g id="viewport"></g>
+      </svg>
+
+      <!-- Inline Rename Input -->
+      <input type="text" id="inlineEditor" class="inline-editor">
+
+      <!-- Keyboard Shortcuts Hint -->
+      <div class="shortcut-hint">
+        <span><kbd>Nhấp đúp</kbd> Sửa tên</span>
+        <span><kbd>Tab</kbd> Nhánh con</span>
+        <span><kbd>Enter</kbd> Cùng cấp</span>
+        <span><kbd>Del</kbd> Xóa</span>
+        <span><kbd>Cuộn</kbd> Thu phóng</span>
+      </div>
+
+      <!-- Zoom & Fit HUD -->
+      <div class="zoom-hud">
+        <button class="zoom-btn" id="btnZoomOut" title="Thu nhỏ">−</button>
+        <span class="zoom-pct" id="zoomLabel">100%</span>
+        <button class="zoom-btn" id="btnZoomIn" title="Phóng to">＋</button>
+        <button class="zoom-btn" id="btnFitView" title="Căn giữa màn hình">⊡ Căn giữa</button>
+      </div>
+
+      <!-- Presentation HUD -->
+      <div class="present-hud">
+        <button class="tb-btn" id="btnPresPrev">← Trước</button>
+        <span id="presStatus" style="font-weight:700;font-size:12.5px;min-width:95px;text-align:center;">1 / 1</span>
+        <button class="tb-btn" id="btnPresNext">Tiếp →</button>
+        <button class="tb-btn" id="btnPresFit">⊡ Toàn cảnh</button>
+        <button class="tb-btn primary" id="btnPresExit">✕ Thoát (Esc)</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'krin_mindmap_v1';
+
+  const TEMPLATES = {
+    study: `# Kế Hoạch Học Tập Hiệu Quả
+## 1. Xác Định Mục Tiêu [Cao]
+- Mục tiêu ngắn hạn theo tuần
+  - Hoàn thành 2 chương kiến thức cốt lõi
+  - Giải tối thiểu 15 bài tập thực hành
+- Mục tiêu dài hạn học kỳ
+  - Đạt GPA trên 3.6 / 4.0
+  - Sở hữu 1 dự án thực tế nổi bật
+## 2. Phương Pháp Học Sâu
+- Kỹ thuật Pomodoro 25/5 [Xong]
+  - Tắt thông báo điện thoại khi học
+  - Nghỉ giải lao 5 phút vận động nhẹ
+- Phương pháp Feynman
+  - Tự giảng lại bằng lời đơn giản
+  - Tìm lỗ hổng kiến thức và lấp đầy
+- Lặp lại ngắt quãng (Spaced Repetition)
+  - Ôn lại sau 1 ngày, 3 ngày, 7 ngày
+## 3. Quản Lý Thời Gian [TB]
+- Khung giờ vàng buổi sáng (06:00 - 09:00)
+  - Dành cho môn tư duy khó nhất
+- Buổi tối hệ thống hóa
+  - Vẽ sơ đồ tư duy tổng kết trong 15 phút
+## 4. Nguồn Tài Liệu & Công Cụ
+- Giáo trình chuẩn & bài giảng gốc
+- Ghi chú liên kết kiến thức (Markdown)
+- Nhóm học tập phản biện hàng tuần`,
+
+    product: `# Lộ Trình Phát Triển Sản Phẩm
+## 1. Nghiên Cứu & Khám Phá [Cao]
+- Phỏng vấn 20 khách hàng mục tiêu
+  - Ghi nhận nỗi đau thực tế (Pain Points)
+  - Đánh giá mức độ sẵn sàng chi trả
+- Phân tích đối thủ cạnh tranh
+  - Điểm mạnh & khoảng trống thị trường
+## 2. Thiết Kế MVP Tinh Gọn [Cao]
+- Xác định 3 tính năng lõi giá trị nhất
+  - Luồng người dùng mượt dưới 3 chạm
+  - Hoạt động 100% ổn định ngoại tuyến
+- Nguyên mẫu UI/UX (Prototype)
+  - Kiểm thử trên cả Desktop & Mobile
+## 3. Triển Khai & Kiểm Thử [TB]
+- Kiến trúc tối ưu hiệu năng cao
+- Kiểm thử tự động & sửa lỗi 0-bug
+- Phiên bản Beta cho 50 người dùng đầu
+## 4. Ra Mắt & Tăng Trưởng
+- Kênh phân phối Chợ KRINVN
+- Đo lường chỉ số giữ chân (Retention)
+- Vòng lặp phản hồi cải tiến liên tục [Xong]`,
+
+    book: `# Tóm Tắt Sách: Thói Quen Nguyên Tử
+## 1. Sức Mạnh Tích Lũy 1% [Xong]
+- Cải thiện 1% mỗi ngày = gấp 37 lần sau 1 năm
+- Tập trung vào Hệ Thống thay vì chỉ Mục Tiêu
+- Thay đổi bản sắc (Identity) từ bên trong
+## 2. Quy Luật 1: Rõ Ràng (Tín Hiệu) [Cao]
+- Bảng điểm thói quen hàng ngày
+- Thiết kế môi trường trực quan
+  - Đặt sách ngay trên bàn làm việc
+  - Giấu điện thoại xa tầm mắt
+## 3. Quy Luật 2: Hấp Dẫn (Ham Muốn)
+- Ghép cặp cám dỗ (Temptation Bundling)
+- Tham gia cộng đồng có chung thói quen tốt
+## 4. Quy Luật 3: Dễ Dàng (Phản Hồi) [TB]
+- Quy tắc 2 phút khởi động cực nhẹ
+- Giảm ma sát cho hành động tích cực
+## 5. Quy Luật 4: Thỏa Mãn (Phần Thưởng)
+- Theo dõi chuỗi ngày (Habit Tracker)
+- Nguyên tắc vàng: Không bao giờ bỏ lỡ 2 lần`,
+
+    business: `# Kế Hoạch Kinh Doanh Cá Nhân
+## 1. Định Vị Giá Trị Cốt Lõi [Cao]
+- Sản phẩm số & Công cụ tiện ích Offline
+- Khách hàng: Người đi làm, sinh viên, Freelancer
+- Lợi thế: Nhanh, riêng tư, không phí thuê bao
+## 2. Sản Phẩm & Kênh Bán
+- Danh mục phần mềm chủ lực
+  - Ứng dụng quản lý tài chính cá nhân
+  - Công cụ tư duy & quản trị tri thức
+- Kênh tiếp cận khách hàng [TB]
+  - Cửa hàng trực tuyến & Cộng đồng
+  - Nội dung hướng dẫn thực tế (Video / Blog)
+## 3. Tài Chính & Vận Hành
+- Dự toán chi phí khởi điểm tối ưu
+- Mục tiêu dòng tiền dương sau 3 tháng
+- Quỹ dự phòng tái đầu tư 30% lợi nhuận [Xong]
+## 4. Kế Hoạch Hành Động 90 Ngày
+- Tháng 1: Hoàn thiện bộ sản phẩm v1.0
+- Tháng 2: Ra mắt & thu thập đánh giá 5 sao
+- Tháng 3: Tự động hóa quy trình & mở rộng`
+  };
+
+  const THEME_PALETTES = {
+    neon: {
+      bg: '#0b101b',
+      root1: '#0ea5e9', root2: '#6366f1', rootText: '#ffffff',
+      nodeBg: '#151f33', nodeText: '#f1f5f9', nodeBorder: '#2c3e60',
+      branches: ['#38bdf8', '#10b981', '#f59e0b', '#ec4899', '#a78bfa', '#fb7185', '#2dd4bf']
+    },
+    academic: {
+      bg: '#fafbfd',
+      root1: '#1d4ed8', root2: '#0f766e', rootText: '#ffffff',
+      nodeBg: '#ffffff', nodeText: '#0f172a', nodeBorder: '#cbd5e1',
+      branches: ['#2563eb', '#059669', '#d97706', '#dc2626', '#7c3aed', '#0891b2', '#be185d']
+    },
+    emerald: {
+      bg: '#071814',
+      root1: '#059669', root2: '#0d9488', rootText: '#ffffff',
+      nodeBg: '#0f2922', nodeText: '#ecfdf5', nodeBorder: '#1f5346',
+      branches: ['#34d399', '#2dd4bf', '#fbbf24', '#60a5fa', '#a3e635', '#f472b6', '#38bdf8']
+    },
+    sunset: {
+      bg: '#170f13',
+      root1: '#ea580c', root2: '#e11d48', rootText: '#ffffff',
+      nodeBg: '#261820', nodeText: '#fff1f2', nodeBorder: '#523241',
+      branches: ['#fb923c', '#f43f5e', '#fbbf24', '#e879f9', '#38bdf8', '#4ade80', '#f97316']
+    },
+    minimal: {
+      bg: '#ffffff',
+      root1: '#111827', root2: '#334155', rootText: '#ffffff',
+      nodeBg: '#ffffff', nodeText: '#111827', nodeBorder: '#94a3b8',
+      branches: ['#334155', '#475569', '#0f766e', '#1d4ed8', '#6d28d9', '#b45309', '#be123c']
+    }
+  };
+
+  const PRIORITY_STYLES = {
+    'Cao': { bg: '#f43f5e', text: '#fff' },
+    'TB': { bg: '#f59e0b', text: '#111827' },
+    'Thấp': { bg: '#38bdf8', text: '#0f172a' },
+    'Xong': { bg: '#10b981', text: '#fff' }
+  };
+
+  let idCounter = 1;
+  const nextId = () => 'n' + (idCounter++);
+
+  // App State
+  let appState = {
+    markdown: TEMPLATES.study,
+    template: 'study',
+    layout: 'mindmap', // mindmap | right | org
+    theme: 'neon',
+    editorOpen: window.innerWidth > 820,
+    collapsed: {} // nodePath -> true
+  };
+
+  let rootNode = null;
+  let selectedId = null;
+  let searchQuery = '';
+  let searchMatches = [];
+  let searchIdx = 0;
+
+  // Viewport transform
+  let view = { x: 0, y: 0, scale: 1 };
+  let lastBounds = { minX: -200, minY: -150, maxX: 200, maxY: 150 };
+
+  // Undo/Redo stacks of markdown strings
+  let undoStack = [];
+  let redoStack = [];
+  let lastPushedMd = '';
+
+  // Presentation state
+  let presenting = false;
+  let flatNodes = [];
+  let presIndex = 0;
+
+  // Offscreen canvas for accurate text measurement
+  const measureCtx = document.createElement('canvas').getContext('2d');
+
+  function wrapLines(text, maxWidth, font) {
+    measureCtx.font = font;
+    const words = String(text || '').split(/\s+/).filter(Boolean);
+    if (!words.length) return ['(Trống)'];
+    const lines = [];
+    let line = '';
+    for (const w of words) {
+      const test = line ? line + ' ' + w : w;
+      if (measureCtx.measureText(test).width <= maxWidth || !line) {
+        line = test;
+      } else {
+        lines.push(line);
+        line = w;
+      }
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  function measureNodeBox(node, depth) {
+    const isRoot = depth === 0;
+    const isL1 = depth === 1;
+    const fontSize = isRoot ? 16 : isL1 ? 14 : 13;
+    const fontWeight = isRoot ? '700' : isL1 ? '700' : '500';
+    const font = `${fontWeight} ${fontSize}px "Segoe UI", system-ui, sans-serif`;
+    const maxTextW = isRoot ? 220 : 185;
+    const lines = wrapLines(node.text, maxTextW, font);
+    measureCtx.font = font;
+    let maxLineW = 0;
+    for (const l of lines) maxLineW = Math.max(maxLineW, measureCtx.measureText(l).width);
+
+    const badgeW = node.priority ? (measureCtx.measureText(node.priority).width + 18) : 0;
+    const padX = isRoot ? 22 : isL1 ? 16 : 13;
+    const padY = isRoot ? 13 : isL1 ? 9 : 7;
+    const lineH = fontSize * 1.38;
+
+    const width = Math.max(isRoot ? 130 : 76, Math.ceil(maxLineW + badgeW + padX * 2 + (badgeW ? 6 : 0)));
+    const height = Math.ceil(lines.length * lineH + padY * 2);
+
+    node._box = { width, height, lines, fontSize, fontWeight, lineH, padX, padY, badgeW };
+  }
+
+  // ==================== MARKDOWN PARSER & SERIALIZER ====================
+  function parseInlineMeta(raw) {
+    let text = raw.trim();
+    let priority = '';
+    let color = '';
+
+    const colorMatch = text.match(/\{#([0-9a-fA-F]{6})\}/);
+    if (colorMatch) {
+      color = '#' + colorMatch[1];
+      text = text.replace(colorMatch[0], '').trim();
+    }
+    const prioMatch = text.match(/\[(Cao|TB|Thấp|Xong)\]/);
+    if (prioMatch) {
+      priority = prioMatch[1];
+      text = text.replace(prioMatch[0], '').trim();
+    }
+    return { text: text || 'Ý tưởng mới', priority, color };
+  }
+
+  function formatInlineMeta(node) {
+    let s = node.text;
+    if (node.priority) s += ` [${node.priority}]`;
+    if (node.color) s += ` {${node.color}}`;
+    return s;
+  }
+
+  function parseMarkdownToTree(md) {
+    idCounter = 1;
+    const lines = String(md || '').replace(/\r/g, '').split('\n');
+    let root = null;
+    const stack = []; // { level, node }
+    let lastHeadingLevel = 0;
+
+    for (const rawLine of lines) {
+      if (!rawLine.trim()) continue;
+
+      let level = 0;
+      let content = '';
+
+      const hMatch = rawLine.match(/^(#{1,6})\s+(.*)$/);
+      const bMatch = rawLine.match(/^(\s*)[-*+]\s+(.*)$/);
+
+      if (hMatch) {
+        level = hMatch[1].length - 1; // # => 0, ## => 1, ### => 2
+        content = hMatch[2];
+        lastHeadingLevel = level;
+      } else if (bMatch) {
+        const indent = Math.floor(bMatch[1].replace(/\t/g, '  ').length / 2);
+        level = Math.max(1, lastHeadingLevel + 1 + indent);
+        content = bMatch[2];
+      } else {
+        if (!root) {
+          level = 0;
+          content = rawLine.trim();
+        } else {
+          level = Math.max(1, lastHeadingLevel + 1);
+          content = rawLine.trim();
+        }
+      }
+
+      const meta = parseInlineMeta(content);
+      const node = {
+        id: nextId(),
+        text: meta.text,
+        priority: meta.priority,
+        color: meta.color,
+        children: [],
+        parent: null,
+        path: ''
+      };
+
+      if (!root) {
+        root = node;
+        stack.push({ level: 0, node });
+      } else {
+        if (level <= 0) level = 1;
+        while (stack.length > 1 && stack[stack.length - 1].level >= level) {
+          stack.pop();
+        }
+        const parent = stack[stack.length - 1].node;
+        node.parent = parent;
+        parent.children.push(node);
+        stack.push({ level, node });
+      }
+    }
+
+    if (!root) {
+      root = { id: nextId(), text: 'Chủ đề chính', priority: '', color: '', children: [], parent: null, path: '0' };
+    }
+
+    function assignMeta(n, path, depth, branchIdx, inheritedColor) {
+      n.path = path;
+      n.depth = depth;
+      const palette = THEME_PALETTES[appState.theme].branches;
+      const ownBranchColor = depth === 0
+        ? THEME_PALETTES[appState.theme].root1
+        : (n.color || (depth === 1 ? palette[branchIdx % palette.length] : inheritedColor));
+      n.branchColor = ownBranchColor;
+      n.collapsed = !!appState.collapsed[path];
+      measureNodeBox(n, depth);
+      n.children.forEach((c, idx) => assignMeta(c, `${path}.${idx}`, depth + 1, depth === 0 ? idx : branchIdx, ownBranchColor));
+    }
+    assignMeta(root, '0', 0, 0, '');
+    return root;
+  }
+
+  function serializeTreeToMarkdown(root) {
+    const lines = [];
+    function walk(node, depth) {
+      const label = formatInlineMeta(node);
+      if (depth === 0) lines.push('# ' + label);
+      else if (depth === 1) lines.push('## ' + label);
+      else {
+        const indent = '  '.repeat(depth - 2);
+        lines.push(`${indent}- ${label}`);
+      }
+      for (const c of node.children) walk(c, depth + 1);
+    }
+    walk(root, 0);
+    return lines.join('\n');
+  }
+
+  function findNodeById(node, id) {
+    if (!node) return null;
+    if (node.id === id) return node;
+    for (const c of node.children) {
+      const f = findNodeById(c, id);
+      if (f) return f;
+    }
+    return null;
+  }
+
+  function countTreeStats(node, depth = 0) {
+    let count = 1, maxD = depth;
+    for (const c of node.children) {
+      const s = countTreeStats(c, depth + 1);
+      count += s.count;
+      maxD = Math.max(maxD, s.maxD);
+    }
+    return { count, maxD };
+  }
+
+  // ==================== 3 LAYOUT ENGINES ====================
+  const H_GAP = 42;
+  const V_GAP = 14;
+  const ORG_H_GAP = 20;
+  const ORG_V_GAP = 54;
+
+  function visibleChildren(node) {
+    return node.collapsed ? [] : node.children;
+  }
+
+  function computeSubtreeHeightH(node) {
+    const kids = visibleChildren(node);
+    if (!kids.length) {
+      node._subH = node._box.height;
+      return node._subH;
+    }
+    let total = 0;
+    kids.forEach((c, i) => {
+      total += computeSubtreeHeightH(c);
+      if (i > 0) total += V_GAP;
+    });
+    node._subH = Math.max(node._box.height, total);
+    return node._subH;
+  }
+
+  function placeHorizontalBranch(node, x, centerY, dir) {
+    // dir = +1 (right), -1 (left)
+    node.dir = dir;
+    node.x = dir === 1 ? x : x - node._box.width;
+    node.y = centerY - node._box.height / 2;
+
+    const kids = visibleChildren(node);
+    if (!kids.length) return;
+
+    let totalH = 0;
+    kids.forEach((c, i) => { totalH += c._subH + (i > 0 ? V_GAP : 0); });
+    let curY = centerY - totalH / 2;
+    const childX = dir === 1 ? (node.x + node._box.width + H_GAP) : (node.x - H_GAP);
+
+    for (const c of kids) {
+      const cy = curY + c._subH / 2;
+      placeHorizontalBranch(c, childX, cy, dir);
+      curY += c._subH + V_GAP;
+    }
+  }
+
+  function layoutRightTree(root) {
+    computeSubtreeHeightH(root);
+    root.dir = 1;
+    root.x = -root._box.width / 2;
+    root.y = -root._box.height / 2;
+    const kids = visibleChildren(root);
+    if (!kids.length) return;
+    let totalH = 0;
+    kids.forEach((c, i) => { totalH += c._subH + (i > 0 ? V_GAP + 6 : 0); });
+    let curY = -totalH / 2;
+    const childX = root.x + root._box.width + H_GAP + 14;
+    for (const c of kids) {
+      placeHorizontalBranch(c, childX, curY + c._subH / 2, 1);
+      curY += c._subH + V_GAP + 6;
+    }
+  }
+
+  function layoutBalancedMindmap(root) {
+    root.dir = 0;
+    root.x = -root._box.width / 2;
+    root.y = -root._box.height / 2;
+    const kids = visibleChildren(root);
+    if (!kids.length) return;
+
+    const rightKids = [];
+    const leftKids = [];
+    const half = Math.ceil(kids.length / 2);
+    kids.forEach((c, idx) => {
+      computeSubtreeHeightH(c);
+      if (idx < half) rightKids.push(c);
+      else leftKids.push(c);
+    });
+
+    const placeSide = (list, dir) => {
+      if (!list.length) return;
+      let totalH = 0;
+      list.forEach((c, i) => { totalH += c._subH + (i > 0 ? V_GAP + 10 : 0); });
+      let curY = -totalH / 2;
+      const startX = dir === 1 ? (root.x + root._box.width + H_GAP + 16) : (root.x - H_GAP - 16);
+      for (const c of list) {
+        placeHorizontalBranch(c, startX, curY + c._subH / 2, dir);
+        curY += c._subH + V_GAP + 10;
+      }
+    };
+
+    placeSide(rightKids, 1);
+    placeSide(leftKids, -1);
+  }
+
+  function computeSubtreeWidthOrg(node) {
+    const kids = visibleChildren(node);
+    if (!kids.length) {
+      node._subW = node._box.width;
+      return node._subW;
+    }
+    let total = 0;
+    kids.forEach((c, i) => {
+      total += computeSubtreeWidthOrg(c);
+      if (i > 0) total += ORG_H_GAP;
+    });
+    node._subW = Math.max(node._box.width, total);
+    return node._subW;
+  }
+
+  function placeOrgNode(node, centerX, y) {
+    node.dir = 2; // vertical
+    node.x = centerX - node._box.width / 2;
+    node.y = y;
+    const kids = visibleChildren(node);
+    if (!kids.length) return;
+    let totalW = 0;
+    kids.forEach((c, i) => { totalW += c._subW + (i > 0 ? ORG_H_GAP : 0); });
+    let curX = centerX - totalW / 2;
+    const childY = y + node._box.height + ORG_V_GAP;
+    for (const c of kids) {
+      placeOrgNode(c, curX + c._subW / 2, childY);
+      curX += c._subW + ORG_H_GAP;
+    }
+  }
+
+  function layoutOrgChart(root) {
+    computeSubtreeWidthOrg(root);
+    placeOrgNode(root, 0, -root._box.height / 2);
+  }
+
+  function computeLayout(root) {
+    if (appState.layout === 'right') layoutRightTree(root);
+    else if (appState.layout === 'org') layoutOrgChart(root);
+    else layoutBalancedMindmap(root);
+  }
+
+  // ==================== SVG RENDERER ====================
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  function svgEl(tag, attrs = {}) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+    return el;
+  }
+
+  function renderMindmap(shouldFit = false) {
+    const pal = THEME_PALETTES[appState.theme];
+    document.getElementById('rgStop1').setAttribute('stop-color', pal.root1);
+    document.getElementById('rgStop2').setAttribute('stop-color', pal.root2);
+
+    rootNode = parseMarkdownToTree(appState.markdown);
+    if (selectedId && !findNodeById(rootNode, selectedId)) selectedId = null;
+
+    computeLayout(rootNode);
+
+    const stats = countTreeStats(rootNode);
+    document.getElementById('nodeStats').textContent = `${stats.count} nút • Độ sâu ${stats.maxD}`;
+
+    // Build visible flat list & search matches
+    flatNodes = [];
+    searchMatches = [];
+    const q = searchQuery.trim().toLowerCase();
+
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    function collect(n) {
+      flatNodes.push(n);
+      if (q && n.text.toLowerCase().includes(q)) searchMatches.push(n);
+      minX = Math.min(minX, n.x - 24);
+      minY = Math.min(minY, n.y - 24);
+      maxX = Math.max(maxX, n.x + n._box.width + 24);
+      maxY = Math.max(maxY, n.y + n._box.height + 24);
+      for (const c of visibleChildren(n)) collect(c);
+    }
+    collect(rootNode);
+    lastBounds = { minX, minY, maxX, maxY };
+
+    const sc = document.getElementById('searchCount');
+    sc.textContent = q ? (searchMatches.length ? `${Math.min(searchIdx + 1, searchMatches.length)}/${searchMatches.length}` : '0') : '';
+
+    const vp = document.getElementById('viewport');
+    vp.innerHTML = '';
+
+    const edgesG = svgEl('g', { class: 'edges-layer' });
+    const nodesG = svgEl('g', { class: 'nodes-layer' });
+    vp.appendChild(edgesG);
+    vp.appendChild(nodesG);
+
+    // Draw edges
+    function drawEdges(parent) {
+      const kids = visibleChildren(parent);
+      for (const child of kids) {
+        let d = '';
+        if (appState.layout === 'org') {
+          const x1 = parent.x + parent._box.width / 2;
+          const y1 = parent.y + parent._box.height;
+          const x2 = child.x + child._box.width / 2;
+          const y2 = child.y;
+          const midY = (y1 + y2) / 2;
+          d = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
+        } else {
+          const dir = child.dir === -1 ? -1 : 1;
+          const x1 = parent.depth === 0
+            ? (dir === 1 ? parent.x + parent._box.width : parent.x)
+            : (dir === 1 ? parent.x + parent._box.width : parent.x);
+          const y1 = parent.y + parent._box.height / 2;
+          const x2 = dir === 1 ? child.x : child.x + child._box.width;
+          const y2 = child.y + child._box.height / 2;
+          const dx = Math.abs(x2 - x1) * 0.52;
+          d = `M ${x1} ${y1} C ${x1 + dir * dx} ${y1}, ${x2 - dir * dx} ${y2}, ${x2} ${y2}`;
+        }
+
+        const sw = parent.depth === 0 ? 3.2 : parent.depth === 1 ? 2.4 : 1.8;
+        edgesG.appendChild(svgEl('path', {
+          d,
+          fill: 'none',
+          stroke: child.branchColor,
+          'stroke-width': sw,
+          'stroke-linecap': 'round',
+          opacity: parent.depth === 0 ? '0.92' : '0.78'
+        }));
+        drawEdges(child);
+      }
+    }
+    drawEdges(rootNode);
+
+    // Draw nodes
+    const matchSet = new Set(searchMatches.map(m => m.id));
+    for (const n of flatNodes) {
+      const isRoot = n.depth === 0;
+      const isL1 = n.depth === 1;
+      const isSel = n.id === selectedId;
+      const isMatch = matchSet.has(n.id);
+      const b = n._box;
+
+      const g = svgEl('g', {
+        class: 'mm-node',
+        'data-id': n.id,
+        transform: `translate(${n.x}, ${n.y})`,
+        style: 'cursor:pointer;'
+      });
+
+      const rx = isRoot ? 14 : isL1 ? 11 : 9;
+      const fill = isRoot ? 'url(#rootGrad)' : pal.nodeBg;
+      const stroke = isSel ? '#38bdf8' : isMatch ? '#fbbf24' : (isRoot ? 'none' : n.branchColor);
+      const strokeW = isSel ? 2.8 : isMatch ? 2.8 : (isL1 ? 2 : 1.35);
+
+      const rect = svgEl('rect', {
+        x: 0, y: 0,
+        width: b.width, height: b.height,
+        rx, ry: rx,
+        fill,
+        stroke,
+        'stroke-width': strokeW,
+        filter: isSel ? 'url(#selectGlow)' : 'url(#nodeShadow)'
+      });
+      g.appendChild(rect);
+
+      // Left/Right colored accent bar on non-root nodes
+      if (!isRoot) {
+        const barX = n.dir === -1 ? b.width - 4 : 0;
+        g.appendChild(svgEl('rect', {
+          x: barX, y: 4, width: 4, height: b.height - 8, rx: 2,
+          fill: n.branchColor
+        }));
+      }
+
+      // Text lines
+      const textEl = svgEl('text', {
+        x: b.padX + (!isRoot && n.dir !== -1 ? 2 : 0),
+        y: b.padY + b.fontSize * 0.85,
+        fill: isRoot ? pal.rootText : pal.nodeText,
+        'font-size': b.fontSize,
+        'font-weight': b.fontWeight,
+        'font-family': 'Segoe UI, system-ui, sans-serif'
+      });
+
+      b.lines.forEach((line, idx) => {
+        const tspan = svgEl('tspan', {
+          x: b.padX + (!isRoot && n.dir !== -1 ? 2 : 0),
+          dy: idx === 0 ? 0 : b.lineH
+        });
+        tspan.textContent = line;
+        textEl.appendChild(tspan);
+      });
+      g.appendChild(textEl);
+
+      // Priority badge
+      if (n.priority && PRIORITY_STYLES[n.priority]) {
+        const ps = PRIORITY_STYLES[n.priority];
+        const bw = b.badgeW - 4;
+        const bh = 18;
+        const bx = b.width - bw - 8;
+        const by = (b.height - bh) / 2;
+        g.appendChild(svgEl('rect', { x: bx, y: by, width: bw, height: bh, rx: 9, fill: ps.bg }));
+        const bt = svgEl('text', {
+          x: bx + bw / 2, y: by + 12.5,
+          'text-anchor': 'middle',
+          fill: ps.text,
+          'font-size': 10,
+          'font-weight': '700',
+          'font-family': 'Segoe UI, system-ui, sans-serif'
+        });
+        bt.textContent = n.priority;
+        g.appendChild(bt);
+      }
+
+      // Collapse / Expand badge
+      if (n.children.length > 0 && n.depth > 0) {
+        let cx, cy;
+        if (appState.layout === 'org') {
+          cx = b.width / 2;
+          cy = b.height + 1;
+        } else if (n.dir === -1) {
+          cx = -1;
+          cy = b.height / 2;
+        } else {
+          cx = b.width + 1;
+          cy = b.height / 2;
+        }
+        const pill = svgEl('g', {
+          class: 'collapse-pill',
+          'data-collapse': n.path,
+          transform: `translate(${cx}, ${cy})`,
+          style: 'cursor:pointer;'
+        });
+        pill.appendChild(svgEl('circle', {
+          r: 10,
+          fill: n.collapsed ? n.branchColor : pal.nodeBg,
+          stroke: n.branchColor,
+          'stroke-width': 1.8
+        }));
+        const pt = svgEl('text', {
+          x: 0, y: 3.6,
+          'text-anchor': 'middle',
+          fill: n.collapsed ? '#ffffff' : n.branchColor,
+          'font-size': n.collapsed ? 10 : 13,
+          'font-weight': '800',
+          'font-family': 'Segoe UI, system-ui, sans-serif'
+        });
+        pt.textContent = n.collapsed ? `+${n.children.length}` : '−';
+        pill.appendChild(pt);
+        g.appendChild(pill);
+      }
+
+      nodesG.appendChild(g);
+    }
+
+    updateNodeBar();
+    if (shouldFit) fitView();
+    else applyViewportTransform();
+  }
+
+  function applyViewportTransform() {
+    document.getElementById('viewport').setAttribute('transform', `translate(${view.x.toFixed(2)}, ${view.y.toFixed(2)}) scale(${view.scale.toFixed(4)})`);
+    document.getElementById('zoomLabel').textContent = Math.round(view.scale * 100) + '%';
+  }
+
+  function fitView(padding = 32) {
+    const stage = document.getElementById('stage');
+    const sw = stage.clientWidth || 800;
+    const sh = stage.clientHeight || 600;
+    const bw = Math.max(100, lastBounds.maxX - lastBounds.minX);
+    const bh = Math.max(80, lastBounds.maxY - lastBounds.minY);
+    const pad = sw < 500 ? 16 : padding;
+    const scale = Math.min(1.25, Math.max(0.15, Math.min((sw - pad * 2) / bw, (sh - pad * 2) / bh)));
+    const cx = (lastBounds.minX + lastBounds.maxX) / 2;
+    const cy = (lastBounds.minY + lastBounds.maxY) / 2;
+    view.scale = scale;
+    view.x = sw / 2 - cx * scale;
+    view.y = sh / 2 - cy * scale;
+    applyViewportTransform();
+  }
+
+  function focusNode(node, targetScale = 1.05) {
+    if (!node) return;
+    const stage = document.getElementById('stage');
+    const sw = stage.clientWidth || 800;
+    const sh = stage.clientHeight || 600;
+    const cx = node.x + node._box.width / 2;
+    const cy = node.y + node._box.height / 2;
+    view.scale = targetScale;
+    view.x = sw / 2 - cx * view.scale;
+    view.y = sh / 2 - cy * view.scale;
+    applyViewportTransform();
+  }
+
+  // ==================== VISUAL NODE EDITING ====================
+  function updateNodeBar() {
+    const bar = document.getElementById('nodeBar');
+    const n = selectedId ? findNodeById(rootNode, selectedId) : null;
+    if (!n || presenting) {
+      bar.classList.remove('show');
+      return;
+    }
+    bar.classList.add('show');
+    document.getElementById('nbAddSibling').style.display = n.depth === 0 ? 'none' : 'inline-flex';
+    document.getElementById('nbDelete').style.display = n.depth === 0 ? 'none' : 'inline-flex';
+    const colBtn = document.getElementById('nbToggleCollapse');
+    colBtn.style.display = (n.children.length > 0 && n.depth > 0) ? 'inline-flex' : 'none';
+    colBtn.textContent = n.collapsed ? '⊞ Mở rộng' : '⊟ Thu gọn';
+    document.getElementById('nbPriority').value = n.priority || '';
+  }
+
+  function commitTreeChange(selectPath = null) {
+    const newMd = serializeTreeToMarkdown(rootNode);
+    pushUndo(appState.markdown);
+    appState.markdown = newMd;
+    document.getElementById('mdEditor').value = newMd;
+    saveAppState();
+    renderMindmap(false);
+    if (selectPath) {
+      const target = flatNodes.find(n => n.path === selectPath);
+      if (target) {
+        selectedId = target.id;
+        renderMindmap(false);
+      }
+    }
+  }
+
+  function startInlineRename(nodeId) {
+    const n = findNodeById(rootNode, nodeId);
+    if (!n) return;
+    const inp = document.getElementById('inlineEditor');
+    const left = n.x * view.scale + view.x;
+    const top = n.y * view.scale + view.y;
+    inp.style.left = Math.max(8, left) + 'px';
+    inp.style.top = Math.max(8, top) + 'px';
+    inp.style.width = Math.max(170, n._box.width * view.scale) + 'px';
+    inp.value = n.text;
+    inp.style.display = 'block';
+    inp.dataset.nodeId = nodeId;
+    inp.focus();
+    inp.select();
+  }
+
+  function finishInlineRename(save = true) {
+    const inp = document.getElementById('inlineEditor');
+    if (inp.style.display === 'none') return;
+    const nodeId = inp.dataset.nodeId;
+    const val = inp.value.trim();
+    inp.style.display = 'none';
+    if (save && val) {
+      const n = findNodeById(rootNode, nodeId);
+      if (n && n.text !== val) {
+        n.text = val;
+        commitTreeChange(n.path);
+      }
+    }
+  }
+
+  function addChildToSelected() {
+    const n = selectedId ? findNodeById(rootNode, selectedId) : rootNode;
+    if (!n) return;
+    if (n.collapsed) delete appState.collapsed[n.path];
+    const newChild = { id: nextId(), text: 'Ý tưởng mới', priority: '', color: '', children: [], parent: n };
+    n.children.push(newChild);
+    const newPath = `${n.path}.${n.children.length - 1}`;
+    commitTreeChange(newPath);
+    const created = flatNodes.find(x => x.path === newPath);
+    if (created) startInlineRename(created.id);
+  }
+
+  function addSiblingToSelected() {
+    const n = selectedId ? findNodeById(rootNode, selectedId) : null;
+    if (!n || !n.parent) { addChildToSelected(); return; }
+    const p = n.parent;
+    const idx = p.children.indexOf(n);
+    const sib = { id: nextId(), text: 'Nhánh mới', priority: '', color: '', children: [], parent: p };
+    p.children.splice(idx + 1, 0, sib);
+    const newPath = `${p.path}.${idx + 1}`;
+    commitTreeChange(newPath);
+    const created = flatNodes.find(x => x.path === newPath);
+    if (created) startInlineRename(created.id);
+  }
+
+  function deleteSelectedNode() {
+    const n = selectedId ? findNodeById(rootNode, selectedId) : null;
+    if (!n || !n.parent) { showToast('Không thể xóa chủ đề gốc!'); return; }
+    const p = n.parent;
+    p.children = p.children.filter(c => c.id !== n.id);
+    selectedId = p.id;
+    commitTreeChange(p.path);
+    showToast('Đã xóa nhánh!');
+  }
+
+  // ==================== UNDO / REDO & STORAGE ====================
+  function pushUndo(md) {
+    if (md === lastPushedMd) return;
+    undoStack.push(md);
+    if (undoStack.length > 50) undoStack.shift();
+    redoStack = [];
+    lastPushedMd = md;
+  }
+
+  function doUndo() {
+    if (!undoStack.length) { showToast('Không có thao tác để hoàn tác'); return; }
+    redoStack.push(appState.markdown);
+    const prev = undoStack.pop();
+    lastPushedMd = prev;
+    appState.markdown = prev;
+    document.getElementById('mdEditor').value = prev;
+    saveAppState();
+    renderMindmap(false);
+  }
+
+  function doRedo() {
+    if (!redoStack.length) { showToast('Không có thao tác để làm lại'); return; }
+    undoStack.push(appState.markdown);
+    const next = redoStack.pop();
+    lastPushedMd = next;
+    appState.markdown = next;
+    document.getElementById('mdEditor').value = next;
+    saveAppState();
+    renderMindmap(false);
+  }
+
+  function saveAppState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+  }
+
+  function loadAppState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.markdown === 'string') {
+          appState = { ...appState, ...parsed };
+          if (window.innerWidth <= 820) appState.editorOpen = false;
+        }
+      }
+    } catch (e) {}
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  // ==================== EXPORT SVG & PNG 2X ====================
+  function buildStandaloneSvgString() {
+    const pal = THEME_PALETTES[appState.theme];
+    const pad = 40;
+    const x = Math.floor(lastBounds.minX - pad);
+    const y = Math.floor(lastBounds.minY - pad);
+    const w = Math.ceil(lastBounds.maxX - lastBounds.minX + pad * 2);
+    const h = Math.ceil(lastBounds.maxY - lastBounds.minY + pad * 2);
+
+    const defsHtml = document.querySelector('#mindmapSvg defs').outerHTML;
+    const vpInner = document.getElementById('viewport').innerHTML;
+
+    return {
+      width: w,
+      height: h,
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}">
+${defsHtml}
+<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${pal.bg}"/>
+<g>${vpInner}</g>
+</svg>`
+    };
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  function exportSVG() {
+    const prevSel = selectedId;
+    selectedId = null;
+    renderMindmap(false);
+    const { svg } = buildStandaloneSvgString();
+    selectedId = prevSel;
+    renderMindmap(false);
+    downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), 'KRIN_SoDoTuDuy.svg');
+    showToast('Đã xuất tệp Vector SVG!');
+  }
+
+  function exportPNG2x() {
+    const prevSel = selectedId;
+    selectedId = null;
+    renderMindmap(false);
+    const { svg, width, height } = buildStandaloneSvgString();
+    selectedId = prevSel;
+    renderMindmap(false);
+
+    const img = new Image();
+    const svgBlob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(svgBlob);
+    img.onload = () => {
+      const scale = 2;
+      const canvas = document.createElement('canvas');
+      canvas.width = width * scale;
+      canvas.height = height * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+      ctx.drawImage(img, 0, 0, width, height);
+      URL.revokeObjectURL(url);
+      canvas.toBlob((blob) => {
+        if (blob) {
+          downloadBlob(blob, 'KRIN_SoDoTuDuy_2x.png');
+          showToast('Đã xuất ảnh PNG độ phân giải 2×!');
+        }
+      }, 'image/png');
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      showToast('Không thể kết xuất PNG!');
+    };
+    img.src = url;
+  }
+
+  // ==================== PRESENTATION MODE ====================
+  function enterPresentation() {
+    presenting = true;
+    presIndex = 0;
+    document.getElementById('studio').classList.add('presenting');
+    updateNodeBar();
+    if (document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+    setTimeout(() => goPresentStep(0), 60);
+  }
+
+  function exitPresentation() {
+    presenting = false;
+    document.getElementById('studio').classList.remove('presenting');
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+    setTimeout(() => { fitView(); updateNodeBar(); }, 60);
+  }
+
+  function goPresentStep(idx) {
+    if (!flatNodes.length) return;
+    presIndex = (idx + flatNodes.length) % flatNodes.length;
+    const node = flatNodes[presIndex];
+    selectedId = node.id;
+    renderMindmap(false);
+    focusNode(node, window.innerWidth < 700 ? 0.95 : 1.2);
+    document.getElementById('presStatus').textContent = `${presIndex + 1} / ${flatNodes.length}`;
+  }
+
+  // ==================== PAN & ZOOM (MOUSE + TOUCH PINCH) ====================
+  const svgElRef = document.getElementById('mindmapSvg');
+  let isPanning = false;
+  let panStart = { x: 0, y: 0, vx: 0, vy: 0 };
+  let activePointers = new Map();
+  let pinchStartDist = 0;
+  let pinchStartScale = 1;
+
+  svgElRef.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const rect = svgElRef.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    const factor = e.deltaY < 0 ? 1.1 : 0.91;
+    const newScale = Math.min(2.6, Math.max(0.2, view.scale * factor));
+    const ratio = newScale / view.scale;
+    view.x = mx - (mx - view.x) * ratio;
+    view.y = my - (my - view.y) * ratio;
+    view.scale = newScale;
+    applyViewportTransform();
+  }, { passive: false });
+
+  svgElRef.addEventListener('pointerdown', (e) => {
+    finishInlineRename(true);
+    if (e.target.closest('.collapse-pill') || e.target.closest('.mm-node')) return;
+    svgElRef.setPointerCapture(e.pointerId);
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (activePointers.size === 1) {
+      isPanning = true;
+      svgElRef.classList.add('panning');
+      panStart = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y };
+      if (selectedId) {
+        selectedId = null;
+        renderMindmap(false);
+      }
+    } else if (activePointers.size === 2) {
+      isPanning = false;
+      const pts = [...activePointers.values()];
+      pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+      pinchStartScale = view.scale;
+    }
+  });
+
+  svgElRef.addEventListener('pointermove', (e) => {
+    if (!activePointers.has(e.pointerId)) return;
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (activePointers.size === 2) {
+      const pts = [...activePointers.values()];
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      const midX = (pts[0].x + pts[1].x) / 2;
+      const midY = (pts[0].y + pts[1].y) / 2;
+      const rect = svgElRef.getBoundingClientRect();
+      const sx = midX - rect.left;
+      const sy = midY - rect.top;
+      const newScale = Math.min(2.6, Math.max(0.2, pinchStartScale * (dist / pinchStartDist)));
+      const ratio = newScale / view.scale;
+      view.x = sx - (sx - view.x) * ratio;
+      view.y = sy - (sy - view.y) * ratio;
+      view.scale = newScale;
+      applyViewportTransform();
+    } else if (isPanning) {
+      view.x = panStart.vx + (e.clientX - panStart.x);
+      view.y = panStart.vy + (e.clientY - panStart.y);
+      applyViewportTransform();
+    }
+  });
+
+  const endPointer = (e) => {
+    activePointers.delete(e.pointerId);
+    if (activePointers.size < 1) {
+      isPanning = false;
+      svgElRef.classList.remove('panning');
+    }
+  };
+  svgElRef.addEventListener('pointerup', endPointer);
+  svgElRef.addEventListener('pointercancel', endPointer);
+
+  // Node click, double-click, collapse pill click
+  svgElRef.addEventListener('click', (e) => {
+    const pill = e.target.closest('.collapse-pill');
+    if (pill) {
+      e.stopPropagation();
+      const path = pill.getAttribute('data-collapse');
+      if (appState.collapsed[path]) delete appState.collapsed[path];
+      else appState.collapsed[path] = true;
+      saveAppState();
+      renderMindmap(false);
+      return;
+    }
+    const nodeG = e.target.closest('.mm-node');
+    if (nodeG) {
+      e.stopPropagation();
+      selectedId = nodeG.getAttribute('data-id');
+      renderMindmap(false);
+    }
+  });
+
+  svgElRef.addEventListener('dblclick', (e) => {
+    const nodeG = e.target.closest('.mm-node');
+    if (!nodeG) return;
+    e.stopPropagation();
+    const id = nodeG.getAttribute('data-id');
+    selectedId = id;
+    renderMindmap(false);
+    startInlineRename(id);
+  });
+
+  // Inline editor keys
+  const inlineEd = document.getElementById('inlineEditor');
+  inlineEd.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); finishInlineRename(true); }
+    else if (e.key === 'Escape') { e.preventDefault(); finishInlineRename(false); }
+  });
+  inlineEd.addEventListener('blur', () => finishInlineRename(true));
+
+  // ==================== TOOLBAR & EDITOR EVENTS ====================
+  function syncEditorVisibility() {
+    const pane = document.getElementById('editorPane');
+    const spl = document.getElementById('splitter');
+    const btn = document.getElementById('btnToggleEditor');
+    pane.classList.toggle('collapsed', !appState.editorOpen);
+    spl.classList.toggle('hidden', !appState.editorOpen);
+    btn.classList.toggle('active', appState.editorOpen);
+    setTimeout(() => fitView(), 40);
+  }
+
+  document.getElementById('btnToggleEditor').addEventListener('click', () => {
+    appState.editorOpen = !appState.editorOpen;
+    saveAppState();
+    syncEditorVisibility();
+  });
+  document.getElementById('btnCloseEditor').addEventListener('click', () => {
+    appState.editorOpen = false;
+    saveAppState();
+    syncEditorVisibility();
+  });
+
+  // Resizable splitter
+  const splitter = document.getElementById('splitter');
+  let resizing = false;
+  splitter.addEventListener('pointerdown', (e) => {
+    resizing = true;
+    splitter.classList.add('dragging');
+    splitter.setPointerCapture(e.pointerId);
+  });
+  splitter.addEventListener('pointermove', (e) => {
+    if (!resizing) return;
+    const w = Math.min(window.innerWidth * 0.55, Math.max(220, e.clientX));
+    document.getElementById('editorPane').style.width = w + 'px';
+  });
+  splitter.addEventListener('pointerup', () => {
+    resizing = false;
+    splitter.classList.remove('dragging');
+  });
+
+  // Markdown textarea live sync
+  const mdEditor = document.getElementById('mdEditor');
+  let mdTimer = null;
+  mdEditor.addEventListener('input', () => {
+    const val = mdEditor.value;
+    clearTimeout(mdTimer);
+    mdTimer = setTimeout(() => pushUndo(appState.markdown), 400);
+    appState.markdown = val;
+    saveAppState();
+    renderMindmap(false);
+  });
+
+  // Tab indentation inside Markdown editor
+  mdEditor.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const start = mdEditor.selectionStart;
+      const end = mdEditor.selectionEnd;
+      mdEditor.value = mdEditor.value.slice(0, start) + '  ' + mdEditor.value.slice(end);
+      mdEditor.selectionStart = mdEditor.selectionEnd = start + 2;
+      appState.markdown = mdEditor.value;
+      saveAppState();
+      renderMindmap(false);
+    }
+  });
+
+  // Template switch
+  document.getElementById('selTemplate').addEventListener('change', (e) => {
+    const key = e.target.value;
+    if (!TEMPLATES[key]) return;
+    pushUndo(appState.markdown);
+    appState.template = key;
+    appState.markdown = TEMPLATES[key];
+    appState.collapsed = {};
+    selectedId = null;
+    mdEditor.value = appState.markdown;
+    saveAppState();
+    renderMindmap(true);
+    showToast('Đã nạp mẫu sơ đồ mới!');
+  });
+
+  // Layout switch
+  document.getElementById('selLayout').addEventListener('change', (e) => {
+    appState.layout = e.target.value;
+    saveAppState();
+    renderMindmap(true);
+  });
+
+  // Theme switch
+  function applyTheme(themeKey) {
+    appState.theme = themeKey;
+    document.documentElement.setAttribute('data-theme', themeKey);
+    document.getElementById('selTheme').value = themeKey;
+    const isLight = themeKey === 'academic' || themeKey === 'minimal';
+    document.getElementById('btnLightDark').textContent = isLight ? '🌙' : '☀️';
+    saveAppState();
+    renderMindmap(false);
+  }
+
+  document.getElementById('selTheme').addEventListener('change', (e) => applyTheme(e.target.value));
+  document.getElementById('btnLightDark').addEventListener('click', () => {
+    const isLight = appState.theme === 'academic' || appState.theme === 'minimal';
+    applyTheme(isLight ? 'neon' : 'academic');
+  });
+
+  // Search
+  const searchInput = document.getElementById('searchInput');
+  searchInput.addEventListener('input', () => {
+    searchQuery = searchInput.value;
+    searchIdx = 0;
+    renderMindmap(false);
+    if (searchMatches.length) focusNode(searchMatches[0], Math.max(view.scale, 0.95));
+  });
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && searchMatches.length) {
+      e.preventDefault();
+      searchIdx = (searchIdx + 1) % searchMatches.length;
+      renderMindmap(false);
+      focusNode(searchMatches[searchIdx], Math.max(view.scale, 0.95));
+    }
+  });
+
+  // Undo/Redo
+  document.getElementById('btnUndo').addEventListener('click', doUndo);
+  document.getElementById('btnRedo').addEventListener('click', doRedo);
+
+  // Zoom HUD
+  function zoomBy(factor) {
+    const stage = document.getElementById('stage');
+    const cx = stage.clientWidth / 2;
+    const cy = stage.clientHeight / 2;
+    const next = Math.min(2.6, Math.max(0.2, view.scale * factor));
+    const ratio = next / view.scale;
+    view.x = cx - (cx - view.x) * ratio;
+    view.y = cy - (cy - view.y) * ratio;
+    view.scale = next;
+    applyViewportTransform();
+  }
+  document.getElementById('btnZoomIn').addEventListener('click', () => zoomBy(1.2));
+  document.getElementById('btnZoomOut').addEventListener('click', () => zoomBy(0.82));
+  document.getElementById('btnFitView').addEventListener('click', () => fitView());
+
+  // Node Bar actions
+  document.getElementById('nbAddChild').addEventListener('click', addChildToSelected);
+  document.getElementById('nbAddSibling').addEventListener('click', addSiblingToSelected);
+  document.getElementById('nbRename').addEventListener('click', () => { if (selectedId) startInlineRename(selectedId); });
+  document.getElementById('nbDelete').addEventListener('click', deleteSelectedNode);
+  document.getElementById('nbToggleCollapse').addEventListener('click', () => {
+    const n = selectedId ? findNodeById(rootNode, selectedId) : null;
+    if (!n) return;
+    if (appState.collapsed[n.path]) delete appState.collapsed[n.path];
+    else appState.collapsed[n.path] = true;
+    saveAppState();
+    renderMindmap(false);
+  });
+  document.getElementById('nbPriority').addEventListener('change', (e) => {
+    const n = selectedId ? findNodeById(rootNode, selectedId) : null;
+    if (!n) return;
+    n.priority = e.target.value;
+    commitTreeChange(n.path);
+  });
+  document.getElementById('nbColors').addEventListener('click', (e) => {
+    const btn = e.target.closest('.cdot');
+    if (!btn || !selectedId) return;
+    const n = findNodeById(rootNode, selectedId);
+    if (!n) return;
+    n.color = btn.dataset.color;
+    commitTreeChange(n.path);
+  });
+
+  // File Dropdown Menu
+  const fileDd = document.getElementById('fileDropdown');
+  document.getElementById('btnFileMenu').addEventListener('click', (e) => {
+    e.stopPropagation();
+    fileDd.classList.toggle('open');
+  });
+  document.addEventListener('click', () => fileDd.classList.remove('open'));
+
+  document.getElementById('actExportPng').addEventListener('click', () => { fileDd.classList.remove('open'); exportPNG2x(); });
+  document.getElementById('actExportSvg').addEventListener('click', () => { fileDd.classList.remove('open'); exportSVG(); });
+  document.getElementById('actSaveMd').addEventListener('click', () => {
+    fileDd.classList.remove('open');
+    downloadBlob(new Blob([appState.markdown], { type: 'text/markdown;charset=utf-8' }), 'KRIN_SoDoTuDuy.md');
+    showToast('Đã lưu tệp Markdown (.md)!');
+  });
+  document.getElementById('actSaveJson').addEventListener('click', () => {
+    fileDd.classList.remove('open');
+    const json = JSON.stringify({ version: 1, app: 'KRIN_Mindmap', ...appState }, null, 2);
+    downloadBlob(new Blob([json], { type: 'application/json;charset=utf-8' }), 'KRIN_SoDoTuDuy.json');
+    showToast('Đã lưu tệp dự án (.json)!');
+  });
+  document.getElementById('actOpenFile').addEventListener('click', () => {
+    fileDd.classList.remove('open');
+    document.getElementById('openFileInput').click();
+  });
+  document.getElementById('openFileInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        pushUndo(appState.markdown);
+        if (file.name.toLowerCase().endsWith('.json')) {
+          const obj = JSON.parse(reader.result);
+          if (typeof obj.markdown !== 'string') throw new Error('Invalid');
+          appState.markdown = obj.markdown;
+          if (obj.layout) appState.layout = obj.layout;
+          if (obj.theme && THEME_PALETTES[obj.theme]) applyTheme(obj.theme);
+          appState.collapsed = obj.collapsed || {};
+          document.getElementById('selLayout').value = appState.layout;
+        } else {
+          appState.markdown = String(reader.result || '');
+          appState.collapsed = {};
+        }
+        mdEditor.value = appState.markdown;
+        saveAppState();
+        renderMindmap(true);
+        showToast(`Đã mở tệp "${file.name}"!`);
+      } catch (err) {
+        showToast('Không thể đọc tệp đã chọn!');
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file, 'utf-8');
+  });
+
+  document.getElementById('actNewBlank').addEventListener('click', () => {
+    fileDd.classList.remove('open');
+    pushUndo(appState.markdown);
+    appState.markdown = `# Chủ Đề Mới\n## Nhánh chính 1\n- Ý chi tiết\n## Nhánh chính 2\n- Ý chi tiết`;
+    appState.collapsed = {};
+    selectedId = null;
+    mdEditor.value = appState.markdown;
+    saveAppState();
+    renderMindmap(true);
+    showToast('Đã tạo sơ đồ mới!');
+  });
+
+  document.getElementById('actResetTemplate').addEventListener('click', () => {
+    fileDd.classList.remove('open');
+    pushUndo(appState.markdown);
+    appState.markdown = TEMPLATES[appState.template] || TEMPLATES.study;
+    appState.collapsed = {};
+    selectedId = null;
+    mdEditor.value = appState.markdown;
+    saveAppState();
+    renderMindmap(true);
+    showToast('Đã đặt lại mẫu gốc!');
+  });
+
+  // Presentation buttons
+  document.getElementById('btnPresent').addEventListener('click', enterPresentation);
+  document.getElementById('btnPresExit').addEventListener('click', exitPresentation);
+  document.getElementById('btnPresPrev').addEventListener('click', () => goPresentStep(presIndex - 1));
+  document.getElementById('btnPresNext').addEventListener('click', () => goPresentStep(presIndex + 1));
+  document.getElementById('btnPresFit').addEventListener('click', () => fitView());
+
+  // Global keyboard shortcuts
+  document.addEventListener('keydown', (e) => {
+    const tag = document.activeElement ? document.activeElement.tagName : '';
+    const typing = tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT';
+
+    if (presenting) {
+      if (e.key === 'Escape') { exitPresentation(); return; }
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goPresentStep(presIndex + 1); return; }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); goPresentStep(presIndex - 1); return; }
+    }
+
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !typing) {
+      e.preventDefault(); doUndo(); return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y' && !typing) {
+      e.preventDefault(); doRedo(); return;
+    }
+
+    if (typing) return;
+
+    if (selectedId) {
+      if (e.key === 'Tab') { e.preventDefault(); addChildToSelected(); }
+      else if (e.key === 'Enter') { e.preventDefault(); addSiblingToSelected(); }
+      else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSelectedNode(); }
+      else if (e.key === 'F2') { e.preventDefault(); startInlineRename(selectedId); }
+    }
+    if (e.key === '0') fitView();
+    else if (e.key === '+' || e.key === '=') zoomBy(1.15);
+    else if (e.key === '-') zoomBy(0.85);
+  });
+
+  window.addEventListener('resize', () => {
+    if (!presenting) fitView();
+  });
+
+  // Init
+  loadAppState();
+  mdEditor.value = appState.markdown;
+  lastPushedMd = appState.markdown;
+  document.getElementById('selTemplate').value = appState.template || 'study';
+  document.getElementById('selLayout').value = appState.layout || 'mindmap';
+  syncEditorVisibility();
+  applyTheme(appState.theme || 'neon');
+  renderMindmap(true);
+})();
+</script>
+</body>
+</html>

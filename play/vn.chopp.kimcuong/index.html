@@ -1,0 +1,1638 @@
+<!doctype html>
+<html lang="vi" data-pkg="vn.chopp.kimcuong">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Xếp Kim Cương Huyền Bí</title>
+<style>
+:root{
+  --bg1:#0a061c;
+  --bg2:#181040;
+  --acc:#4df0ff;
+  --gold:#ffd85c;
+  --pink:#ff5ea8;
+  --ink:#f3f6ff;
+  --muted:#a6b2d8;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;height:100%;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 0%,#23165c 0%,#100a2c 55%,#070414 100%);
+  color:var(--ink);
+  font-family:system-ui,"Segoe UI",Roboto,sans-serif;
+  user-select:none;-webkit-user-select:none;
+  touch-action:none;
+}
+#c{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#hud{
+  position:fixed;left:0;right:0;top:0;z-index:4;
+  padding:calc(8px + env(safe-area-inset-top,0px)) 10px 4px;
+  pointer-events:none;
+  display:flex;flex-direction:column;gap:6px;
+}
+.hud-top{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  max-width:520px;width:100%;margin:0 auto;
+}
+.pill{
+  background:rgba(12,10,34,.72);
+  border:1px solid rgba(120,210,255,.26);
+  border-radius:14px;
+  padding:5px 10px;
+  display:flex;flex-direction:column;align-items:center;min-width:68px;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  box-shadow:0 4px 14px rgba(0,0,0,.35);
+}
+.pill small{font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;line-height:1.1}
+.pill b{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;color:#fff;line-height:1.15}
+.pill.gold b{color:var(--gold)}
+.pill.warn b{color:#ff5b7d;animation:pulseWarn .55s infinite alternate}
+@keyframes pulseWarn{from{transform:scale(1)}to{transform:scale(1.12)}}
+.hud-btn{
+  pointer-events:auto;
+  border:1px solid rgba(255,255,255,.22);
+  background:rgba(16,14,42,.8);
+  color:#fff;font:800 15px system-ui,sans-serif;
+  border-radius:12px;width:38px;height:38px;
+  display:grid;place-items:center;cursor:pointer;
+  box-shadow:0 4px 12px rgba(0,0,0,.35);
+}
+.hud-btn:active{transform:scale(.93)}
+.sub-row{
+  max-width:520px;width:100%;margin:0 auto;
+  display:flex;align-items:center;gap:8px;
+}
+.prog-wrap{
+  flex:1;height:10px;border-radius:999px;
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.14);
+  overflow:hidden;position:relative;
+}
+.prog-fill{
+  height:100%;width:0%;border-radius:999px;
+  background:linear-gradient(90deg,#38e8ff,#a855ff,#ffd85c);
+  transition:width .25s ease;
+}
+.goals{
+  display:flex;align-items:center;gap:6px;flex-wrap:nowrap;
+  font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;
+}
+.gchip{
+  display:inline-flex;align-items:center;gap:4px;
+  background:rgba(16,14,42,.78);border:1px solid rgba(255,255,255,.18);
+  padding:3px 7px;border-radius:999px;color:#fff;
+}
+.gchip.done{border-color:#5eff9d;color:#5eff9d;background:rgba(14,68,42,.65)}
+.gdot{width:10px;height:10px;border-radius:3px;display:inline-block;transform:rotate(45deg)}
+#comboTag{
+  text-align:center;height:20px;font-weight:900;font-size:14px;letter-spacing:.05em;
+  color:var(--gold);text-shadow:0 0 12px rgba(255,216,92,.75);
+  transition:transform .18s;
+}
+#comboTag.pop{transform:scale(1.22)}
+#botBar{
+  position:fixed;left:0;right:0;bottom:0;z-index:4;
+  padding:4px 10px calc(10px + env(safe-area-inset-bottom,0px));
+  display:flex;justify-content:center;gap:8px;pointer-events:none;
+}
+.act-btn{
+  pointer-events:auto;
+  font:800 13px system-ui,sans-serif;
+  color:#fff;border:1px solid rgba(120,210,255,.32);
+  background:linear-gradient(180deg,rgba(36,28,84,.92),rgba(18,14,46,.95));
+  border-radius:999px;padding:8px 14px;cursor:pointer;
+  box-shadow:0 4px 14px rgba(0,0,0,.4);
+  display:inline-flex;align-items:center;gap:5px;
+}
+.act-btn:active{transform:scale(.95)}
+.act-btn:disabled{opacity:.45;cursor:default}
+
+#ui{
+  position:fixed;inset:0;z-index:20;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:11px;padding:18px 16px;text-align:center;overflow:auto;
+  background:radial-gradient(ellipse at 50% 25%,rgba(52,28,118,.86),rgba(7,4,20,.94));
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}
+#ui[hidden]{display:none}
+.logo-gem{
+  width:64px;height:64px;position:relative;margin-bottom:-4px;
+  filter:drop-shadow(0 0 18px rgba(77,240,255,.75));
+  animation:floatGem 2.4s ease-in-out infinite;
+}
+@keyframes floatGem{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.05)}}
+#ui h1{
+  margin:0;font-size:28px;line-height:1.12;letter-spacing:.5px;font-weight:900;
+  background:linear-gradient(180deg,#fff 0%,#9cf4ff 52%,#ffd85c 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 10px rgba(77,240,255,.4));
+}
+#ui h1.over{
+  background:linear-gradient(180deg,#fff 0%,#ff98b6 60%,#ff4d7d 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+#ui p{margin:0;font-size:13.5px;color:var(--muted);max-width:330px;line-height:1.45}
+.big-sc{font-size:50px;font-weight:900;line-height:1;color:var(--gold);text-shadow:0 0 22px rgba(255,216,92,.55);font-variant-numeric:tabular-nums}
+.lbl{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#8cc8ff;margin-bottom:-5px}
+.modes{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;width:100%;max-width:348px}
+.mbtn{
+  flex:1;min-width:96px;
+  font:700 13.5px system-ui,sans-serif;
+  background:rgba(255,255,255,.07);color:#dce8ff;
+  border:1.5px solid rgba(120,210,255,.28);
+  border-radius:14px;padding:9px 8px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  transition:transform .12s,background .15s,border-color .15s;
+}
+.mbtn small{font-size:10.5px;font-weight:500;color:#9cb0d8}
+.mbtn.sel{
+  background:linear-gradient(180deg,rgba(77,240,255,.28),rgba(130,72,255,.32));
+  border-color:var(--acc);color:#fff;
+  box-shadow:0 0 18px rgba(77,240,255,.3);
+}
+.mbtn.sel small{color:#d8f8ff}
+.go-btn{
+  font:900 18px system-ui,sans-serif;
+  border:0;border-radius:999px;padding:13px 42px;
+  background:linear-gradient(180deg,#70f8ff 0%,#1cc4ff 52%,#6e4dff 100%);
+  color:#071329;cursor:pointer;letter-spacing:.4px;
+  box-shadow:0 6px 24px rgba(56,220,255,.45),inset 0 2px 0 rgba(255,255,255,.6);
+}
+.go-btn:active{transform:scale(.96)}
+.sec-btn{
+  font:700 14px system-ui,sans-serif;
+  border:1px solid rgba(255,255,255,.26);border-radius:999px;
+  padding:9px 22px;background:rgba(255,255,255,.09);color:#eaf2ff;cursor:pointer;
+}
+.stats-row{display:flex;gap:16px;justify-content:center;font-size:12px;color:var(--muted)}
+.stats-row b{display:block;font-size:19px;color:#fff;font-variant-numeric:tabular-nums}
+.legend{
+  display:flex;gap:8px;justify-content:center;flex-wrap:wrap;max-width:340px;
+  font-size:11.5px;color:#c2d2f2;
+  background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.1);
+  border-radius:12px;padding:7px 10px;
+}
+.legend span{white-space:nowrap}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div class="hud-top">
+    <div class="pill gold"><small>Điểm</small><b id="scVal">0</b></div>
+    <div class="pill" id="midPill"><small id="midLbl">Lượt</small><b id="midVal">25</b></div>
+    <div class="pill"><small id="lvLbl">Màn 1</small><b id="hiVal">0</b></div>
+    <button class="hud-btn" id="pauseBtn" aria-label="Tạm dừng">☰</button>
+  </div>
+  <div class="sub-row">
+    <div class="prog-wrap"><div class="prog-fill" id="progFill"></div></div>
+    <div class="goals" id="goalsEl"></div>
+  </div>
+  <div id="comboTag"></div>
+</div>
+
+<div id="botBar">
+  <button class="act-btn" id="hintBtn">💡 Gợi ý</button>
+  <button class="act-btn" id="shufBtn">🔀 Xáo bài</button>
+  <button class="act-btn" id="achBtn">🏅 Thành tựu</button>
+</div>
+
+<div id="ui"></div>
+
+<script src="fx.js"></script>
+<script src="online.js"></script>
+<script>
+(() => {
+"use strict";
+
+const $ = id => document.getElementById(id);
+const cv = $("c"), g = cv.getContext("2d");
+const ui = $("ui"), scVal = $("scVal"), midPill = $("midPill"), midLbl = $("midLbl"), midVal = $("midVal");
+const lvLbl = $("lvLbl"), hiVal = $("hiVal"), progFill = $("progFill"), goalsEl = $("goalsEl"), comboTag = $("comboTag");
+const OL = window.ChoOnline;
+
+const MODES = [
+  { id: "adv", n: "Phiêu Lưu", d: "Vượt màn & mục tiêu" },
+  { id: "time", n: "Đua Giờ 90s", d: "Ghi điểm thần tốc" },
+  { id: "zen", n: "Vô Tận", d: "Thư giãn không giới hạn" }
+];
+
+const GEMS = [
+  { id: 0, name: "Kim Cương Xanh", shape: "diamond", light: "#a8ffff", mid: "#28d2ff", dark: "#0058c4", rim: "#e0ffff", glow: "rgba(56,232,255,1)" },
+  { id: 1, name: "Hồng Ngọc", shape: "ruby", light: "#ffb0c8", mid: "#f0225c", dark: "#7a0028", rim: "#ffd9e5", glow: "rgba(255,70,125,1)" },
+  { id: 2, name: "Lục Bảo", shape: "emerald", light: "#b6ffd0", mid: "#0dd96e", dark: "#005c30", rim: "#e3ffed", glow: "rgba(40,245,130,1)" },
+  { id: 3, name: "Hoàng Ngọc", shape: "topaz", light: "#fff8a8", mid: "#ffbe12", dark: "#9c5200", rim: "#fffbe0", glow: "rgba(255,210,48,1)" },
+  { id: 4, name: "Thạch Anh Tím", shape: "amethyst", light: "#ecc4ff", mid: "#a638ff", dark: "#47088f", rim: "#f5e3ff", glow: "rgba(186,92,255,1)" },
+  { id: 5, name: "Hổ Phách", shape: "amber", light: "#ffd59c", mid: "#ff7a14", dark: "#942800", rim: "#ffebd1", glow: "rgba(255,136,42,1)" }
+];
+
+Fx.init({
+  pkg: "vn.chopp.kimcuong",
+  accent: "#4df0ff",
+  music: { bpm: 108, root: 60, scale: [0, 2, 4, 7, 9, 12], wave: "triangle" },
+  ach: [
+    { id: "first", icon: "💎", name: "Viên Ngọc Đầu Tiên", desc: "Ghép thành công bộ 3 kim cương đầu tiên" },
+    { id: "stripe", icon: "⚡", name: "Tia Sáng Cắt Ngang", desc: "Tạo Ngọc Sọc bằng cách ghép 4 viên thẳng hàng" },
+    { id: "bomb", icon: "💥", name: "Vụ Nổ Pha Lê", desc: "Tạo Ngọc Bom từ chuỗi chữ L hoặc chữ T" },
+    { id: "rainbow", icon: "🌈", name: "Tinh Thể Cầu Vồng", desc: "Tạo Ngọc Cầu Vồng bằng cách ghép 5 thẳng hàng" },
+    { id: "mega", icon: "✨", name: "Hợp Thể Huyền Bí", desc: "Hoán đổi 2 viên ngọc đặc biệt với nhau" },
+    { id: "combo4", icon: "🔥", name: "Thác Ngọc Liên Hoàn", desc: "Đạt chuỗi thác đổ Combo ×4 trở lên" },
+    { id: "lv3", icon: "👑", name: "Thợ Săn Kho Báu", desc: "Vượt qua Màn 3 ở chế độ Phiêu Lưu" },
+    { id: "blitz5k", icon: "⏱️", name: "Bàn Tay Thần Tốc", desc: "Đạt 5.000 điểm ở chế độ Đua Giờ 90s" },
+    { id: "s15k", icon: "🏆", name: "Bậc Thầy Kim Cương", desc: "Đạt 15.000 điểm trong một ván" },
+    { id: "gems500", icon: "🌌", name: "Kho Báu Vô Tận", desc: "Tổng cộng phá vỡ 500 viên ngọc" }
+  ]
+});
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("kimcuong-" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("kimcuong-" + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+let mode = store.get("mode", "adv");
+if (!MODES.some(m => m.id === mode)) mode = "adv";
+const bestOf = m => +store.get("best-" + m, 0) || 0;
+const setBest = (m, v) => { if (v > bestOf(m)) store.set("best-" + m, v); };
+
+const N = 8;
+let W = 360, H = 780, DPR = 1, cell = 40, bx = 20, by = 140, boardSize = 320;
+let stars = [];
+
+function fit() {
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const topSpace = 114;
+  const botSpace = 68;
+  const availW = W - 18;
+  const availH = Math.max(220, H - topSpace - botSpace);
+  cell = Math.floor(Math.min(availW, availH, 480) / N);
+  boardSize = cell * N;
+  bx = Math.round((W - boardSize) / 2);
+  by = Math.round(topSpace + (availH - boardSize) / 2);
+  if (!stars.length) {
+    for (let i = 0; i < 46; i++) {
+      stars.push({
+        x: Math.random(), y: Math.random(),
+        r: 0.7 + Math.random() * 1.9,
+        sp: 0.5 + Math.random() * 1.6,
+        ph: Math.random() * 6.283,
+        hue: [190, 280, 48, 330][i % 4]
+      });
+    }
+  }
+}
+window.addEventListener("resize", fit);
+fit();
+
+/* ---------------- Board & Gem Data ---------------- */
+let grid = [];        // grid[r][c] = { color, sp: null|'h'|'v'|'b'|'r', x, y, vx, vy, sc, alpha, rot, id }
+let uid = 1;
+let state = "menu";   // menu | idle | swap | swapback | anim | fall | over | paused
+let playing = false;
+let score = 0, dispScore = 0, level = 1, moves = 25, timeLeft = 90, maxTime = 90;
+let targetScore = 2000, goals = []; // [{color, need, got}]
+let combo = 0, maxCombo = 0, clearedRun = 0;
+let sel = null, dragStart = null, cursor = { r: 3, c: 3 };
+let swapInfo = null;  // {a:{r,c}, b:{r,c}, t, dur, back}
+let idleTimer = 0, hintPair = null, hintPulse = 0;
+let shufCooldown = 0;
+let T = 0, shake = 0, boardGlow = 0, lastBeep = -1;
+let banner = null;
+
+// Visual effects pools
+let particles = [], beams = [], rings = [], bolts = [], floats = [];
+
+const cx = c => bx + c * cell + cell / 2;
+const cy = r => by + r * cell + cell / 2;
+
+function makeGem(color, r, c, sp = null, spawnY = null) {
+  return {
+    id: uid++,
+    color,
+    sp,
+    x: cx(c),
+    y: spawnY != null ? spawnY : cy(r),
+    vy: 0,
+    sc: 1,
+    alpha: 1,
+    shimmer: Math.random() * 6,
+    bounce: 0
+  };
+}
+
+function setupLevel(lv) {
+  level = lv;
+  if (mode === "adv") {
+    targetScore = Math.round(1800 + (lv - 1) * 1450 + (lv - 1) * (lv - 1) * 240);
+    moves = Math.max(18, 25 - Math.floor((lv - 1) / 3));
+    const c1 = (lv * 2 - 2) % GEMS.length;
+    const c2 = (c1 + 2 + (lv % 3)) % GEMS.length;
+    const need1 = 10 + lv * 3;
+    const need2 = 8 + lv * 3;
+    goals = [{ color: c1, need: need1, got: 0 }, { color: c2, need: need2, got: 0 }];
+    if (lv >= 4) {
+      const c3 = (c2 + 1) % GEMS.length;
+      if (c3 !== c1) goals.push({ color: c3, need: 6 + lv * 2, got: 0 });
+    }
+  } else if (mode === "time") {
+    timeLeft = 90; maxTime = 90; goals = []; targetScore = 0;
+  } else {
+    goals = []; targetScore = 0;
+  }
+}
+
+function buildBoard() {
+  grid = Array.from({ length: N }, () => Array(N).fill(null));
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      let col, tries = 0;
+      do {
+        col = Math.floor(Math.random() * GEMS.length);
+        tries++;
+      } while (
+        tries < 30 && (
+          (c >= 2 && grid[r][c - 1].color === col && grid[r][c - 2].color === col) ||
+          (r >= 2 && grid[r - 1][c].color === col && grid[r - 2][c].color === col)
+        )
+      );
+      grid[r][c] = makeGem(col, r, c, null, cy(r) - cell * (2.5 + (N - r) * 0.25));
+    }
+  }
+  if (!findAnyMove()) shuffleColors(false);
+  idleTimer = 0; hintPair = null;
+}
+
+function findMatchesOn(gArr) {
+  const horiz = [], vert = [];
+  for (let r = 0; r < N; r++) {
+    let c = 0;
+    while (c < N) {
+      const g0 = gArr[r][c];
+      if (!g0 || g0.sp === "r") { c++; continue; }
+      let e = c + 1;
+      while (e < N && gArr[r][e] && gArr[r][e].sp !== "r" && gArr[r][e].color === g0.color) e++;
+      if (e - c >= 3) horiz.push({ r, c1: c, c2: e - 1, color: g0.color, cells: Array.from({ length: e - c }, (_, k) => ({ r, c: c + k })) });
+      c = e;
+    }
+  }
+  for (let c = 0; c < N; c++) {
+    let r = 0;
+    while (r < N) {
+      const g0 = gArr[r][c];
+      if (!g0 || g0.sp === "r") { r++; continue; }
+      let e = r + 1;
+      while (e < N && gArr[e][c] && gArr[e][c].sp !== "r" && gArr[e][c].color === g0.color) e++;
+      if (e - r >= 3) vert.push({ c, r1: r, r2: e - 1, color: g0.color, cells: Array.from({ length: e - r }, (_, k) => ({ r: r + k, c })) });
+      r = e;
+    }
+  }
+  return { horiz, vert };
+}
+
+function findAnyMove() {
+  const dirs = [[0, 1], [1, 0]];
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      const a = grid[r][c];
+      if (!a) continue;
+      for (const [dr, dc] of dirs) {
+        const nr = r + dr, nc = c + dc;
+        if (nr >= N || nc >= N) continue;
+        const b = grid[nr][nc];
+        if (!b) continue;
+        if (a.sp === "r" || b.sp === "r" || (a.sp && b.sp)) return [{ r, c }, { r: nr, c: nc }];
+        grid[r][c] = b; grid[nr][nc] = a;
+        const m = findMatchesOn(grid);
+        grid[r][c] = a; grid[nr][nc] = b;
+        if (m.horiz.length || m.vert.length) return [{ r, c }, { r: nr, c: nc }];
+      }
+    }
+  }
+  return null;
+}
+
+function shuffleColors(withToast = true) {
+  let ok = false;
+  for (let attempt = 0; attempt < 40; attempt++) {
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        if (!grid[r][c] || grid[r][c].sp) continue;
+        let col, tries = 0;
+        do {
+          col = Math.floor(Math.random() * GEMS.length);
+          tries++;
+        } while (
+          tries < 25 && (
+            (c >= 2 && grid[r][c - 1] && grid[r][c - 2] && grid[r][c - 1].color === col && grid[r][c - 2].color === col) ||
+            (r >= 2 && grid[r - 1][c] && grid[r - 2][c] && grid[r - 1][c].color === col && grid[r - 2][c].color === col)
+          )
+        );
+        grid[r][c].color = col;
+        grid[r][c].bounce = 1;
+      }
+    }
+    const m = findMatchesOn(grid);
+    if (!m.horiz.length && !m.vert.length && findAnyMove()) { ok = true; break; }
+  }
+  if (!ok && !findAnyMove()) {
+    const col = 0;
+    grid[0][0].color = col; grid[0][1].color = col; grid[1][2].color = col;
+  }
+  if (withToast) {
+    Fx.sfx("zap");
+    Fx.toast("Đã xáo trộn bàn ngọc!", "🔀");
+    boardGlow = 1;
+  }
+  idleTimer = 0; hintPair = null;
+}
+
+/* ---------------- Visual Effects ---------------- */
+function spawnShards(x, y, color, count = 12, speed = 1) {
+  const gm = GEMS[color] || GEMS[0];
+  for (let i = 0; i < count; i++) {
+    if (particles.length > 360) break;
+    const a = Math.random() * 6.283;
+    const sp = (55 + Math.random() * 175) * speed;
+    particles.push({
+      x, y,
+      vx: Math.cos(a) * sp,
+      vy: Math.sin(a) * sp - 35,
+      sz: 3 + Math.random() * 4.5,
+      rot: Math.random() * 6.283,
+      vrot: (Math.random() - 0.5) * 12,
+      col: i % 3 === 0 ? gm.light : gm.mid,
+      life: 0.45 + Math.random() * 0.35,
+      maxLife: 0.8
+    });
+  }
+}
+
+function addFloat(x, y, text, col = "#ffd85c", size = 18) {
+  floats.push({ x, y, text, col, size, life: 1.0, maxLife: 1.0 });
+}
+
+function addBeam(r, c, dir, col) {
+  beams.push({
+    x1: dir === "h" ? bx : cx(c),
+    y1: dir === "h" ? cy(r) : by,
+    x2: dir === "h" ? bx + boardSize : cx(c),
+    y2: dir === "h" ? cy(r) : by + boardSize,
+    col, life: 0.42, maxLife: 0.42
+  });
+}
+
+function addRing(x, y, maxR, col) {
+  rings.push({ x, y, r: cell * 0.25, maxR, col, life: 0.45, maxLife: 0.45 });
+}
+
+function addBolt(x1, y1, x2, y2, col) {
+  const pts = [{ x: x1, y: y1 }];
+  const segs = 6;
+  for (let i = 1; i < segs; i++) {
+    const t = i / segs;
+    pts.push({
+      x: x1 + (x2 - x1) * t + (Math.random() - 0.5) * 26,
+      y: y1 + (y2 - y1) * t + (Math.random() - 0.5) * 26
+    });
+  }
+  pts.push({ x: x2, y: y2 });
+  bolts.push({ pts, col, life: 0.42, maxLife: 0.42 });
+}
+
+/* ---------------- Match & Special Resolution ---------------- */
+function awardPoints(pts, x, y, label) {
+  score += pts;
+  if (mode === "time" && score >= 5000) Fx.unlock("blitz5k");
+  if (score >= 15000) Fx.unlock("s15k");
+  if (x != null) addFloat(x, y, label || ("+" + pts), combo >= 3 ? "#ff8ef0" : "#ffd85c", combo >= 3 ? 21 : 17);
+  updateHud();
+}
+
+function countGemGoal(color) {
+  for (const gl of goals) {
+    if (gl.color === color && gl.got < gl.need) gl.got++;
+  }
+}
+
+function triggerCellDestruction(toClearSet, originMap) {
+  // BFS cascade for specials caught inside explosions/lasers
+  const queue = [...toClearSet];
+  const processedSpecial = new Set();
+
+  while (queue.length) {
+    const key = queue.shift();
+    if (processedSpecial.has(key)) continue;
+    const [r, c] = key.split(",").map(Number);
+    const gm = grid[r][c];
+    if (!gm) continue;
+    if (gm.sp) {
+      processedSpecial.add(key);
+      const gcol = gm.sp === "r" ? "#ffffff" : GEMS[gm.color].mid;
+      if (gm.sp === "h") {
+        addBeam(r, c, "h", gcol);
+        Fx.sfx("zap"); shake = Math.max(shake, 0.35);
+        for (let cc = 0; cc < N; cc++) {
+          const k2 = r + "," + cc;
+          if (!toClearSet.has(k2)) { toClearSet.add(k2); queue.push(k2); }
+        }
+      } else if (gm.sp === "v") {
+        addBeam(r, c, "v", gcol);
+        Fx.sfx("zap"); shake = Math.max(shake, 0.35);
+        for (let rr = 0; rr < N; rr++) {
+          const k2 = rr + "," + c;
+          if (!toClearSet.has(k2)) { toClearSet.add(k2); queue.push(k2); }
+        }
+      } else if (gm.sp === "b") {
+        addRing(cx(c), cy(r), cell * 2.1, gcol);
+        Fx.sfx("boom"); Fx.vib(35); shake = Math.max(shake, 0.55);
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+          const rr = r + dr, cc = c + dc;
+          if (rr >= 0 && rr < N && cc >= 0 && cc < N) {
+            const k2 = rr + "," + cc;
+            if (!toClearSet.has(k2)) { toClearSet.add(k2); queue.push(k2); }
+          }
+        }
+      } else if (gm.sp === "r") {
+        const pickCol = Math.floor(Math.random() * GEMS.length);
+        Fx.sfx("power"); shake = Math.max(shake, 0.5);
+        for (let rr = 0; rr < N; rr++) for (let cc = 0; cc < N; cc++) {
+          if (grid[rr][cc] && grid[rr][cc].color === pickCol) {
+            addBolt(cx(c), cy(r), cx(cc), cy(rr), GEMS[pickCol].light);
+            const k2 = rr + "," + cc;
+            if (!toClearSet.has(k2)) { toClearSet.add(k2); queue.push(k2); }
+          }
+        }
+      }
+    }
+  }
+
+  let clearedCount = 0;
+  let sumX = 0, sumY = 0;
+  for (const key of toClearSet) {
+    if (originMap && originMap.has(key)) continue; // replaced by new special gem
+    const [r, c] = key.split(",").map(Number);
+    const gm = grid[r][c];
+    if (!gm) continue;
+    spawnShards(cx(c), cy(r), gm.color, gm.sp ? 18 : 9, gm.sp ? 1.3 : 1);
+    countGemGoal(gm.color);
+    grid[r][c] = null;
+    clearedCount++;
+    sumX += cx(c); sumY += cy(r);
+  }
+
+  if (originMap) {
+    for (const [key, spec] of originMap.entries()) {
+      const [r, c] = key.split(",").map(Number);
+      grid[r][c] = makeGem(spec.color, r, c, spec.sp);
+      grid[r][c].bounce = 1.25;
+      addRing(cx(c), cy(r), cell * 1.15, "#ffffff");
+      spawnShards(cx(c), cy(r), spec.color, 14, 1.1);
+      if (spec.sp === "h" || spec.sp === "v") Fx.unlock("stripe");
+      if (spec.sp === "b") Fx.unlock("bomb");
+      if (spec.sp === "r") Fx.unlock("rainbow");
+    }
+  }
+
+  if (clearedCount > 0) {
+    clearedRun += clearedCount;
+    const tot = Fx.add("gems", clearedCount);
+    Fx.unlock("first");
+    if (tot >= 500) Fx.unlock("gems500");
+    const mult = 1 + (combo - 1) * 0.45;
+    const pts = Math.round(clearedCount * 50 * mult);
+    awardPoints(pts, sumX / clearedCount, sumY / clearedCount);
+    if (mode === "time" && (combo >= 3 || clearedCount >= 6)) {
+      timeLeft = Math.min(maxTime, timeLeft + 1.5);
+      addFloat(sumX / clearedCount, sumY / clearedCount - 22, "+1.5s", "#5eff9d", 15);
+    }
+  }
+}
+
+function handleSpecialSwap(a, b) {
+  const ga = grid[a.r][a.c], gb = grid[b.r][b.c];
+  const toClear = new Set();
+  combo++; maxCombo = Math.max(maxCombo, combo);
+  showCombo();
+
+  // Rainbow + Rainbow = Clear entire board!
+  if (ga.sp === "r" && gb.sp === "r") {
+    Fx.unlock("mega"); Fx.sfx("power"); Fx.sfx("boom"); Fx.vib(80); shake = 0.9; boardGlow = 1;
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) toClear.add(r + "," + c);
+    addRing(bx + boardSize / 2, by + boardSize / 2, boardSize * 0.72, "#ffffff");
+    addFloat(bx + boardSize / 2, by + boardSize / 2, "SIÊU BÃO CẦU VỒNG!", "#ffffff", 24);
+    triggerCellDestruction(toClear, null);
+    startFall();
+    return true;
+  }
+
+  // Rainbow + Normal or Special
+  if (ga.sp === "r" || gb.sp === "r") {
+    const rPos = ga.sp === "r" ? a : b;
+    const oPos = ga.sp === "r" ? b : a;
+    const other = grid[oPos.r][oPos.c];
+    const targetCol = other.color;
+    const promoteSp = other.sp && other.sp !== "r" ? other.sp : null;
+    if (promoteSp) Fx.unlock("mega");
+    Fx.sfx("power"); Fx.vib(40); shake = 0.65; boardGlow = 0.8;
+    grid[rPos.r][rPos.c] = null;
+    spawnShards(cx(rPos.c), cy(rPos.r), targetCol, 22, 1.4);
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      if (grid[r][c] && grid[r][c].color === targetCol) {
+        if (promoteSp) grid[r][c].sp = promoteSp === "b" ? "b" : (Math.random() < 0.5 ? "h" : "v");
+        addBolt(cx(rPos.c), cy(rPos.r), cx(c), cy(r), GEMS[targetCol].light);
+        toClear.add(r + "," + c);
+      }
+    }
+    triggerCellDestruction(toClear, null);
+    startFall();
+    return true;
+  }
+
+  // Two non-rainbow specials swapped together
+  if (ga.sp && gb.sp) {
+    Fx.unlock("mega"); Fx.sfx("boom"); Fx.sfx("zap"); Fx.vib(55); shake = 0.75;
+    const isStripe = s => s === "h" || s === "v";
+    if (isStripe(ga.sp) && isStripe(gb.sp)) {
+      addBeam(b.r, b.c, "h", "#ffffff");
+      addBeam(b.r, b.c, "v", "#ffffff");
+      for (let i = 0; i < N; i++) { toClear.add(b.r + "," + i); toClear.add(i + "," + b.c); }
+    } else if (ga.sp === "b" && gb.sp === "b") {
+      addRing(cx(b.c), cy(b.r), cell * 3.1, "#ffd85c");
+      for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+        const rr = b.r + dr, cc = b.c + dc;
+        if (rr >= 0 && rr < N && cc >= 0 && cc < N) toClear.add(rr + "," + cc);
+      }
+    } else {
+      // Stripe + Bomb: 3 rows + 3 cols mega cross!
+      for (let d = -1; d <= 1; d++) {
+        const rr = b.r + d, cc = b.c + d;
+        if (rr >= 0 && rr < N) { addBeam(rr, b.c, "h", "#ffd85c"); for (let i = 0; i < N; i++) toClear.add(rr + "," + i); }
+        if (cc >= 0 && cc < N) { addBeam(b.r, cc, "v", "#4df0ff"); for (let i = 0; i < N; i++) toClear.add(i + "," + cc); }
+      }
+    }
+    ga.sp = null; gb.sp = null;
+    toClear.add(a.r + "," + a.c); toClear.add(b.r + "," + b.c);
+    triggerCellDestruction(toClear, null);
+    startFall();
+    return true;
+  }
+  return false;
+}
+
+function resolveMatches(movedCells = []) {
+  const { horiz, vert } = findMatchesOn(grid);
+  if (!horiz.length && !vert.length) return false;
+
+  combo++;
+  maxCombo = Math.max(maxCombo, combo);
+  if (combo >= 4) Fx.unlock("combo4");
+  showCombo();
+
+  // Escalating crystalline pitch notes on cascades!
+  const semis = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
+  const note = 440 * Math.pow(2, semis[Math.min(combo - 1, semis.length - 1)] / 12);
+  Fx.tone(note, 0.14, { type: "triangle", vol: 0.24 });
+  Fx.tone(note * 1.5, 0.22, { type: "sine", vol: 0.16, at: 0.05 });
+  Fx.vib(12);
+
+  const toClear = new Set();
+  const originMap = new Map();
+
+  // Track intersections for L / T Bomb creation
+  const hMap = new Map();
+  horiz.forEach((h, idx) => h.cells.forEach(p => {
+    const k = p.r + "," + p.c;
+    toClear.add(k);
+    hMap.set(k, idx);
+  }));
+  const usedH = new Set(), usedV = new Set();
+
+  vert.forEach((v, vIdx) => {
+    v.cells.forEach(p => toClear.add(p.r + "," + p.c));
+    for (const p of v.cells) {
+      const k = p.r + "," + p.c;
+      if (hMap.has(k)) {
+        const hIdx = hMap.get(k);
+        if (horiz[hIdx].color === v.color) {
+          usedH.add(hIdx); usedV.add(vIdx);
+          // 5 in a straight line beats bomb, otherwise L/T creates Bomb
+          if (horiz[hIdx].cells.length >= 5 || v.cells.length >= 5) {
+            originMap.set(k, { color: v.color, sp: "r" });
+          } else {
+            originMap.set(k, { color: v.color, sp: "b" });
+          }
+          break;
+        }
+      }
+    }
+  });
+
+  function pickAnchor(cells) {
+    for (const m of movedCells) {
+      if (cells.some(p => p.r === m.r && p.c === m.c)) return m;
+    }
+    return cells[Math.floor(cells.length / 2)];
+  }
+
+  horiz.forEach((h, idx) => {
+    if (usedH.has(idx)) return;
+    if (h.cells.length >= 5) {
+      const p = pickAnchor(h.cells);
+      originMap.set(p.r + "," + p.c, { color: h.color, sp: "r" });
+    } else if (h.cells.length === 4) {
+      const p = pickAnchor(h.cells);
+      originMap.set(p.r + "," + p.c, { color: h.color, sp: "h" });
+    }
+  });
+
+  vert.forEach((v, idx) => {
+    if (usedV.has(idx)) return;
+    if (v.cells.length >= 5) {
+      const p = pickAnchor(v.cells);
+      originMap.set(p.r + "," + p.c, { color: v.color, sp: "r" });
+    } else if (v.cells.length === 4) {
+      const p = pickAnchor(v.cells);
+      originMap.set(p.r + "," + p.c, { color: v.color, sp: "v" });
+    }
+  });
+
+  triggerCellDestruction(toClear, originMap);
+  startFall();
+  return true;
+}
+
+function startFall() {
+  for (let c = 0; c < N; c++) {
+    let writeR = N - 1;
+    for (let r = N - 1; r >= 0; r--) {
+      if (grid[r][c]) {
+        if (writeR !== r) {
+          grid[writeR][c] = grid[r][c];
+          grid[r][c] = null;
+        }
+        writeR--;
+      }
+    }
+    let spawnIdx = 1;
+    for (let r = writeR; r >= 0; r--) {
+      const col = Math.floor(Math.random() * GEMS.length);
+      grid[r][c] = makeGem(col, r, c, null, by - spawnIdx * cell * 0.95);
+      spawnIdx++;
+    }
+  }
+  state = "fall";
+}
+
+function showCombo() {
+  if (combo >= 2) {
+    const words = ["", "", "TUYỆT VỜI!", "XUẤT SẮC!", "SIÊU ĐỈNH!", "HUYỀN THOẠI!", "THẦN THÁNH!"];
+    comboTag.textContent = `COMBO ×${combo} · ${words[Math.min(combo, words.length - 1)]}`;
+    comboTag.classList.add("pop");
+    setTimeout(() => comboTag.classList.remove("pop"), 180);
+  }
+}
+
+function trySwap(a, b) {
+  if (state !== "idle" || !playing) return;
+  if (Math.abs(a.r - b.r) + Math.abs(a.c - b.c) !== 1) return;
+  sel = null; hintPair = null; idleTimer = 0;
+  Fx.sfx("flip");
+  swapInfo = { a, b, t: 0, dur: 0.15, back: false };
+  state = "swap";
+}
+
+function completeSwap() {
+  const { a, b } = swapInfo;
+  const ga = grid[a.r][a.c], gb = grid[b.r][b.c];
+  grid[a.r][a.c] = gb; grid[b.r][b.c] = ga;
+  gb.x = cx(a.c); gb.y = cy(a.r);
+  ga.x = cx(b.c); ga.y = cy(b.r);
+
+  const isSpecialCombo = (ga.sp === "r" || gb.sp === "r" || (ga.sp && gb.sp));
+  const m = findMatchesOn(grid);
+  if (isSpecialCombo || m.horiz.length || m.vert.length) {
+    combo = 0;
+    if (mode === "adv") moves = Math.max(0, moves - 1);
+    updateHud();
+    if (isSpecialCombo) {
+      handleSpecialSwap(a, b);
+    } else {
+      resolveMatches([a, b]);
+    }
+  } else {
+    // Invalid move: bounce back!
+    grid[a.r][a.c] = ga; grid[b.r][b.c] = gb;
+    Fx.sfx("miss"); Fx.vib(18);
+    swapInfo = { a, b, t: 0, dur: 0.16, back: true };
+    state = "swapback";
+  }
+}
+
+function checkAfterSettle() {
+  if (resolveMatches([])) return;
+
+  // Check Adventure level completion or out of moves
+  if (mode === "adv") {
+    const goalsMet = goals.every(gl => gl.got >= gl.need);
+    if (score >= targetScore && goalsMet) {
+      const moveBonus = moves * 150;
+      score += moveBonus;
+      if (level >= 3) Fx.unlock("lv3");
+      if (score >= 15000) Fx.unlock("s15k");
+      Fx.sfx("level"); Fx.vib([20, 40, 20]);
+      setBest(mode, score);
+      banner = { title: `QUA MÀN ${level}!`, sub: moveBonus ? `Thưởng ${moves} lượt dư: +${moveBonus.toLocaleString("vi-VN")}` : "Tuyệt đỉnh!", life: 2.1, maxLife: 2.1 };
+      for (let i = 0; i < 6; i++) spawnShards(bx + Math.random() * boardSize, by + Math.random() * boardSize, i % GEMS.length, 14, 1.3);
+      setupLevel(level + 1);
+      buildBoard();
+      updateHud();
+      state = "fall";
+      return;
+    }
+    if (moves <= 0) {
+      endGame("HẾT LƯỢT!");
+      return;
+    }
+  }
+
+  if (!findAnyMove()) {
+    shuffleColors(true);
+  }
+  combo = 0;
+  setTimeout(() => { if (combo === 0) comboTag.textContent = ""; }, 700);
+  state = "idle";
+  updateHud();
+}
+
+/* ---------------- HUD & Screens ---------------- */
+function updateHud() {
+  scVal.textContent = Math.floor(dispScore).toLocaleString("vi-VN");
+  const curBest = Math.max(bestOf(mode), score);
+  hiVal.textContent = curBest.toLocaleString("vi-VN");
+  if (mode === "adv") {
+    midLbl.textContent = "Lượt";
+    midVal.textContent = moves;
+    midPill.classList.toggle("warn", moves <= 5);
+    lvLbl.textContent = `Màn ${level} · Kỷ lục`;
+    const pScore = Math.min(1, score / Math.max(1, targetScore));
+    const gSum = goals.reduce((a, gl) => a + Math.min(1, gl.got / gl.need), 0) / Math.max(1, goals.length);
+    progFill.style.width = Math.round(((pScore + gSum) / 2) * 100) + "%";
+    goalsEl.innerHTML =
+      `<span class="gchip${score >= targetScore ? " done" : ""}">🎯 ${Math.min(score, targetScore).toLocaleString("vi-VN")}/${targetScore.toLocaleString("vi-VN")}</span>` +
+      goals.map(gl => {
+        const gm = GEMS[gl.color];
+        const done = gl.got >= gl.need;
+        return `<span class="gchip${done ? " done" : ""}"><i class="gdot" style="background:${gm.mid};box-shadow:0 0 6px ${gm.mid}"></i>${Math.min(gl.got, gl.need)}/${gl.need}</span>`;
+      }).join("");
+  } else if (mode === "time") {
+    midLbl.textContent = "Thời gian";
+    const s = Math.ceil(Math.max(0, timeLeft));
+    midVal.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    midPill.classList.toggle("warn", timeLeft <= 15);
+    lvLbl.textContent = "Đua Giờ · Kỷ lục";
+    progFill.style.width = Math.max(0, Math.min(100, (timeLeft / maxTime) * 100)) + "%";
+    goalsEl.innerHTML = `<span class="gchip">⚡ Combo ≥3 +1.5s</span>`;
+  } else {
+    midLbl.textContent = "Vô Tận";
+    midVal.textContent = "∞";
+    midPill.classList.remove("warn");
+    lvLbl.textContent = "Kỷ lục";
+    progFill.style.width = "100%";
+    goalsEl.innerHTML = `<span class="gchip">💎 Đã phá ${clearedRun}</span>`;
+  }
+}
+
+function gemLogoSVG() {
+  return `<svg class="logo-gem" viewBox="0 0 64 64" fill="none">
+    <polygon points="32,4 58,24 32,60 6,24" fill="url(#lg1)" stroke="#d8ffff" stroke-width="2"/>
+    <polygon points="32,4 45,24 19,24" fill="#c6ffff" opacity=".9"/>
+    <polygon points="19,24 45,24 32,60" fill="#0094ff" opacity=".75"/>
+    <polygon points="6,24 19,24 32,60" fill="#004eb8" opacity=".85"/>
+    <polygon points="58,24 45,24 32,60" fill="#18c8ff" opacity=".85"/>
+    <defs><linearGradient id="lg1" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9cffff"/><stop offset=".5" stop-color="#28c4ff"/><stop offset="1" stop-color="#6030ff"/>
+    </linearGradient></defs>
+  </svg>`;
+}
+
+function showMenu() {
+  playing = false; state = "menu"; Fx.music(false);
+  ui.innerHTML = `
+    ${gemLogoSVG()}
+    <h1>XẾP KIM CƯƠNG<br>HUYỀN BÍ</h1>
+    <p>Vuốt hoặc chạm để hoán đổi ngọc. Ghép 4 tạo <b>Ngọc Sọc</b>, chữ L/T tạo <b>Ngọc Bom</b>, ghép 5 tạo <b>Tinh Thể Cầu Vồng</b>!</p>
+    <div class="lbl">Chế độ chơi</div>
+    <div class="modes">
+      ${MODES.map(m => `<button class="mbtn${m.id === mode ? " sel" : ""}" data-m="${m.id}">${m.n}<small>${m.d}</small><small>🏆 ${bestOf(m.id).toLocaleString("vi-VN")}</small></button>`).join("")}
+    </div>
+    <div class="legend">
+      <span>⚡ Ghép 4: Tia Laser</span>
+      <span>💥 L / T: Bom 3×3</span>
+      <span>🌈 Ghép 5: Quét Màu</span>
+    </div>
+    <button class="go-btn" id="go">Chơi Ngay</button>
+    <div id="ol"></div>
+  `;
+  ui.hidden = false;
+  Fx.bar(ui);
+  if (OL) OL.panel($("ol"));
+  $("go").onclick = () => { Fx.sfx("click"); startGame(); };
+  ui.querySelectorAll("[data-m]").forEach(b => b.onclick = () => {
+    mode = b.dataset.m; store.set("mode", mode); Fx.sfx("click"); showMenu();
+  });
+}
+
+function startGame() {
+  score = 0; dispScore = 0; combo = 0; maxCombo = 0; clearedRun = 0;
+  sel = null; hintPair = null; idleTimer = 0; shufCooldown = 0; lastBeep = -1;
+  particles = []; beams = []; rings = []; bolts = []; floats = []; banner = null;
+  setupLevel(1);
+  buildBoard();
+  playing = true; state = "fall"; ui.hidden = true;
+  comboTag.textContent = "";
+  updateHud();
+  Fx.music(true, mode === "time");
+  Fx.sfx("level");
+}
+
+function showPause() {
+  if (!playing || state === "over") return;
+  const prevState = state;
+  state = "paused"; Fx.music(false); Fx.sfx("click");
+  ui.innerHTML = `
+    <h1>TẠM DỪNG</h1>
+    <div class="big-sc">${score.toLocaleString("vi-VN")}</div>
+    <p>Chế độ: <b>${MODES.find(m => m.id === mode).n}</b>${mode === "adv" ? ` · Màn ${level}` : ""}</p>
+    <button class="go-btn" id="resBtn">Tiếp Tục</button>
+    ${mode === "zen" ? `<button class="sec-btn" id="finBtn">🏆 Kết Thúc & Lưu Điểm</button>` : ""}
+    <button class="sec-btn" id="reBtn">Chơi Lại</button>
+    <button class="sec-btn" id="mnBtn">Về Menu</button>
+  `;
+  ui.hidden = false;
+  Fx.bar(ui);
+  $("resBtn").onclick = () => { Fx.sfx("click"); ui.hidden = true; state = prevState; Fx.music(true, mode === "time" && timeLeft <= 15); };
+  if ($("finBtn")) $("finBtn").onclick = () => { Fx.sfx("click"); endGame("HOÀN THÀNH!"); };
+  $("reBtn").onclick = () => { Fx.sfx("click"); startGame(); };
+  $("mnBtn").onclick = () => { Fx.sfx("click"); showMenu(); };
+}
+
+function endGame(title) {
+  playing = false; state = "over"; Fx.music(false);
+  const oldBest = bestOf(mode);
+  const isRec = score > oldBest;
+  setBest(mode, score);
+  Fx.add("games_played", 1);
+  if (isRec && score > 0) Fx.sfx("win"); else Fx.sfx("lose");
+  ui.innerHTML = `
+    <h1 class="${isRec && score > 0 ? "" : "over"}">${title}</h1>
+    <div class="big-sc">${score.toLocaleString("vi-VN")}</div>
+    <p>${isRec && score > 0 ? "🎉 Kỷ lục mới ở chế độ " + MODES.find(m => m.id === mode).n + "!" : "Kỷ lục: " + Math.max(oldBest, score).toLocaleString("vi-VN")}</p>
+    <div class="stats-row">
+      <span><b>×${Math.max(1, maxCombo)}</b>Combo max</span>
+      <span><b>${clearedRun}</b>Ngọc phá</span>
+      <span><b>${mode === "adv" ? "Màn " + level : Fx.achCount()}</b>${mode === "adv" ? "Đạt tới" : "Thành tựu"}</span>
+    </div>
+    <button class="go-btn" id="go">Chơi Lại</button>
+    <button class="sec-btn" id="mnBtn">Đổi Chế Độ</button>
+    <div id="ol"></div>
+  `;
+  ui.hidden = false;
+  Fx.bar(ui);
+  if (OL) OL.over(score, $("ol"));
+  $("go").onclick = () => { Fx.sfx("click"); startGame(); };
+  $("mnBtn").onclick = () => { Fx.sfx("click"); showMenu(); };
+}
+
+/* ---------------- Controls (Touch + Mouse + Keyboard) ---------------- */
+function cellAt(px, py) {
+  const c = Math.floor((px - bx) / cell);
+  const r = Math.floor((py - by) / cell);
+  if (r < 0 || r >= N || c < 0 || c >= N) return null;
+  return { r, c };
+}
+
+cv.addEventListener("pointerdown", e => {
+  if (!playing || state !== "idle") return;
+  const pos = cellAt(e.clientX, e.clientY);
+  if (!pos) { sel = null; return; }
+  cursor = { r: pos.r, c: pos.c };
+  dragStart = { r: pos.r, c: pos.c, x: e.clientX, y: e.clientY, swapped: false };
+  if (sel) {
+    if (sel.r === pos.r && sel.c === pos.c) {
+      sel = null; Fx.sfx("blip");
+    } else if (Math.abs(sel.r - pos.r) + Math.abs(sel.c - pos.c) === 1) {
+      trySwap(sel, pos);
+      dragStart.swapped = true;
+    } else {
+      sel = pos; Fx.sfx("blip");
+    }
+  } else {
+    sel = pos; Fx.sfx("blip");
+  }
+});
+
+cv.addEventListener("pointermove", e => {
+  if (!dragStart || dragStart.swapped || state !== "idle" || !playing) return;
+  const dx = e.clientX - dragStart.x;
+  const dy = e.clientY - dragStart.y;
+  const thresh = cell * 0.3;
+  if (Math.hypot(dx, dy) >= thresh) {
+    let dr = 0, dc = 0;
+    if (Math.abs(dx) > Math.abs(dy)) dc = dx > 0 ? 1 : -1;
+    else dr = dy > 0 ? 1 : -1;
+    const nr = dragStart.r + dr, nc = dragStart.c + dc;
+    if (nr >= 0 && nr < N && nc >= 0 && nc < N) {
+      dragStart.swapped = true;
+      trySwap({ r: dragStart.r, c: dragStart.c }, { r: nr, c: nc });
+    }
+  }
+});
+
+window.addEventListener("pointerup", () => { dragStart = null; });
+window.addEventListener("pointercancel", () => { dragStart = null; });
+
+window.addEventListener("keydown", e => {
+  if (e.key === "Escape" || e.key === "p" || e.key === "P") {
+    if (playing && state !== "paused") showPause();
+    return;
+  }
+  if (!playing || state !== "idle") return;
+  const map = { ArrowUp: [-1, 0], w: [-1, 0], ArrowDown: [1, 0], s: [1, 0], ArrowLeft: [0, -1], a: [0, -1], ArrowRight: [0, 1], d: [0, 1] };
+  if (map[e.key]) {
+    e.preventDefault();
+    const [dr, dc] = map[e.key];
+    if (sel) {
+      const nr = sel.r + dr, nc = sel.c + dc;
+      if (nr >= 0 && nr < N && nc >= 0 && nc < N) trySwap(sel, { r: nr, c: nc });
+    } else {
+      cursor.r = (cursor.r + dr + N) % N;
+      cursor.c = (cursor.c + dc + N) % N;
+    }
+  } else if (e.key === " " || e.key === "Enter") {
+    e.preventDefault();
+    sel = sel ? null : { r: cursor.r, c: cursor.c };
+    Fx.sfx("blip");
+  } else if (e.key === "h" || e.key === "H") {
+    triggerHint();
+  }
+});
+
+function triggerHint() {
+  if (!playing || state !== "idle") return;
+  hintPair = findAnyMove();
+  if (hintPair) {
+    Fx.sfx("blip");
+    hintPulse = 0;
+  } else {
+    shuffleColors(true);
+  }
+}
+
+$("pauseBtn").onclick = showPause;
+$("hintBtn").onclick = triggerHint;
+$("shufBtn").onclick = () => {
+  if (!playing || state !== "idle" || shufCooldown > 0) return;
+  shufCooldown = 8;
+  shuffleColors(true);
+};
+$("achBtn").onclick = () => { Fx.sfx("click"); Fx.achList(); };
+
+/* ---------------- Gem Facet Renderer ---------------- */
+function poly(pts) {
+  g.beginPath();
+  g.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+  g.closePath();
+}
+
+function drawFacetedGem(x, y, r, colorIdx, sp, time, shimmerPhase) {
+  g.save();
+  g.translate(x, y);
+
+  if (sp === "r") {
+    // Prismatic Rainbow Crystal
+    const rot = time * 1.4;
+    const gr = g.createRadialGradient(0, 0, r * 0.1, 0, 0, r * 1.1);
+    gr.addColorStop(0, "#ffffff");
+    gr.addColorStop(0.45, `hsl(${(time * 120) % 360} 100% 65%)`);
+    gr.addColorStop(0.85, `hsl(${(time * 120 + 140) % 360} 100% 52%)`);
+    gr.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = gr;
+    g.beginPath(); g.arc(0, 0, r * 1.05, 0, 6.283); g.fill();
+
+    g.rotate(rot);
+    for (let i = 0; i < 8; i++) {
+      const a1 = (i / 8) * 6.283, a2 = ((i + 1) / 8) * 6.283;
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.lineTo(Math.cos(a1) * r * 0.9, Math.sin(a1) * r * 0.9);
+      g.lineTo(Math.cos(a2) * r * 0.9, Math.sin(a2) * r * 0.9);
+      g.closePath();
+      g.fillStyle = `hsl(${(i * 45 + time * 140) % 360} 100% ${i % 2 ? 68 : 54}%)`;
+      g.fill();
+    }
+    // Inner star core
+    g.fillStyle = "#fff";
+    g.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * 6.283;
+      const rad = i % 2 === 0 ? r * 0.48 : r * 0.2;
+      if (i === 0) g.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      else g.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+    }
+    g.closePath(); g.fill();
+    g.restore();
+    return;
+  }
+
+  const gm = GEMS[colorIdx];
+  const s = r * 0.88;
+
+  // Soft ground drop shadow
+  g.fillStyle = "rgba(0,0,0,0.34)";
+  g.beginPath(); g.ellipse(0, s * 0.85, s * 0.68, s * 0.22, 0, 0, 6.283); g.fill();
+
+  let outer, inner;
+  if (gm.shape === "diamond") {
+    outer = [[0, -s], [s * 0.92, -s * 0.16], [0, s], [-s * 0.92, -s * 0.16]];
+    inner = [[0, -s * 0.56], [s * 0.48, -s * 0.14], [0, s * 0.48], [-s * 0.48, -s * 0.14]];
+  } else if (gm.shape === "ruby") {
+    outer = [[-s * 0.5, -s * 0.92], [s * 0.5, -s * 0.92], [s * 0.92, -s * 0.35], [s * 0.68, s * 0.72], [0, s * 0.98], [-s * 0.68, s * 0.72], [-s * 0.92, -s * 0.35]];
+    inner = [[-s * 0.3, -s * 0.5], [s * 0.3, -s * 0.5], [s * 0.52, -s * 0.14], [s * 0.34, s * 0.42], [0, s * 0.55], [-s * 0.34, s * 0.42], [-s * 0.52, -s * 0.14]];
+  } else if (gm.shape === "emerald") {
+    const a = s * 0.84, b = s * 0.46;
+    outer = [[-b, -a], [b, -a], [a, -b], [a, b], [b, a], [-b, a], [-a, b], [-a, -b]];
+    const ia = s * 0.48, ib = s * 0.28;
+    inner = [[-ib, -ia], [ib, -ia], [ia, -ib], [ia, ib], [ib, ia], [-ib, ia], [-ia, ib], [-ia, -ib]];
+  } else if (gm.shape === "topaz") {
+    outer = []; inner = [];
+    for (let i = 0; i < 6; i++) {
+      const ang = -Math.PI / 2 + (i * Math.PI) / 3;
+      outer.push([Math.cos(ang) * s * 0.95, Math.sin(ang) * s * 0.95]);
+      inner.push([Math.cos(ang) * s * 0.5, Math.sin(ang) * s * 0.5]);
+    }
+  } else if (gm.shape === "amethyst") {
+    outer = [[0, -s * 1.0], [s * 0.78, -s * 0.3], [s * 0.78, s * 0.36], [0, s * 0.98], [-s * 0.78, s * 0.36], [-s * 0.78, -s * 0.3]];
+    inner = [[0, -s * 0.54], [s * 0.4, -s * 0.16], [s * 0.4, s * 0.22], [0, s * 0.52], [-s * 0.4, s * 0.22], [-s * 0.4, -s * 0.16]];
+  } else {
+    // Amber pentagon-shield cabochon
+    outer = []; inner = [];
+    for (let i = 0; i < 5; i++) {
+      const ang = -Math.PI / 2 + (i * 6.283) / 5;
+      outer.push([Math.cos(ang) * s * 0.96, Math.sin(ang) * s * 0.96]);
+      inner.push([Math.cos(ang) * s * 0.5, Math.sin(ang) * s * 0.5]);
+    }
+  }
+
+  // Base gradient fill
+  const bg = g.createLinearGradient(-s, -s, s, s);
+  bg.addColorStop(0, gm.light);
+  bg.addColorStop(0.42, gm.mid);
+  bg.addColorStop(1, gm.dark);
+  poly(outer);
+  g.fillStyle = bg;
+  g.fill();
+
+  // Individual bevelled facets around perimeter for true 3D crystal shading
+  for (let i = 0; i < outer.length; i++) {
+    const j = (i + 1) % outer.length;
+    const fPts = [outer[i], outer[j], inner[j], inner[i]];
+    poly(fPts);
+    const mx = (outer[i][0] + outer[j][0]) * 0.5;
+    const my = (outer[i][1] + outer[j][1]) * 0.5;
+    const lit = (-mx * 0.6 - my * 0.8) / s;
+    if (lit > 0.2) g.fillStyle = `rgba(255,255,255,${Math.min(0.45, lit * 0.42)})`;
+    else g.fillStyle = `rgba(0,0,18,${Math.min(0.38, -lit * 0.36)})`;
+    g.fill();
+  }
+
+  // Central flat crown table
+  poly(inner);
+  const tg = g.createLinearGradient(-s * 0.4, -s * 0.5, s * 0.4, s * 0.5);
+  tg.addColorStop(0, "rgba(255,255,255,0.68)");
+  tg.addColorStop(0.55, "rgba(255,255,255,0.12)");
+  tg.addColorStop(1, "rgba(0,0,20,0.15)");
+  g.fillStyle = tg;
+  g.fill();
+
+  // Specular sparkle glint on upper-left crown
+  g.fillStyle = "rgba(255,255,255,0.92)";
+  g.beginPath();
+  g.ellipse(-s * 0.24, -s * 0.34, s * 0.19, s * 0.09, -0.55, 0, 6.283);
+  g.fill();
+
+  // Periodic diagonal shimmer sweep clipped to gem silhouette
+  const sweep = ((time * 0.75 + shimmerPhase) % 4.6);
+  if (sweep < 0.75) {
+    g.save();
+    poly(outer); g.clip();
+    const pos = -s * 1.8 + (sweep / 0.75) * s * 3.6;
+    g.fillStyle = "rgba(255,255,255,0.52)";
+    g.beginPath();
+    g.moveTo(pos - s * 0.28, -s * 1.2);
+    g.lineTo(pos + s * 0.12, -s * 1.2);
+    g.lineTo(pos - s * 0.58, s * 1.2);
+    g.lineTo(pos - s * 0.98, s * 1.2);
+    g.closePath(); g.fill();
+    g.restore();
+  }
+
+  // Crisp outer rim
+  poly(outer);
+  g.strokeStyle = gm.rim;
+  g.globalAlpha = 0.65;
+  g.lineWidth = 1.2;
+  g.stroke();
+  g.globalAlpha = 1;
+
+  // Special gem overlays
+  if (sp === "h" || sp === "v") {
+    g.save();
+    if (sp === "v") g.rotate(Math.PI / 2);
+    const pulse = 0.72 + Math.sin(time * 9) * 0.28;
+    g.strokeStyle = `rgba(255,255,255,${pulse})`;
+    g.lineWidth = 2.6;
+    g.beginPath();
+    g.moveTo(-s * 0.82, -s * 0.24); g.lineTo(s * 0.82, -s * 0.24);
+    g.moveTo(-s * 0.82, s * 0.24); g.lineTo(s * 0.82, s * 0.24);
+    g.stroke();
+    // Arrows on both ends
+    g.fillStyle = "#fff";
+    for (const dir of [-1, 1]) {
+      g.beginPath();
+      g.moveTo(dir * s * 1.02, 0);
+      g.lineTo(dir * s * 0.62, -s * 0.28);
+      g.lineTo(dir * s * 0.62, s * 0.28);
+      g.closePath(); g.fill();
+    }
+    g.restore();
+  } else if (sp === "b") {
+    const pulse = 1 + Math.sin(time * 10) * 0.12;
+    g.strokeStyle = "#fff5a8";
+    g.lineWidth = 2.4;
+    g.beginPath(); g.arc(0, 0, s * 0.68 * pulse, 0, 6.283); g.stroke();
+    g.fillStyle = "#ffffff";
+    g.beginPath(); g.arc(0, 0, s * 0.24 * pulse, 0, 6.283); g.fill();
+    // 4-point energy star
+    g.strokeStyle = "#ffd85c";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(-s * 0.9, 0); g.lineTo(s * 0.9, 0);
+    g.moveTo(0, -s * 0.9); g.lineTo(0, s * 0.9);
+    g.stroke();
+  }
+
+  g.restore();
+}
+
+/* ---------------- Main Update & Render Loop ---------------- */
+function step(dt) {
+  T += dt;
+  if (shake > 0) shake = Math.max(0, shake - dt * 2.4);
+  if (boardGlow > 0) boardGlow = Math.max(0, boardGlow - dt * 1.8);
+  if (shufCooldown > 0) {
+    shufCooldown = Math.max(0, shufCooldown - dt);
+    const sb = $("shufBtn");
+    sb.disabled = shufCooldown > 0;
+    sb.textContent = shufCooldown > 0 ? `🔀 Xáo (${Math.ceil(shufCooldown)}s)` : "🔀 Xáo bài";
+  }
+
+  if (dispScore < score) {
+    dispScore = Math.min(score, dispScore + Math.max(25, (score - dispScore) * dt * 10));
+    scVal.textContent = Math.floor(dispScore).toLocaleString("vi-VN");
+  }
+
+  if (playing && state !== "paused" && state !== "over") {
+    if (mode === "time") {
+      timeLeft -= dt;
+      const sec = Math.ceil(Math.max(0, timeLeft));
+      if (timeLeft <= 10 && sec !== lastBeep && sec > 0) {
+        lastBeep = sec; Fx.sfx("blip");
+      }
+      if (timeLeft <= 0) {
+        timeLeft = 0; updateHud(); endGame("HẾT GIỜ!");
+      } else {
+        updateHud();
+      }
+    }
+
+    if (state === "idle") {
+      idleTimer += dt;
+      if (idleTimer >= 5.0 && !hintPair) {
+        hintPair = findAnyMove();
+        hintPulse = 0;
+      }
+      if (hintPair) hintPulse += dt;
+    } else if (state === "swap" || state === "swapback") {
+      swapInfo.t += dt;
+      const p = Math.min(1, swapInfo.t / swapInfo.dur);
+      const ep = Fx.ease.out(p);
+      const { a, b, back } = swapInfo;
+      const ga = grid[a.r][a.c], gb = grid[b.r][b.c];
+      if (ga && gb) {
+        const k = back ? (1 - ep) : ep;
+        ga.x = cx(a.c) + (cx(b.c) - cx(a.c)) * k;
+        ga.y = cy(a.r) + (cy(b.r) - cy(a.r)) * k;
+        gb.x = cx(b.c) + (cx(a.c) - cx(b.c)) * k;
+        gb.y = cy(b.r) + (cy(a.r) - cy(b.r)) * k;
+      }
+      if (p >= 1) {
+        if (state === "swap") completeSwap();
+        else {
+          ga.x = cx(a.c); ga.y = cy(a.r);
+          gb.x = cx(b.c); gb.y = cy(b.r);
+          state = "idle";
+        }
+      }
+    } else if (state === "fall") {
+      let moving = false;
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          const gm = grid[r][c];
+          if (!gm) continue;
+          const tx = cx(c), ty = cy(r);
+          gm.x += (tx - gm.x) * Math.min(1, dt * 18);
+          if (gm.y < ty - 0.5) {
+            gm.vy += 2600 * dt;
+            gm.y += gm.vy * dt;
+            if (gm.y >= ty) {
+              gm.y = ty;
+              gm.vy = 0;
+              gm.bounce = 0.65;
+            } else {
+              moving = true;
+            }
+          } else {
+            gm.y = ty; gm.vy = 0;
+          }
+        }
+      }
+      if (!moving) checkAfterSettle();
+    }
+
+    // Smooth gem bounce decay
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const gm = grid[r] && grid[r][c];
+        if (gm && gm.bounce > 0) gm.bounce = Math.max(0, gm.bounce - dt * 4.5);
+      }
+    }
+  }
+
+  // Update VFX
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.life -= dt;
+    if (p.life <= 0) { particles.splice(i, 1); continue; }
+    p.vy += 380 * dt;
+    p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vrot * dt;
+  }
+  for (let i = beams.length - 1; i >= 0; i--) {
+    beams[i].life -= dt; if (beams[i].life <= 0) beams.splice(i, 1);
+  }
+  for (let i = rings.length - 1; i >= 0; i--) {
+    const r = rings[i]; r.life -= dt;
+    if (r.life <= 0) { rings.splice(i, 1); continue; }
+    r.r += (r.maxR - r.r) * dt * 11;
+  }
+  for (let i = bolts.length - 1; i >= 0; i--) {
+    bolts[i].life -= dt; if (bolts[i].life <= 0) bolts.splice(i, 1);
+  }
+  for (let i = floats.length - 1; i >= 0; i--) {
+    const f = floats[i]; f.life -= dt; f.y -= 42 * dt;
+    if (f.life <= 0) floats.splice(i, 1);
+  }
+  if (banner) { banner.life -= dt; if (banner.life <= 0) banner = null; }
+
+  draw();
+}
+
+function draw() {
+  // Mystical starry cavern backdrop
+  const bg = g.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, "#190d42");
+  bg.addColorStop(0.55, "#0d0a28");
+  bg.addColorStop(1, "#07132c");
+  g.fillStyle = bg;
+  g.fillRect(0, 0, W, H);
+
+  // Subtle nebula glow behind board
+  const neb = g.createRadialGradient(W / 2, by + boardSize / 2, 20, W / 2, by + boardSize / 2, boardSize * 0.82);
+  neb.addColorStop(0, `rgba(90,50,210,${0.26 + boardGlow * 0.22})`);
+  neb.addColorStop(0.6, "rgba(20,90,170,0.12)");
+  neb.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = neb;
+  g.fillRect(0, 0, W, H);
+
+  // Twinkling arcane dust motes
+  for (const s of stars) {
+    const tw = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(T * s.sp + s.ph));
+    g.fillStyle = `hsla(${s.hue} 90% 78% / ${tw * 0.65})`;
+    g.beginPath();
+    g.arc(s.x * W, s.y * H, s.r, 0, 6.283);
+    g.fill();
+  }
+
+  g.save();
+  if (shake > 0) {
+    const mag = shake * 7;
+    g.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+  }
+
+  // Ornate board frame
+  const pad = 7;
+  g.fillStyle = "rgba(8,6,24,0.82)";
+  roundRect(bx - pad, by - pad, boardSize + pad * 2, boardSize + pad * 2, 16);
+  g.fill();
+
+  const frameGr = g.createLinearGradient(bx, by, bx + boardSize, by + boardSize);
+  frameGr.addColorStop(0, "#50f0ff");
+  frameGr.addColorStop(0.5, "#ffd85c");
+  frameGr.addColorStop(1, "#a855ff");
+  g.strokeStyle = frameGr;
+  g.lineWidth = 2.2;
+  roundRect(bx - pad, by - pad, boardSize + pad * 2, boardSize + pad * 2, 16);
+  g.stroke();
+
+  // Checkerboard tiles
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      g.fillStyle = (r + c) % 2 === 0 ? "rgba(255,255,255,0.045)" : "rgba(10,8,30,0.42)";
+      g.fillRect(bx + c * cell + 1, by + r * cell + 1, cell - 2, cell - 2);
+    }
+  }
+
+  // Clip gems cleanly to board during drop
+  g.save();
+  roundRect(bx - 2, by - 2, boardSize + 4, boardSize + 4, 11);
+  g.clip();
+
+  // Hint highlight
+  if (hintPair && state === "idle") {
+    const pulse = 0.5 + 0.5 * Math.sin(hintPulse * 7);
+    for (const p of hintPair) {
+      g.fillStyle = `rgba(255,216,92,${0.12 + pulse * 0.2})`;
+      g.fillRect(bx + p.c * cell + 2, by + p.r * cell + 2, cell - 4, cell - 4);
+      g.strokeStyle = `rgba(255,232,120,${0.55 + pulse * 0.45})`;
+      g.lineWidth = 2.4;
+      roundRect(bx + p.c * cell + 3, by + p.r * cell + 3, cell - 6, cell - 6, 8);
+      g.stroke();
+    }
+  }
+
+  // Draw all gems
+  if (grid.length) {
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const gm = grid[r][c];
+        if (!gm) continue;
+        let sc = 1;
+        if (gm.bounce > 0) sc = 1 + Math.sin(gm.bounce * Math.PI) * 0.16;
+        if (sel && sel.r === r && sel.c === c) sc *= 1.1 + Math.sin(T * 10) * 0.04;
+        let ox = 0, oy = 0;
+        if (hintPair && state === "idle" && hintPair.some(p => p.r === r && p.c === c)) {
+          const wig = Math.sin(hintPulse * 11) * 2.4;
+          ox = wig; sc *= 1.05 + Math.sin(hintPulse * 7) * 0.04;
+        }
+        drawFacetedGem(gm.x + ox, gm.y + oy, cell * 0.47 * sc, gm.color, gm.sp, T, gm.shimmer);
+      }
+    }
+  }
+
+  // Selected cell corner brackets
+  if (sel && state === "idle") {
+    const x = bx + sel.c * cell + 3, y = by + sel.r * cell + 3, w = cell - 6, k = 9;
+    g.strokeStyle = "#ffffff";
+    g.lineWidth = 2.6;
+    g.beginPath();
+    g.moveTo(x, y + k); g.lineTo(x, y); g.lineTo(x + k, y);
+    g.moveTo(x + w - k, y); g.lineTo(x + w, y); g.lineTo(x + w, y + k);
+    g.moveTo(x + w, y + w - k); g.lineTo(x + w, y + w); g.lineTo(x + w - k, y + w);
+    g.moveTo(x + k, y + w); g.lineTo(x, y + w); g.lineTo(x, y + w - k);
+    g.stroke();
+  }
+
+  g.restore(); // end board clip
+
+  // Laser beams
+  for (const bm of beams) {
+    const a = bm.life / bm.maxLife;
+    g.save();
+    g.lineCap = "round";
+    g.strokeStyle = bm.col;
+    g.globalAlpha = a * 0.55;
+    g.lineWidth = cell * 0.72 * a;
+    g.beginPath(); g.moveTo(bm.x1, bm.y1); g.lineTo(bm.x2, bm.y2); g.stroke();
+    g.strokeStyle = "#ffffff";
+    g.globalAlpha = a;
+    g.lineWidth = cell * 0.26 * a;
+    g.beginPath(); g.moveTo(bm.x1, bm.y1); g.lineTo(bm.x2, bm.y2); g.stroke();
+    g.restore();
+  }
+
+  // Shockwave rings
+  for (const rg of rings) {
+    const a = rg.life / rg.maxLife;
+    g.save();
+    g.strokeStyle = rg.col;
+    g.globalAlpha = a;
+    g.lineWidth = 5 * a;
+    g.beginPath(); g.arc(rg.x, rg.y, rg.r, 0, 6.283); g.stroke();
+    g.restore();
+  }
+
+  // Lightning bolts
+  for (const bt of bolts) {
+    const a = bt.life / bt.maxLife;
+    g.save();
+    g.strokeStyle = bt.col;
+    g.globalAlpha = a * 0.7;
+    g.lineWidth = 6 * a;
+    g.beginPath();
+    bt.pts.forEach((p, i) => i === 0 ? g.moveTo(p.x, p.y) : g.lineTo(p.x, p.y));
+    g.stroke();
+    g.strokeStyle = "#ffffff";
+    g.globalAlpha = a;
+    g.lineWidth = 2.2 * a;
+    g.stroke();
+    g.restore();
+  }
+
+  // Shattered gem shard particles
+  for (const p of particles) {
+    const a = Math.max(0, p.life / p.maxLife);
+    g.save();
+    g.translate(p.x, p.y);
+    g.rotate(p.rot);
+    g.globalAlpha = a;
+    g.fillStyle = p.col;
+    g.beginPath();
+    g.moveTo(0, -p.sz); g.lineTo(p.sz * 0.7, 0); g.lineTo(0, p.sz); g.lineTo(-p.sz * 0.7, 0);
+    g.closePath(); g.fill();
+    g.restore();
+  }
+
+  // Floating score popups
+  for (const f of floats) {
+    const a = Math.min(1, f.life * 2);
+    g.save();
+    g.globalAlpha = a;
+    g.font = `900 ${f.size}px system-ui,sans-serif`;
+    g.textAlign = "center";
+    g.lineWidth = 4;
+    g.strokeStyle = "rgba(8,4,22,0.85)";
+    g.strokeText(f.text, f.x, f.y);
+    g.fillStyle = f.col;
+    g.fillText(f.text, f.x, f.y);
+    g.restore();
+  }
+
+  // Level-up banner
+  if (banner) {
+    const a = Math.min(1, banner.life * 2, (banner.maxLife - banner.life) * 4);
+    g.save();
+    g.globalAlpha = a;
+    const cyB = by + boardSize * 0.48;
+    g.fillStyle = "rgba(12,8,36,0.88)";
+    roundRect(bx + 16, cyB - 42, boardSize - 32, 84, 18);
+    g.fill();
+    g.strokeStyle = "#ffd85c"; g.lineWidth = 2.5;
+    roundRect(bx + 16, cyB - 42, boardSize - 32, 84, 18);
+    g.stroke();
+    g.textAlign = "center";
+    g.font = "900 26px system-ui,sans-serif";
+    g.fillStyle = "#ffd85c";
+    g.fillText(banner.title, W / 2, cyB - 4);
+    g.font = "700 14px system-ui,sans-serif";
+    g.fillStyle = "#d8f4ff";
+    g.fillText(banner.sub, W / 2, cyB + 22);
+    g.restore();
+  }
+
+  g.restore();
+}
+
+function roundRect(x, y, w, h, r) {
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+
+// Prepare decorative preview board behind start screen
+setupLevel(1);
+buildBoard();
+for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { grid[r][c].x = cx(c); grid[r][c].y = cy(r); }
+updateHud();
+showMenu();
+Fx.loop(step);
+})();
+</script>
+</body>
+</html>
